@@ -73,7 +73,7 @@ export default function WaitForDropdown({ currentChatName, selected, useWaitResp
   return (
     <div
       ref={ref}
-      className="absolute bottom-full left-0 mb-2 w-80 bg-claude-surface border border-claude-border rounded-xl shadow-xl z-20 overflow-hidden"
+      className="absolute animate-popover-in origin-bottom-left bottom-full left-0 mb-2 w-80 bg-claude-surface border border-claude-border rounded-xl shadow-xl z-20 overflow-hidden"
     >
       <div className="flex items-center justify-between px-3 py-2 border-b border-claude-border">
         <span className="text-claude-text text-xs font-medium flex items-center gap-1.5">

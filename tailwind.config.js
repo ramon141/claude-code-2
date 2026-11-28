@@ -83,6 +83,38 @@ export default {
         '2xl': '16px',
         '3xl': '24px',
       },
+      // Usa scale/translate (e não transform) para não sobrescrever os utilitários de posição
+      keyframes: {
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'modal-in': {
+          from: { opacity: '0', scale: '0.94', translate: '0 12px' },
+          to: { opacity: '1', scale: '1', translate: '0 0' },
+        },
+        'popover-in': {
+          from: { opacity: '0', scale: '0.95' },
+          to: { opacity: '1', scale: '1' },
+        },
+        'drawer-in': {
+          from: { translate: '-100% 0' },
+          to: { translate: '0 0' },
+        },
+        pop: {
+          '0%': { scale: '0.6' },
+          '70%': { scale: '1.08' },
+          '100%': { scale: '1' },
+        },
+      },
+      // "backwards" evita que scale/translate permaneçam no elemento após a animação
+      animation: {
+        'fade-in':    'fade-in 180ms ease-out backwards',
+        'modal-in':   'modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        'popover-in': 'popover-in 140ms ease-out backwards',
+        'drawer-in':  'drawer-in 250ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
+        pop:          'pop 300ms ease-out backwards',
+      },
       transitionDuration: {
         '220': '220ms',
       },

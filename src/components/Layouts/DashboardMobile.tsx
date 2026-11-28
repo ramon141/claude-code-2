@@ -48,8 +48,8 @@ const PrivateLayoutMobile: React.FC<PrivateLayoutMobileProps> = ({ children }) =
 
   const drawer = isDrawerOpen ? createPortal(
     <div className="fixed inset-0 z-50 flex">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
-      <div className="relative w-[280px] bg-sidebar flex flex-col overflow-y-auto sidebar-scroll z-10">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setDrawerOpen(false)} />
+      <div className="relative animate-drawer-in w-[280px] bg-sidebar flex flex-col overflow-y-auto sidebar-scroll z-10">
         <div className="flex items-center justify-between px-5 py-4 border-b border-sidebar-border">
           <img src={logo} alt="Logo" className="h-8" />
           <button type="button" onClick={() => setDrawerOpen(false)} className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors">

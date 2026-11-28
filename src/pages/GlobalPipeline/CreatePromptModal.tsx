@@ -45,8 +45,8 @@ export default function CreatePromptModal({ onClose, onCreated }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-claude-surface border border-claude-border rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm animate-fade-in z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="animate-modal-in bg-claude-surface border border-claude-border rounded-2xl w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-claude-border">
           <h2 className="text-claude-text font-semibold text-base">Novo Prompt</h2>
           <button type="button" onClick={onClose} className="text-claude-muted hover:text-claude-text transition-colors">

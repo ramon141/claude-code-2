@@ -81,8 +81,8 @@ export default function PromptTemplatesModal({ onClose, onUse }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-claude-surface border border-claude-border rounded-2xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl">
+      <div className="absolute inset-0 bg-black/50 animate-fade-in" onClick={onClose} />
+      <div className="relative animate-modal-in bg-claude-surface border border-claude-border rounded-2xl w-full max-w-md max-h-[80vh] flex flex-col shadow-2xl">
         <div className="flex items-center gap-2 px-4 py-3 border-b border-claude-border flex-shrink-0">
           <LayoutTemplate className="w-4 h-4 text-claude-muted" />
           <span className="text-claude-text font-semibold text-sm flex-1">Templates de prompt</span>

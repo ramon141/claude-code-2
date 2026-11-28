@@ -118,7 +118,7 @@ function ChatContent() {
   return (
     <div className="flex h-screen bg-claude-bg overflow-hidden">
       {sidebarOpen && (
-        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setSidebarOpen(false)} />
+        <div className="fixed inset-0 z-30 bg-black/50 animate-fade-in md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       <ChatSidebar

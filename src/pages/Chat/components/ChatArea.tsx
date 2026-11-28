@@ -176,7 +176,7 @@ function OpenEditorButton({ workingDirectory }: { workingDirectory: string | und
         </button>
       </Tooltip>
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-32 bg-claude-surface border border-claude-border rounded-lg shadow-xl z-30 overflow-hidden">
+        <div className="absolute animate-popover-in origin-top-right right-0 top-full mt-1 w-32 bg-claude-surface border border-claude-border rounded-lg shadow-xl z-30 overflow-hidden">
           <button type="button" onClick={() => handleOpen('vscode')}
             className="w-full text-left px-3 py-1.5 text-xs text-claude-text hover:bg-claude-border transition-colors">
             {EDITOR_LABELS.vscode}
@@ -263,7 +263,7 @@ export default function ChatArea({ session, onOpenSidebar }: Props) {
   return (
     <div className="flex-1 flex flex-col bg-claude-bg min-h-0 min-w-0 relative" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
       {isDragging && (
-        <div className="absolute inset-0 z-10 bg-claude-primary/10 border-2 border-dashed border-claude-primary rounded-lg pointer-events-none flex items-center justify-center">
+        <div className="absolute animate-fade-in inset-0 z-10 bg-claude-primary/10 border-2 border-dashed border-claude-primary rounded-lg pointer-events-none flex items-center justify-center">
           <p className="text-claude-primary text-sm font-medium">Solte para anexar arquivo</p>
         </div>
       )}

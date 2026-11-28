@@ -9,6 +9,12 @@ import WaitForDropdown from './WaitForDropdown'
 import { useSlashCommands } from '../hooks/useSlashCommands'
 import type { SlashCommand } from '../constants/slashCommands'
 import { CLAUDE_MODELS, type ClaudeModelId } from '../constants/claudeModels'
+import { Dropdown, type DropdownOption } from '../../../components/ui/Dropdown'
+
+const MODEL_OPTIONS: DropdownOption<ClaudeModelId | ''>[] = [
+  { value: '', label: 'Modelo padrão' },
+  ...CLAUDE_MODELS.map((model) => ({ value: model.id, label: model.label })),
+]
 
 interface Props {
   onSend: (content: string, contextFiles: string[], claudeModel: string | null, waitForPromptId: number | null, useWaitResponse: boolean) => Promise<void>
@@ -221,7 +227,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
         </div>
       )}
 
-      <div className="flex items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 focus-within:border-claude-primary/50 transition-colors">
+      <div className="flex items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 transition-all duration-200 ease-out focus-within:border-claude-primary focus-within:-translate-y-0.5 focus-within:shadow-[0_0_0_4px_rgba(217,119,87,0.18)]">
         <button
           type="button"
           onClick={handleAttachClick}
@@ -252,19 +258,14 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
           <Timer className="w-4 h-4" />
         </button>
 
-        <select
+        <Dropdown<ClaudeModelId | ''>
+          label="Modelo"
           value={selectedModel}
-          onChange={(e) => setSelectedModel(e.target.value as ClaudeModelId | '')}
+          options={MODEL_OPTIONS}
+          onChange={setSelectedModel}
           disabled={disabled || sending}
-          className="flex-shrink-0 bg-transparent text-claude-muted text-xs outline-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed self-center hover:text-claude-text transition-colors"
-        >
-          <option value="">Modelo padrão</option>
-          {CLAUDE_MODELS.map((m) => (
-            <option key={m.id} value={m.id} className="bg-claude-surface text-claude-text">
-              {m.label}
-            </option>
-          ))}
-        </select>
+          className="flex-shrink-0 self-center"
+        />
 
         <textarea
           ref={textareaRef}

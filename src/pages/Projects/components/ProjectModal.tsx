@@ -62,8 +62,8 @@ export default function ProjectModal({ project, defaultCategoryId, onConfirm, on
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
+      <div className="absolute inset-0 bg-black/60 animate-fade-in" onClick={onClose} />
+      <div className="relative animate-modal-in bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold text-claude-text">
             {isEditing ? 'Editar Projeto' : 'Novo Projeto'}

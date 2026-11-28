@@ -27,12 +27,12 @@ const LoadingPopup: React.FC = () => {
   const current = config[type as keyof typeof config] ?? config.error
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in">
       <div
-        className="bg-white rounded-[20px] w-[400px] max-w-[90%] p-8 flex flex-col items-center justify-center text-center shadow-xl outline-none"
+        className="animate-modal-in bg-white rounded-[20px] w-[400px] max-w-[90%] p-8 flex flex-col items-center justify-center text-center shadow-xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="rounded-full p-4 flex items-center justify-center mb-5" style={{ backgroundColor: current.bg }}>
+        <div key={type} className="animate-pop rounded-full p-4 flex items-center justify-center mb-5" style={{ backgroundColor: current.bg }}>
           {current.icon}
         </div>
 

@@ -38,7 +38,7 @@ export function Tooltip({ text, children, position = 'bottom', align = 'center' 
       {children}
       {visible && (
         <div
-          className={`absolute ${posClass} ${ALIGN_CLASS[align]} z-50 whitespace-nowrap px-2 py-1 rounded-md text-xs text-white bg-gray-800 border border-white/10 shadow-lg pointer-events-none`}
+          className={`absolute ${posClass} ${ALIGN_CLASS[align]} z-50 animate-fade-in whitespace-nowrap px-2 py-1 rounded-md text-xs text-white bg-gray-800 border border-white/10 shadow-lg pointer-events-none`}
         >
           {text}
         </div>

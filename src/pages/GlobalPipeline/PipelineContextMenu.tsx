@@ -34,7 +34,7 @@ export default function PipelineContextMenu({ x, y, actions, onClose }: Props) {
   return (
     <div
       ref={ref}
-      className="fixed z-50 bg-claude-surface border border-claude-border rounded-xl shadow-2xl py-1 min-w-[160px]"
+      className="fixed animate-popover-in origin-top-left z-50 bg-claude-surface border border-claude-border rounded-xl shadow-2xl py-1 min-w-[160px]"
       style={{ top: y, left: x }}
     >
       {actions.map(action => {

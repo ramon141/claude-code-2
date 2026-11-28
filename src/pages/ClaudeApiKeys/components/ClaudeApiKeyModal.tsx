@@ -46,8 +46,8 @@ function CreateModal({ onConfirm, onClose, isLoading }: CreateProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
+      <div className="absolute inset-0 bg-black/60 animate-fade-in" onClick={onClose} />
+      <div className="relative animate-modal-in bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
         <ModalHeader title="Nova API Key" onClose={onClose} />
         <form onSubmit={handleSubmit(onConfirm)} className="space-y-4">
           <FormField label="Nome" error={errors.name?.message}>
@@ -89,8 +89,8 @@ function EditModal({ apiKey, onConfirm, onClose, isLoading }: EditProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
+      <div className="absolute inset-0 bg-black/60 animate-fade-in" onClick={onClose} />
+      <div className="relative animate-modal-in bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
         <ModalHeader title="Editar API Key" onClose={onClose} />
         <form onSubmit={handleSubmit(onConfirm)} className="space-y-4">
           <FormField label="Nome" error={errors.name?.message}>

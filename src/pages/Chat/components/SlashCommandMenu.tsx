@@ -11,7 +11,7 @@ export default function SlashCommandMenu({ commands, activeIndex, onSelect, onHo
   if (commands.length === 0) return null
 
   return (
-    <div className="absolute bottom-full left-0 mb-2 w-full max-w-md bg-claude-surface border border-claude-border rounded-xl overflow-hidden shadow-xl z-10">
+    <div className="absolute animate-popover-in origin-bottom-left bottom-full left-0 mb-2 w-full max-w-md bg-claude-surface border border-claude-border rounded-xl overflow-hidden shadow-xl z-10">
       {commands.map((item, index) => (
         <button
           key={item.command}

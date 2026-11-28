@@ -69,9 +69,9 @@ export default function ChatSearchModal({sessions, onSelect, onClose}: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/60 animate-fade-in" aria-hidden="true" />
       <div
-        className="relative w-full max-w-xl bg-[#1e1e1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-white/10"
+        className="relative animate-modal-in w-full max-w-xl bg-[#1e1e1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-white/10"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/8">

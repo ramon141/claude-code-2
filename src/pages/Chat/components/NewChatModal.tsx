@@ -23,6 +23,7 @@ type FormValues = {
 }
 
 interface Props {
+  defaultProjectId?: number
   onConfirm: (data: ChatSessionsControllerCreateBody) => Promise<void>
   onClose: () => void
   isLoading: boolean
@@ -32,7 +33,7 @@ const inputClass =
   'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
   'focus:border-claude-primary focus:ring-2 focus:ring-claude-primary/20 placeholder:text-claude-muted transition-all'
 
-export default function NewChatModal({ onConfirm, onClose, isLoading }: Props) {
+export default function NewChatModal({ defaultProjectId, onConfirm, onClose, isLoading }: Props) {
   const [useExistingSession, setUseExistingSession] = useState(false)
   const [sessionIdError, setSessionIdError] = useState('')
   const [verifyParams, setVerifyParams] = useState<{sessionId: string; workDir: string} | undefined>()
@@ -40,6 +41,7 @@ export default function NewChatModal({ onConfirm, onClose, isLoading }: Props) {
   const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: yupResolver(schema),
     mode: 'onChange',
+    defaultValues: { projectId: defaultProjectId },
   })
 
   const { data: projects = [] } = useProjectsControllerFind()

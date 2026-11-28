@@ -13,6 +13,7 @@ interface Props {
   onSelectSession: (session: ChatSessionsControllerFind200Item) => void
   onSelectByChatName: (chatName: string) => void
   onNewChat: () => void
+  onNewChatInProject: (projectId: number) => void
   onDeleteSession: (chatName: string) => Promise<void>
   isLoading: boolean
   isOpen: boolean
@@ -40,7 +41,7 @@ function NavLink({ icon, label, onClick }: NavLinkProps) {
   )
 }
 
-export default function ChatSidebar({ sessions, activeSessionIds, onSelectSession, onSelectByChatName, onNewChat, onDeleteSession, isLoading, isOpen, onClose, searchOpen, onSearchOpenChange }: Props) {
+export default function ChatSidebar({ sessions, activeSessionIds, onSelectSession, onSelectByChatName, onNewChat, onNewChatInProject, onDeleteSession, isLoading, isOpen, onClose, searchOpen, onSearchOpenChange }: Props) {
   const navigate = useNavigate()
   const { width, isResizing, startResize, resetWidth } = useResizableSidebar()
 
@@ -104,6 +105,7 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
           isLoading={isLoading}
           onSelectSession={onSelectSession}
           onDeleteSession={onDeleteSession}
+          onNewChatInProject={onNewChatInProject}
         />
 
         <div className="px-2 py-3 border-t border-claude-border space-y-0.5">

@@ -4,15 +4,9 @@ import type { ProjectFormValues } from '../components/ProjectModal'
 import { useProjects } from './useProjects'
 import { useProjectCategories } from './useProjectCategories'
 import { matchesCategoryFilter, matchesNameSearch } from '../utils/categoryFilter'
+import { toProjectPayload } from '../utils/toProjectPayload'
 import { CATEGORY_FILTER_ALL } from '../constants/categories'
 import type { CategoryFilter } from '../constants/categories'
-
-const toPayload = (data: ProjectFormValues) => ({
-  name: data.name,
-  workDir: data.workDir,
-  memory: data.memory ?? null,
-  categoryId: data.categoryId,
-})
 
 export function useProjectsPage() {
   const projectsApi = useProjects()
@@ -33,13 +27,13 @@ export function useProjectsPage() {
   const isFiltered = search.trim() !== '' || categoryFilter !== CATEGORY_FILTER_ALL
 
   const handleCreate = async (data: ProjectFormValues) => {
-    await projectsApi.createProject(toPayload(data))
+    await projectsApi.createProject(toProjectPayload(data))
     setShowCreateModal(false)
   }
 
   const handleUpdate = async (data: ProjectFormValues) => {
     if (!editingProject?.id) return
-    await projectsApi.updateProject(editingProject.id, toPayload(data))
+    await projectsApi.updateProject(editingProject.id, toProjectPayload(data))
     setEditingProject(null)
   }
 

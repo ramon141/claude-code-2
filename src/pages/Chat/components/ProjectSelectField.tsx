@@ -8,6 +8,7 @@ import type { Project } from '../../../api/generated/models'
 import { useProjects } from '../../Projects/hooks/useProjects'
 import ProjectModal from '../../Projects/components/ProjectModal'
 import type { ProjectFormValues } from '../../Projects/components/ProjectModal'
+import { toProjectPayload } from '../../Projects/utils/toProjectPayload'
 
 const SELECT_CLASS =
   'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
@@ -29,12 +30,7 @@ export default function ProjectSelectField({ control, projects, error, onProject
   const { createProject, isCreating } = useProjects()
 
   const handleCreateProject = async (data: ProjectFormValues) => {
-    const created = await createProject({
-      name: data.name,
-      workDir: data.workDir,
-      memory: data.memory ?? null,
-      categoryId: data.categoryId,
-    })
+    const created = await createProject(toProjectPayload(data))
     setShowProjectModal(false)
     if (created.id) onProjectCreated(created.id)
   }

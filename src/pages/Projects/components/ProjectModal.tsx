@@ -24,6 +24,7 @@ export type ProjectFormValues = {
 
 interface Props {
   project?: Project
+  defaultCategoryId?: number
   onConfirm: (data: ProjectFormValues) => Promise<void>
   onClose: () => void
   isLoading: boolean
@@ -37,12 +38,13 @@ const textareaClass =
   'w-full px-3 py-2 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
   'focus:border-claude-primary focus:ring-2 focus:ring-claude-primary/20 placeholder:text-claude-muted transition-all resize-none'
 
-export default function ProjectModal({ project, onConfirm, onClose, isLoading }: Props) {
+export default function ProjectModal({ project, defaultCategoryId, onConfirm, onClose, isLoading }: Props) {
   const isEditing = !!project
 
   const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<ProjectFormValues>({
     resolver: yupResolver(schema),
     mode: 'onChange',
+    defaultValues: { categoryId: defaultCategoryId },
   })
 
   const selectFolder = async () => {

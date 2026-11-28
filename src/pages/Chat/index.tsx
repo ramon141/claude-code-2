@@ -25,6 +25,7 @@ function ChatContent() {
   const [layout, setLayout] = useState<LayoutType>('single')
   const [activePanelIndex, setActivePanelIndex] = useState(0)
   const [showNewChatModal, setShowNewChatModal] = useState(false)
+  const [newChatProjectId, setNewChatProjectId] = useState<number | undefined>()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const { sessions, isLoading, createSession, isCreating, deleteSession } = useSessions()
@@ -103,9 +104,14 @@ function ChatContent() {
     setPanels(newPanels)
   }, [sessions, panels, activePanelIndex])
 
+  const openNewChat = (projectId?: number) => {
+    setNewChatProjectId(projectId)
+    setShowNewChatModal(true)
+  }
+
   useKeyboardShortcuts({
     onOpenSearch: () => setSearchOpen(true),
-    onNewChat: () => setShowNewChatModal(true),
+    onNewChat: () => openNewChat(),
     onSelectByIndex: handleSelectByIndex,
   })
 
@@ -120,7 +126,8 @@ function ChatContent() {
         activeSessionIds={activeSessionIds}
         onSelectSession={handleSelectSession}
         onSelectByChatName={handleSelectByChatName}
-        onNewChat={() => setShowNewChatModal(true)}
+        onNewChat={() => openNewChat()}
+        onNewChatInProject={openNewChat}
         onDeleteSession={handleDeleteSession}
         isLoading={isLoading}
         isOpen={sidebarOpen}
@@ -143,7 +150,7 @@ function ChatContent() {
       </div>
 
       {showNewChatModal && (
-        <NewChatModal onConfirm={handleCreateSession} onClose={() => setShowNewChatModal(false)} isLoading={isCreating} />
+        <NewChatModal defaultProjectId={newChatProjectId} onConfirm={handleCreateSession} onClose={() => setShowNewChatModal(false)} isLoading={isCreating} />
       )}
     </div>
   )

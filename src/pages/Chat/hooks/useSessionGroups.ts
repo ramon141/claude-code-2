@@ -2,37 +2,29 @@ import { useMemo } from 'react'
 import type { ChatSessionsControllerFind200Item, ProjectCategory } from '../../../api/generated/models'
 import { useProjects } from '../../Projects/hooks/useProjects'
 import { useProjectCategories } from '../../Projects/hooks/useProjectCategories'
-import { UNCATEGORIZED_GROUP_KEY } from '../constants/sidebar'
+import { buildSessionTree } from '../utils/buildSessionTree'
 
-export type SessionGroup = {
+export type ProjectGroup = {
   key: string
-  category: ProjectCategory | null
+  projectId?: number
+  name: string
   sessions: ChatSessionsControllerFind200Item[]
 }
 
-function compareGroups(a: SessionGroup, b: SessionGroup): number {
-  if (!a.category) return 1
-  if (!b.category) return -1
-  return a.category.name.localeCompare(b.category.name)
+export type CategoryGroup = {
+  key: string
+  category: ProjectCategory | null
+  projects: ProjectGroup[]
 }
 
 export function useSessionGroups(sessions: ChatSessionsControllerFind200Item[]) {
-  const { projects } = useProjects()
-  const { categories, categoryById } = useProjectCategories()
+  const { projects, isLoading: isLoadingProjects } = useProjects()
+  const { categories, isLoading: isLoadingCategories } = useProjectCategories()
 
-  const groups = useMemo(() => {
-    const categoryIdByProject = new Map(projects.map((p) => [p.id, p.categoryId ?? null]))
-    const byKey = new Map<string, SessionGroup>()
-    for (const session of sessions) {
-      const categoryId = categoryIdByProject.get(session.projectId) ?? null
-      const category = categoryId !== null ? categoryById.get(categoryId) ?? null : null
-      const key = category ? String(category.id) : UNCATEGORIZED_GROUP_KEY
-      const group = byKey.get(key) ?? { key, category, sessions: [] }
-      group.sessions.push(session)
-      byKey.set(key, group)
-    }
-    return [...byKey.values()].sort(compareGroups)
-  }, [sessions, projects, categoryById])
+  const groups = useMemo(
+    () => buildSessionTree(categories, projects, sessions),
+    [categories, projects, sessions],
+  )
 
-  return { groups, hasCategories: categories.length > 0 }
+  return { groups, isLoading: isLoadingProjects || isLoadingCategories }
 }

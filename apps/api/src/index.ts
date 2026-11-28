@@ -7,6 +7,7 @@ import {applyConfigToEnv, readConfig} from './config/app-config';
 import {restartNgrok} from './services/ngrok-process';
 import {NOTIFICATION_SERVICE} from './services/notification.service';
 import {SqliteDataSource} from './datasources';
+import {applySchemaPatches} from './config/schema-patches';
 import http from 'http';
 
 export * from './application';
@@ -26,6 +27,7 @@ async function ensureSchema(app: ClaudeCodeApiApplication): Promise<void> {
   if (!rows || rows.length === 0) {
     await app.migrateSchema({existingSchema: 'alter'});
   }
+  await applySchemaPatches(ds);
 }
 
 function assertEnvVars(): void {

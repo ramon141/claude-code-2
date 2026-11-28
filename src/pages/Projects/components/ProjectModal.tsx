@@ -5,22 +5,26 @@ import * as yup from 'yup'
 import { X, FolderOpen } from 'lucide-react'
 import { open } from '@tauri-apps/plugin-dialog'
 import type { Project } from '../../../api/generated/models'
+import ProjectCategoryField from './ProjectCategoryField'
+import { CATEGORY_REQUIRED_MESSAGE } from '../constants/categories'
 
 const schema = yup.object({
   name: yup.string().min(2, 'Mínimo 2 caracteres').required('Nome obrigatório'),
   workDir: yup.string().required('Diretório obrigatório'),
   memory: yup.string().nullable().optional(),
+  categoryId: yup.number().typeError(CATEGORY_REQUIRED_MESSAGE).required(CATEGORY_REQUIRED_MESSAGE),
 })
 
-type FormValues = {
+export type ProjectFormValues = {
   name: string
   workDir: string
   memory?: string | null
+  categoryId: number
 }
 
 interface Props {
   project?: Project
-  onConfirm: (data: FormValues) => Promise<void>
+  onConfirm: (data: ProjectFormValues) => Promise<void>
   onClose: () => void
   isLoading: boolean
 }
@@ -36,7 +40,7 @@ const textareaClass =
 export default function ProjectModal({ project, onConfirm, onClose, isLoading }: Props) {
   const isEditing = !!project
 
-  const { register, handleSubmit, reset, setValue, formState: { errors, isValid } } = useForm<FormValues>({
+  const { register, control, handleSubmit, reset, setValue, formState: { errors } } = useForm<ProjectFormValues>({
     resolver: yupResolver(schema),
     mode: 'onChange',
   })
@@ -50,7 +54,7 @@ export default function ProjectModal({ project, onConfirm, onClose, isLoading }:
 
   useEffect(() => {
     if (project) {
-      reset({ name: project.name, workDir: project.workDir, memory: project.memory ?? '' })
+      reset({ name: project.name, workDir: project.workDir, memory: project.memory ?? '', categoryId: project.categoryId ?? undefined })
     }
   }, [project, reset])
 
@@ -91,6 +95,8 @@ export default function ProjectModal({ project, onConfirm, onClose, isLoading }:
             {errors.workDir && <p className="text-xs text-red-400 mt-1">{errors.workDir.message}</p>}
           </div>
 
+          <ProjectCategoryField control={control} selectClass={inputClass} error={errors.categoryId?.message} />
+
           <div>
             <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">
               Memory <span className="normal-case text-claude-muted font-normal">(opcional)</span>
@@ -113,7 +119,7 @@ export default function ProjectModal({ project, onConfirm, onClose, isLoading }:
             </button>
             <button
               type="submit"
-              disabled={!isValid || isLoading}
+              disabled={isLoading}
               className="flex-1 h-10 bg-claude-primary hover:bg-claude-primary-hover text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}

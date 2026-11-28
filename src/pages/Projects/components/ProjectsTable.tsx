@@ -1,14 +1,19 @@
 import { Pencil, Trash2, FolderOpen } from 'lucide-react'
-import type { Project } from '../../../api/generated/models'
+import type { Project, ProjectCategory } from '../../../api/generated/models'
+import CategoryBadge from './CategoryBadge'
+
+const EMPTY_MESSAGE = 'Nenhum projeto ainda. Crie o primeiro!'
+const EMPTY_FILTERED_MESSAGE = 'Nenhum projeto encontrado com esses filtros.'
 
 interface RowProps {
   project: Project
+  category?: ProjectCategory
   onEdit: (project: Project) => void
   onDelete: (id: number) => void
   isDeleting: boolean
 }
 
-function ProjectRow({ project, onEdit, onDelete, isDeleting }: RowProps) {
+function ProjectRow({ project, category, onEdit, onDelete, isDeleting }: RowProps) {
   return (
     <tr className="border-b border-claude-border last:border-0">
       <td className="px-4 py-3">
@@ -19,6 +24,7 @@ function ProjectRow({ project, onEdit, onDelete, isDeleting }: RowProps) {
           <span className="text-sm text-claude-text font-medium">{project.name}</span>
         </div>
       </td>
+      <td className="px-4 py-3"><CategoryBadge category={category} /></td>
       <td className="px-4 py-3 text-sm font-mono text-claude-muted truncate max-w-xs">{project.workDir}</td>
       <td className="px-4 py-3 text-sm text-claude-muted">
         {project.createdAt ? new Date(project.createdAt).toLocaleDateString('pt-BR') : '—'}
@@ -46,15 +52,28 @@ function ProjectRow({ project, onEdit, onDelete, isDeleting }: RowProps) {
   )
 }
 
+function EmptyState({ isFiltered }: { isFiltered: boolean }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12 text-center">
+      <div className="w-12 h-12 rounded-xl bg-claude-surface border border-claude-border flex items-center justify-center mb-3">
+        <FolderOpen className="w-6 h-6 text-claude-muted" />
+      </div>
+      <p className="text-claude-muted text-sm">{isFiltered ? EMPTY_FILTERED_MESSAGE : EMPTY_MESSAGE}</p>
+    </div>
+  )
+}
+
 interface Props {
   projects: Project[]
+  categoryById: Map<number, ProjectCategory>
+  isFiltered: boolean
   isLoading: boolean
   onEdit: (project: Project) => void
   onDelete: (id: number) => void
   isDeleting: boolean
 }
 
-export default function ProjectsTable({ projects, isLoading, onEdit, onDelete, isDeleting }: Props) {
+export default function ProjectsTable({ projects, categoryById, isFiltered, isLoading, onEdit, onDelete, isDeleting }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -63,22 +82,14 @@ export default function ProjectsTable({ projects, isLoading, onEdit, onDelete, i
     )
   }
 
-  if (projects.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <div className="w-12 h-12 rounded-xl bg-claude-surface border border-claude-border flex items-center justify-center mb-3">
-          <FolderOpen className="w-6 h-6 text-claude-muted" />
-        </div>
-        <p className="text-claude-muted text-sm">Nenhum projeto ainda. Crie o primeiro!</p>
-      </div>
-    )
-  }
+  if (projects.length === 0) return <EmptyState isFiltered={isFiltered} />
 
   return (
     <table className="w-full">
       <thead>
         <tr className="border-b border-claude-border">
           <th className="text-left px-4 py-2.5 text-xs font-semibold text-claude-muted uppercase tracking-wider">Nome</th>
+          <th className="text-left px-4 py-2.5 text-xs font-semibold text-claude-muted uppercase tracking-wider">Categoria</th>
           <th className="text-left px-4 py-2.5 text-xs font-semibold text-claude-muted uppercase tracking-wider">Diretório</th>
           <th className="text-left px-4 py-2.5 text-xs font-semibold text-claude-muted uppercase tracking-wider">Criado em</th>
           <th className="text-right px-4 py-2.5 text-xs font-semibold text-claude-muted uppercase tracking-wider">Ações</th>
@@ -89,6 +100,7 @@ export default function ProjectsTable({ projects, isLoading, onEdit, onDelete, i
           <ProjectRow
             key={project.id}
             project={project}
+            category={project.categoryId != null ? categoryById.get(project.categoryId) : undefined}
             onEdit={onEdit}
             onDelete={onDelete}
             isDeleting={isDeleting}

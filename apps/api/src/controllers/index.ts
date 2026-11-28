@@ -6,3 +6,4 @@ export * from './claude-code-api-keys.controller';
 export * from './auth.controller';
 export * from './webhook.controller';
 export * from './setup.controller';
+export * from './project-categories.controller';

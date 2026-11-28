@@ -1,14 +1,15 @@
 import {expect, sinon} from '@loopback/testlab';
 import {Response} from '@loopback/rest';
 import {ProjectsController} from '../../../controllers/projects.controller';
-import {ProjectRepository} from '../../../repositories';
-import {Project} from '../../../models';
+import {ProjectCategoryRepository, ProjectRepository} from '../../../repositories';
+import {Project, ProjectCategory} from '../../../models';
 
 const mockRes = {status: sinon.stub().returnsThis()} as Partial<Response> as Response;
 
 describe('ProjectsController (unit)', () => {
   let controller: ProjectsController;
   let projectRepo: sinon.SinonStubbedInstance<ProjectRepository>;
+  let categoryRepo: sinon.SinonStubbedInstance<ProjectCategoryRepository>;
 
   const mockProject = (overrides: Partial<Project> = {}): Project =>
     new Project({
@@ -22,15 +23,28 @@ describe('ProjectsController (unit)', () => {
 
   beforeEach(() => {
     projectRepo = sinon.createStubInstance(ProjectRepository);
-    controller = new ProjectsController(projectRepo);
+    categoryRepo = sinon.createStubInstance(ProjectCategoryRepository);
+    controller = new ProjectsController(projectRepo, categoryRepo);
   });
 
   describe('create', () => {
+    beforeEach(() => {
+      categoryRepo.findById.resolves(new ProjectCategory({id: 1, name: 'Trabalho', color: '#3B9EDB'}));
+    });
+
+    it('lança 422 se a categoria não existe', async () => {
+      categoryRepo.findById.rejects(new Error('not found'));
+
+      await expect(
+        controller.create({name: 'My Project', workDir: '/dir', categoryId: 99}, mockRes),
+      ).to.be.rejectedWith(/Categoria 99/);
+    });
+
     it('lança 422 se projeto com mesmo nome já existe', async () => {
       projectRepo.findOne.resolves(mockProject());
 
       await expect(
-        controller.create({name: 'My Project', workDir: '/dir'}, mockRes),
+        controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes),
       ).to.be.rejectedWith(/already exists/);
     });
 
@@ -38,7 +52,7 @@ describe('ProjectsController (unit)', () => {
       projectRepo.findOne.resolves(null);
       projectRepo.create.resolves(mockProject());
 
-      const result = await controller.create({name: 'My Project', workDir: '/dir'}, mockRes);
+      const result = await controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes);
 
       expect(result).to.containEql({id: 10, name: 'My Project'});
     });

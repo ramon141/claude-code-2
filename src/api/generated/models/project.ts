@@ -12,5 +12,7 @@ export interface Project {
   workDir: string;
   /** @nullable */
   memory?: string | null;
+  /** @nullable */
+  categoryId?: number | null;
   createdAt?: string;
 }

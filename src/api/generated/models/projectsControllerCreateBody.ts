@@ -11,4 +11,5 @@ export type ProjectsControllerCreateBody = {
   workDir: string;
   /** @nullable */
   memory?: string | null;
+  categoryId: number;
 };

@@ -41,6 +41,9 @@ import type {
   ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
   ClaudeCodeApiKeysControllerUpdateByIdBody,
   Project,
+  ProjectCategoriesControllerCreateBody,
+  ProjectCategoriesControllerUpdateByIdBody,
+  ProjectCategory,
   ProjectsControllerCreateBody,
   ProjectsControllerUpdateByIdBody,
   Prompt,
@@ -1272,6 +1275,242 @@ export function useClaudeCodeApiKeysControllerFind<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getClaudeCodeApiKeysControllerFindQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+export const projectCategoriesControllerUpdateById = (
+    id: number,
+    projectCategoriesControllerUpdateByIdBody: ProjectCategoriesControllerUpdateByIdBody,
+ ) => {
+      
+      
+      return mutator<ProjectCategory>(
+      {url: `/project-categories/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: projectCategoriesControllerUpdateByIdBody
+    },
+      );
+    }
+  
+
+
+export const getProjectCategoriesControllerUpdateByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext> => {
+
+const mutationKey = ['projectCategoriesControllerUpdateById'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, {id: number;data: ProjectCategoriesControllerUpdateByIdBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  projectCategoriesControllerUpdateById(id,data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProjectCategoriesControllerUpdateByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>>
+    export type ProjectCategoriesControllerUpdateByIdMutationBody = ProjectCategoriesControllerUpdateByIdBody
+    export type ProjectCategoriesControllerUpdateByIdMutationError = unknown
+
+    export const useProjectCategoriesControllerUpdateById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+        TError,
+        {id: number;data: ProjectCategoriesControllerUpdateByIdBody},
+        TContext
+      > => {
+
+      const mutationOptions = getProjectCategoriesControllerUpdateByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const projectCategoriesControllerDeleteById = (
+    id: number,
+ ) => {
+      
+      
+      return mutator<unknown>(
+      {url: `/project-categories/${id}`, method: 'DELETE'
+    },
+      );
+    }
+  
+
+
+export const getProjectCategoriesControllerDeleteByIdMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['projectCategoriesControllerDeleteById'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  projectCategoriesControllerDeleteById(id,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProjectCategoriesControllerDeleteByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>>
+    
+    export type ProjectCategoriesControllerDeleteByIdMutationError = unknown
+
+    export const useProjectCategoriesControllerDeleteById = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+
+      const mutationOptions = getProjectCategoriesControllerDeleteByIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const projectCategoriesControllerCreate = (
+    projectCategoriesControllerCreateBody: ProjectCategoriesControllerCreateBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<ProjectCategory>(
+      {url: `/project-categories`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: projectCategoriesControllerCreateBody, signal
+    },
+      );
+    }
+  
+
+
+export const getProjectCategoriesControllerCreateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext> => {
+
+const mutationKey = ['projectCategoriesControllerCreate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, {data: ProjectCategoriesControllerCreateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  projectCategoriesControllerCreate(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProjectCategoriesControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>>
+    export type ProjectCategoriesControllerCreateMutationBody = ProjectCategoriesControllerCreateBody
+    export type ProjectCategoriesControllerCreateMutationError = unknown
+
+    export const useProjectCategoriesControllerCreate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+        TError,
+        {data: ProjectCategoriesControllerCreateBody},
+        TContext
+      > => {
+
+      const mutationOptions = getProjectCategoriesControllerCreateMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const projectCategoriesControllerFind = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<ProjectCategory[]>(
+      {url: `/project-categories`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getProjectCategoriesControllerFindQueryKey = () => {
+    return [
+    `/project-categories`
+    ] as const;
+    }
+
+    
+export const getProjectCategoriesControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getProjectCategoriesControllerFindQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof projectCategoriesControllerFind>>> = ({ signal }) => projectCategoriesControllerFind(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ProjectCategoriesControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerFind>>>
+export type ProjectCategoriesControllerFindQueryError = unknown
+
+
+
+export function useProjectCategoriesControllerFind<TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getProjectCategoriesControllerFindQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

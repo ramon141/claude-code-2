@@ -11,4 +11,5 @@ export type ProjectsControllerUpdateByIdBody = {
   workDir?: string;
   /** @nullable */
   memory?: string | null;
+  categoryId?: number;
 };

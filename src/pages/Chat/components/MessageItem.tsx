@@ -191,14 +191,14 @@ export default function MessageItem({ prompt, previousTokensTotal, onUpdated, on
   return (
     <div className="space-y-3" data-prompt-id={prompt.id}>
       <div className="flex justify-end items-center gap-2">
-        <div className="max-w-[80%] space-y-2">
+        <div className="max-w-[80%] min-w-0 space-y-2">
           {hasFiles && (
             <div className="flex flex-wrap gap-1 justify-end">
               {prompt.contextFiles!.map((path) => <ContextFileTag key={path} path={path} />)}
             </div>
           )}
           <div
-            className={`group relative bg-claude-primary/20 border rounded-2xl rounded-tr-sm px-4 py-3 transition-all ${bubbleBorder} ${selectable ? 'cursor-pointer' : ''}`}
+            className={`group relative min-w-0 [overflow-wrap:anywhere] bg-claude-primary/20 border rounded-2xl rounded-tr-sm px-4 py-3 transition-all ${bubbleBorder} ${selectable ? 'cursor-pointer' : ''}`}
             onClick={selectable ? () => onToggleSelect?.(prompt.id!) : undefined}
           >
             {editing ? (
@@ -249,7 +249,7 @@ export default function MessageItem({ prompt, previousTokensTotal, onUpdated, on
       </div>
 
       <div className="flex justify-start">
-        <div className="max-w-[90%] space-y-2.5">
+        <div className="max-w-[90%] min-w-0 space-y-2.5">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-6 h-6 rounded-full bg-claude-primary flex items-center justify-center flex-shrink-0">
               <span className="text-white text-xs font-bold">C</span>

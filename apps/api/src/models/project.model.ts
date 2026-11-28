@@ -37,6 +37,14 @@ export class Project extends Entity {
   memory: string | null;
 
   @property({
+    type: 'number',
+    required: false,
+    jsonSchema: {nullable: true},
+    sqlite3: {columnName: 'category_id'},
+  })
+  categoryId: number | null;
+
+  @property({
     type: 'date',
     defaultFn: 'now',
     sqlite3: {columnName: 'created_at'},

@@ -1,4 +1,4 @@
-import { useForm, Controller } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { X, CheckCircle, XCircle, Loader } from 'lucide-react'
@@ -8,6 +8,7 @@ import {
   useProjectsControllerFind,
   useChatSessionsControllerVerifySession,
 } from '../../../api/generated/api'
+import ProjectSelectField from './ProjectSelectField'
 
 const schema = yup.object({
   chatName: yup.string().min(2, 'Mínimo 2 caracteres').required('Nome obrigatório'),
@@ -31,16 +32,12 @@ const inputClass =
   'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
   'focus:border-claude-primary focus:ring-2 focus:ring-claude-primary/20 placeholder:text-claude-muted transition-all'
 
-const selectClass =
-  'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
-  'focus:border-claude-primary focus:ring-2 focus:ring-claude-primary/20 transition-all appearance-none cursor-pointer'
-
 export default function NewChatModal({ onConfirm, onClose, isLoading }: Props) {
   const [useExistingSession, setUseExistingSession] = useState(false)
   const [sessionIdError, setSessionIdError] = useState('')
   const [verifyParams, setVerifyParams] = useState<{sessionId: string; workDir: string} | undefined>()
 
-  const { register, handleSubmit, control, watch, setValue, formState: { errors, isValid } } = useForm<FormValues>({
+  const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: yupResolver(schema),
     mode: 'onChange',
   })
@@ -109,29 +106,12 @@ export default function NewChatModal({ onConfirm, onClose, isLoading }: Props) {
             {errors.chatName && <p className="text-xs text-red-400 mt-1">{errors.chatName.message}</p>}
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">Projeto</label>
-            <Controller
-              name="projectId"
-              control={control}
-              render={({ field }) => (
-                <select
-                  {...field}
-                  value={field.value ?? ''}
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                  className={selectClass}
-                >
-                  <option value="" disabled>Selecione um projeto</option>
-                  {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name} — {project.workDir}
-                    </option>
-                  ))}
-                </select>
-              )}
-            />
-            {errors.projectId && <p className="text-xs text-red-400 mt-1">{errors.projectId.message}</p>}
-          </div>
+          <ProjectSelectField
+            control={control}
+            projects={projects}
+            error={errors.projectId}
+            onProjectCreated={(id) => setValue('projectId', id, { shouldValidate: true })}
+          />
 
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
@@ -166,7 +146,7 @@ export default function NewChatModal({ onConfirm, onClose, isLoading }: Props) {
             </button>
             <button
               type="submit"
-              disabled={!isValid || isLoading}
+              disabled={isLoading}
               className="flex-1 h-10 bg-claude-primary hover:bg-claude-primary-hover text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}

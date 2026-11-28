@@ -1,0 +1,32 @@
+---
+description: Idioma e formato das mensagens de commit (inclusive as geradas automaticamente)
+alwaysApply: true
+---
+
+# Mensagens de commit
+
+Sempre escreva mensagens de commit em **português do Brasil**, inclusive quando a mensagem for gerada automaticamente (botão "Generate commit message").
+
+## Formato
+
+Siga Conventional Commits, mantendo o tipo em inglês e a descrição em português:
+
+```
+<tipo>(<escopo opcional>): <descrição curta no imperativo, em minúsculas, sem ponto final>
+
+<corpo opcional em português explicando o quê e o porquê>
+```
+
+Tipos permitidos: `feat`, `fix`, `refactor`, `chore`, `docs`, `style`, `test`, `perf`, `ci`, `build`.
+
+## Exemplos
+
+- `feat: adiciona categorias aos projetos`
+- `fix: corrige assinatura do app no macOS`
+- `refactor(chat): extrai lista de sessões da sidebar`
+- `docs: adiciona guia de instalação no macOS`
+
+## Não faça
+
+- Não escreva a descrição ou o corpo em inglês.
+- Não use descrições genéricas como "ajustes" ou "alterações".

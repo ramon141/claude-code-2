@@ -1,12 +1,14 @@
 import {repository} from '@loopback/repository';
-import {HttpErrors, Response, RestBindings, del, get, getModelSchemaRef, param, patch, post, requestBody, response} from '@loopback/rest';
+import {HttpErrors, Response, RestBindings, SchemaObject, del, get, getModelSchemaRef, param, patch, post, requestBody, response} from '@loopback/rest';
 import {inject} from '@loopback/core';
 import {Project} from '../models';
-import {ProjectRepository} from '../repositories';
+import {ProjectCategoryRepository, ProjectRepository} from '../repositories';
 import path from 'path';
 
-type CreateProjectBody = {name: string; workDir: string; memory?: string | null};
-type PatchProjectBody = {name?: string; workDir?: string; memory?: string | null};
+type CreateProjectBody = {name: string; workDir: string; memory?: string | null; categoryId: number};
+type PatchProjectBody = {name?: string; workDir?: string; memory?: string | null; categoryId?: number};
+
+const CATEGORY_ID_SCHEMA: SchemaObject = {type: 'number'};
 
 function validateWorkDir(workDir: string): void {
   if (workDir.includes('\0')) {
@@ -24,6 +26,7 @@ function validateWorkDir(workDir: string): void {
 export class ProjectsController {
   constructor(
     @repository(ProjectRepository) private projectRepo: ProjectRepository,
+    @repository(ProjectCategoryRepository) private categoryRepo: ProjectCategoryRepository,
   ) {}
 
   @post('/projects')
@@ -37,12 +40,13 @@ export class ProjectsController {
         'application/json': {
           schema: {
             type: 'object',
-            required: ['name', 'workDir'],
+            required: ['name', 'workDir', 'categoryId'],
             additionalProperties: false,
             properties: {
               name: {type: 'string'},
               workDir: {type: 'string'},
               memory: {type: 'string', nullable: true},
+              categoryId: CATEGORY_ID_SCHEMA,
             },
           },
         },
@@ -53,6 +57,7 @@ export class ProjectsController {
   ): Promise<Project> {
     res.status(201);
     validateWorkDir(body.workDir);
+    await this.assertCategoryExists(body.categoryId);
     const existing = await this.projectRepo.findOne({where: {name: body.name}});
     if (existing) {
       throw new HttpErrors.UnprocessableEntity(`Project "${body.name}" already exists`);
@@ -62,6 +67,7 @@ export class ProjectsController {
         name: body.name,
         workDir: body.workDir,
         memory: body.memory ?? null,
+        categoryId: body.categoryId,
         createdAt: new Date().toISOString(),
       }),
     );
@@ -108,6 +114,7 @@ export class ProjectsController {
               name: {type: 'string'},
               workDir: {type: 'string'},
               memory: {type: 'string', nullable: true},
+              categoryId: CATEGORY_ID_SCHEMA,
             },
           },
         },
@@ -124,6 +131,10 @@ export class ProjectsController {
       update.workDir = body.workDir;
     }
     if (body.memory !== undefined) update.memory = body.memory;
+    if (body.categoryId !== undefined) {
+      await this.assertCategoryExists(body.categoryId);
+      update.categoryId = body.categoryId;
+    }
     await this.projectRepo.updateById(id, update);
     return this.projectRepo.findById(id);
   }
@@ -134,5 +145,11 @@ export class ProjectsController {
     const project = await this.projectRepo.findById(id).catch(() => null);
     if (!project) throw new HttpErrors.NotFound(`Project ${id} not found`);
     await this.projectRepo.deleteById(id);
+  }
+
+  private async assertCategoryExists(categoryId: number | undefined): Promise<void> {
+    if (categoryId === undefined) return;
+    const category = await this.categoryRepo.findById(categoryId).catch(() => null);
+    if (!category) throw new HttpErrors.UnprocessableEntity(`Categoria ${categoryId} não encontrada`);
   }
 }

@@ -1,0 +1,6 @@
+# Generate Commit Message
+
+- Sempre gere mensagens de commit em português do Brasil (pt-BR). Nunca em inglês.
+- Formato Conventional Commits: tipo em inglês, descrição em português, no imperativo, minúsculas, sem ponto final.
+  - Tipos: feat, fix, refactor, chore, docs, style, test, perf, ci, build.
+  - Exemplos: "feat: adiciona categorias aos projetos", "fix: corrige validação do formulário de projeto".

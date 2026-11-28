@@ -1,0 +1,12 @@
+---
+description: Idioma padrão das respostas e textos gerados pela IA
+alwaysApply: true
+---
+
+# Idioma
+
+Sempre responda em **português do Brasil**, independentemente do idioma da pergunta.
+
+- Explicações, resumos, planos e perguntas devem ser escritos em português.
+- Comentários de código, mensagens de erro exibidas ao usuário e textos de interface devem ser escritos em português.
+- Mantenha em inglês apenas o que é código: nomes de variáveis, funções, tipos, arquivos, comandos e termos técnicos sem tradução consagrada.

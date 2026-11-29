@@ -1,6 +1,6 @@
 import {SchemaObject} from '@loopback/rest';
 
-const GOAL_MAX_LENGTH = 10_000;
+const GOAL_MAX_LENGTH = 100_000;
 const PROJECTS_MAX_ITEMS = 30;
 
 export type GeneratePipelineBody = {

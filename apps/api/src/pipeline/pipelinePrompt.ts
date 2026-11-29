@@ -1,10 +1,11 @@
+import type {SchemaObject} from '@loopback/rest';
 import {PlannerProject} from './pipeline.types';
 
 export const MAX_PIPELINE_STEPS = 20;
 const RESPONSE_PLACEHOLDER = '{{resposta}}';
 const NO_CHATS = 'nenhum';
 
-export const PLAN_JSON_SCHEMA = {
+export const PLAN_JSON_SCHEMA: SchemaObject = {
   type: 'object',
   required: ['steps'],
   properties: {
@@ -20,7 +21,7 @@ export const PLAN_JSON_SCHEMA = {
           projectId: {type: 'number'},
           chatName: {type: 'string'},
           content: {type: 'string'},
-          dependsOn: {type: ['string', 'null']},
+          dependsOn: {anyOf: [{type: 'string'}, {type: 'null'}]},
           useWaitResponse: {type: 'boolean'},
         },
       },

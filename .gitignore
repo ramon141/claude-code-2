@@ -12,3 +12,4 @@ src-tauri/target
 *.tsbuildinfo
 .eslintcache
 .playwright-mcp/
+apps/api/pipeline-session.json

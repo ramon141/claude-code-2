@@ -10,6 +10,7 @@ import type { PromptFlowNode } from './PipelineNode'
 import ChatHeaderNode from './ChatHeaderNode'
 import type { ChatHeaderFlowNode } from './ChatHeaderNode'
 import PipelineEdge from './PipelineEdge'
+import { buildEdges, DEPENDENCY_EDGE_TYPE, groupByChat } from './pipelineEdges'
 import type { Prompt } from '../../../api/generated/models'
 import { usePromptsControllerUpdateById } from '../../../api/generated/api'
 
@@ -20,21 +21,10 @@ const ROW_GAP = 20
 const HEADER_H = 50
 const CHAT_COLORS = ['#D97757', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800', '#00BCD4', '#E91E63', '#009688']
 const NODE_TYPES = { promptNode: PipelineNode, chatHeader: ChatHeaderNode }
-const EDGE_TYPES = { pipeline: PipelineEdge }
+const EDGE_TYPES = { [DEPENDENCY_EDGE_TYPE]: PipelineEdge }
 
 function chatColor(index: number): string {
   return CHAT_COLORS[index % CHAT_COLORS.length] ?? CHAT_COLORS[0]!
-}
-
-function groupByChat(prompts: Prompt[]): Map<string, Prompt[]> {
-  const map = new Map<string, Prompt[]>()
-  for (const p of prompts) {
-    const key = p.chatName ?? '(sem chat)'
-    const list = map.get(key) ?? []
-    list.push(p)
-    map.set(key, list)
-  }
-  return map
 }
 
 type BuildNodesOptions = {
@@ -72,19 +62,6 @@ function buildAllNodes(
     colIdx++
   }
   return nodes
-}
-
-function buildEdges(prompts: Prompt[]): Edge[] {
-  return prompts
-    .filter(p => p.id != null && p.waitForPromptId != null)
-    .map(p => ({
-      id: `e-${p.waitForPromptId}-${p.id}`,
-      type: 'pipeline' as const,
-      source: String(p.waitForPromptId),
-      target: String(p.id!),
-      animated: p.status === 'executing',
-      data: { pipeOutput: p.useWaitResponse ?? false },
-    }))
 }
 
 interface Props {
@@ -151,7 +128,7 @@ export default function PipelineView({ prompts, onUpdated, onPaneContextMenu, on
   }, [onNodeClick])
 
   const onEdgesDelete = useCallback(async (deleted: Edge[]) => {
-    for (const edge of deleted) {
+    for (const edge of deleted.filter((e) => e.type === DEPENDENCY_EDGE_TYPE)) {
       const targetId = parseInt(edge.target)
       if (isNaN(targetId)) continue
       await updatePrompt({ id: targetId, data: { waitForPromptId: null } })

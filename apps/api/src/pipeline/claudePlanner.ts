@@ -1,9 +1,9 @@
 import {ChildProcess, spawn} from 'child_process';
-import {tmpdir} from 'os';
-import {PipelinePlan, PlannerError} from './pipeline.types';
-import {PLAN_JSON_SCHEMA} from './pipelinePrompt';
+import type {SchemaObject} from '@loopback/rest';
+import {PlannerError} from './pipeline.types';
+import {PLANNER_CWD} from './pipelineSession';
 
-const PLANNER_TIMEOUT_MS = 240_000;
+const PLANNER_TIMEOUT_MS = 600_000;
 const ERROR_PREVIEW_CHARS = 300;
 const TOKEN_ENV_VAR = 'CLAUDE_CODE_OAUTH_TOKEN';
 const CLI_NOT_FOUND_CODE = 'ENOENT';
@@ -15,39 +15,44 @@ const INVALID_RESPONSE_MESSAGE = 'Resposta inválida do Claude';
 const PLANNER_ARGS = [
   '--print',
   '--output-format', 'json',
-  '--json-schema', JSON.stringify(PLAN_JSON_SCHEMA),
   '--tools', '',
   '--strict-mcp-config',
-  '--no-session-persistence',
 ];
 
-type CliResult = {
+type CliResult<TPlan> = {
   is_error?: boolean;
   result?: string;
-  structured_output?: PipelinePlan;
+  structured_output?: TPlan;
+  session_id?: string;
+};
+
+export type PlannerResult<TPlan> = {
+  plan: TPlan;
+  sessionId: string;
 };
 
 export type PlannerSettings = {
   claudeCommand: string;
   oauthToken: string;
+  resumeSessionId?: string | null;
 };
 
-function parseCliOutput(stdout: string, stderr: string, token: string): PipelinePlan {
+function parseCliOutput<TPlan>(stdout: string, stderr: string, token: string): PlannerResult<TPlan> {
   const failure = (detail: string): PlannerError => {
     const safeDetail = detail.split(token).join('[TOKEN_REDACTED]').substring(0, ERROR_PREVIEW_CHARS);
     return new PlannerError(`${INVALID_RESPONSE_MESSAGE}: ${safeDetail}`);
   };
-  let parsed: CliResult;
+  let parsed: CliResult<TPlan>;
   try {
     parsed = JSON.parse(stdout);
   } catch {
     throw failure(stderr || stdout);
   }
   if (parsed.is_error || !parsed.structured_output) throw failure(parsed.result || stderr);
-  return parsed.structured_output;
+  return {plan: parsed.structured_output, sessionId: parsed.session_id ?? ''};
 }
 
-function collectOutput(child: ChildProcess, token: string): Promise<PipelinePlan> {
+function collectOutput<TPlan>(child: ChildProcess, token: string): Promise<PlannerResult<TPlan>> {
   return new Promise((resolve, reject) => {
     let stdout = '';
     let stderr = '';
@@ -64,7 +69,7 @@ function collectOutput(child: ChildProcess, token: string): Promise<PipelinePlan
     child.on('close', () => {
       clearTimeout(timer);
       try {
-        resolve(parseCliOutput(stdout, stderr, token));
+        resolve(parseCliOutput<TPlan>(stdout, stderr, token));
       } catch (error) {
         reject(error);
       }
@@ -72,13 +77,15 @@ function collectOutput(child: ChildProcess, token: string): Promise<PipelinePlan
   });
 }
 
-export function runPlanner(prompt: string, settings: PlannerSettings): Promise<PipelinePlan> {
-  const child = spawn(settings.claudeCommand, PLANNER_ARGS, {
-    cwd: tmpdir(),
+export function runPlanner<TPlan>(prompt: string, settings: PlannerSettings, schema: SchemaObject): Promise<PlannerResult<TPlan>> {
+  const args = [...PLANNER_ARGS, '--json-schema', JSON.stringify(schema)];
+  if (settings.resumeSessionId) args.push('--resume', settings.resumeSessionId);
+  const child = spawn(settings.claudeCommand, args, {
+    cwd: PLANNER_CWD,
     env: {...process.env, [TOKEN_ENV_VAR]: settings.oauthToken},
     stdio: ['pipe', 'pipe', 'pipe'],
   });
-  const result = collectOutput(child, settings.oauthToken);
+  const result = collectOutput<TPlan>(child, settings.oauthToken);
   child.stdin?.on('error', () => {});
   child.stdin?.end(prompt);
   return result;

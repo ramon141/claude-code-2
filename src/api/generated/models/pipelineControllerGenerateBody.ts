@@ -9,7 +9,7 @@
 export type PipelineControllerGenerateBody = {
   /**
    * @minLength 1
-   * @maxLength 10000
+   * @maxLength 100000
    */
   goal: string;
   /**

@@ -47,6 +47,10 @@ import type {
   NgrokControllerUrl200,
   PipelineControllerGenerate200,
   PipelineControllerGenerateBody,
+  PipelineEditControllerApply200,
+  PipelineEditControllerApplyBody,
+  PipelineEditControllerPlan200,
+  PipelineEditControllerPlanBody,
   Project,
   ProjectCategoriesControllerCreateBody,
   ProjectCategoriesControllerUpdateByIdBody,
@@ -1822,6 +1826,65 @@ export function useProjectsControllerFind<TData = Awaited<ReturnType<typeof proj
 
 
 
+export const pipelineEditControllerApply = (
+    pipelineEditControllerApplyBody: PipelineEditControllerApplyBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<PipelineEditControllerApply200>(
+      {url: `/prompts/apply-edit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: pipelineEditControllerApplyBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPipelineEditControllerApplyMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext> => {
+
+const mutationKey = ['pipelineEditControllerApply'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineEditControllerApply>>, {data: PipelineEditControllerApplyBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  pipelineEditControllerApply(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PipelineEditControllerApplyMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineEditControllerApply>>>
+    export type PipelineEditControllerApplyMutationBody = PipelineEditControllerApplyBody
+    export type PipelineEditControllerApplyMutationError = unknown
+
+    export const usePipelineEditControllerApply = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+        TError,
+        {data: PipelineEditControllerApplyBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPipelineEditControllerApplyMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
 export const promptsControllerExecuteDrafts = (
     
  signal?: AbortSignal
@@ -2000,6 +2063,65 @@ export function usePromptsControllerNext<TData = Awaited<ReturnType<typeof promp
 
 
 
+export const pipelineEditControllerPlan = (
+    pipelineEditControllerPlanBody: PipelineEditControllerPlanBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<PipelineEditControllerPlan200>(
+      {url: `/prompts/plan-edit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: pipelineEditControllerPlanBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPipelineEditControllerPlanMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext> => {
+
+const mutationKey = ['pipelineEditControllerPlan'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, {data: PipelineEditControllerPlanBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  pipelineEditControllerPlan(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PipelineEditControllerPlanMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineEditControllerPlan>>>
+    export type PipelineEditControllerPlanMutationBody = PipelineEditControllerPlanBody
+    export type PipelineEditControllerPlanMutationError = unknown
+
+    export const usePipelineEditControllerPlan = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+        TError,
+        {data: PipelineEditControllerPlanBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPipelineEditControllerPlanMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
 export const promptsControllerRestorePrompt = (
     id: number,
  signal?: AbortSignal

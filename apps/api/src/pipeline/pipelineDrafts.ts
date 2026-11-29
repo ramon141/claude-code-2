@@ -9,11 +9,11 @@ export type DraftRepositories = {
   chatSessions: ChatSessionRepository;
 };
 
-function buildChat({chatName, projectId}: NewChat): ChatSession {
+export function buildChat({chatName, projectId}: NewChat): ChatSession {
   return new ChatSession({chatName, projectId, sessionId: null, totalPrompts: 0, lastUsed: null, createdAt: new Date().toISOString()});
 }
 
-function buildDraft(step: PipelineStep, workingDirectory: string, waitForPromptId: number | null): Prompt {
+export function buildDraft(step: PipelineStep, workingDirectory: string, waitForPromptId: number | null): Prompt {
   return new Prompt({
     content: step.content,
     chatName: step.chatName,

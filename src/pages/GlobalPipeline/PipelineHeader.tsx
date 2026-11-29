@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, GitFork, Play, Plus, Sparkles } from 'lucide-react'
+import { ArrowLeft, GitFork, Plus, Sparkles, WandSparkles } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Switch } from '../../components/ui/Switch'
-import { GENERATE_LABEL, NEW_PROMPT_LABEL } from './constants'
+import { EDIT_LABEL, GENERATE_LABEL, NEW_PROMPT_LABEL } from './constants'
+import ExecuteButton from './ExecuteButton'
 
 const OUTLINE_CLASS = 'text-sm border border-claude-border text-claude-muted hover:bg-transparent hover:text-claude-text hover:border-claude-text/30'
 
@@ -13,6 +14,7 @@ interface Props {
   draftCount: number
   isExecuting: boolean
   onGenerate: () => void
+  onEdit: () => void
   onNewPrompt: () => void
   onExecute: () => void
 }
@@ -37,20 +39,15 @@ export default function PipelineHeader(props: Props) {
         <Sparkles className="w-4 h-4 text-claude-primary" />
         {GENERATE_LABEL}
       </Button>
+      <Button type="button" variant="ghost" className={OUTLINE_CLASS} onClick={props.onEdit} disabled={props.draftCount === 0}>
+        <WandSparkles className="w-4 h-4 text-claude-primary" />
+        {EDIT_LABEL}
+      </Button>
       <Button type="button" variant="ghost" className={OUTLINE_CLASS} onClick={props.onNewPrompt}>
         <Plus className="w-4 h-4" />
         {NEW_PROMPT_LABEL}
       </Button>
-      <Button type="button" className="bg-claude-primary hover:bg-claude-primary/80 text-white text-sm" onClick={props.onExecute}
-        loading={props.isExecuting} disabled={props.draftCount === 0}>
-        <Play className="w-4 h-4" />
-        Executar
-        {props.draftCount > 0 && (
-          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/20 text-[10px] font-bold">
-            {props.draftCount}
-          </span>
-        )}
-      </Button>
+      <ExecuteButton draftCount={props.draftCount} isExecuting={props.isExecuting} onExecute={props.onExecute} />
     </div>
   )
 }

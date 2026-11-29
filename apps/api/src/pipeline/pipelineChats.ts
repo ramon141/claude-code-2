@@ -1,4 +1,6 @@
-import {NewChat, PipelineStep, PlannerError, PlannerProject} from './pipeline.types';
+import {NewChat, PlannerError, PlannerProject} from './pipeline.types';
+
+type ChatRef = {projectId: number; chatName: string};
 
 const MAX_CHAT_NAME_LENGTH = 60;
 // O nome vai na URL de /chat-sessions/{chatName}.
@@ -16,16 +18,16 @@ function uniqueName(base: string, taken: Set<string>): string {
   return candidate;
 }
 
-export function resolveChats(
-  steps: PipelineStep[],
+export function resolveChats<TStep extends ChatRef>(
+  steps: TStep[],
   projects: PlannerProject[],
   allChatNames: string[],
-): {steps: PipelineStep[]; newChats: NewChat[]} {
+): {steps: TStep[]; newChats: NewChat[]} {
   const taken = new Set(allChatNames);
   const createdNames = new Map<string, string>();
   const newChats: NewChat[] = [];
 
-  const resolveName = ({projectId, chatName}: PipelineStep): string => {
+  const resolveName = ({projectId, chatName}: ChatRef): string => {
     const project = projects.find(p => p.projectId === projectId);
     if (!project) throw new PlannerError('O Claude usou um projeto que não foi selecionado');
     if (project.chatNames.includes(chatName)) return chatName;

@@ -3,10 +3,12 @@ import {repository} from '@loopback/repository';
 import {HttpErrors, post, requestBody, response} from '@loopback/rest';
 import {readConfig} from '../config/app-config';
 import {runPlanner} from '../pipeline/claudePlanner';
-import {PlannerError, PlannerProject} from '../pipeline/pipeline.types';
+import {PipelinePlan, PlannerProject} from '../pipeline/pipeline.types';
 import {createDrafts} from '../pipeline/pipelineDrafts';
 import {normalizePlan} from '../pipeline/pipelinePlan';
-import {buildPlannerPrompt} from '../pipeline/pipelinePrompt';
+import {toPipelineError} from '../pipeline/pipelineError';
+import {savePipelineSession} from '../pipeline/pipelineSession';
+import {buildPlannerPrompt, PLAN_JSON_SCHEMA} from '../pipeline/pipelinePrompt';
 import {ChatSession} from '../models';
 import {ChatSessionRepository, ProjectRepository, PromptRepository} from '../repositories';
 import {QueueService, QUEUE_SERVICE_KEY} from '../services/queue.service';
@@ -17,8 +19,6 @@ import {
   generatePipelineBodySchema,
   generatePipelineResponseSchema,
 } from './pipeline.schemas';
-
-const GENERIC_FAILURE_MESSAGE = 'Não foi possível gerar o pipeline';
 
 export class PipelineController {
   constructor(
@@ -37,19 +37,15 @@ export class PipelineController {
       const sessions = await this.chatSessionRepo.find();
       const projects = await this.loadProjects(body.projectIds, sessions);
       const {token} = await this.queueService.getClaudeCredentials();
-      const plan = await runPlanner(buildPlannerPrompt(body.goal.trim(), projects), {
-        claudeCommand: readConfig().claudeCommand,
-        oauthToken: token,
-      });
+      const settings = {claudeCommand: readConfig().claudeCommand, oauthToken: token};
+      const {plan, sessionId} = await runPlanner<PipelinePlan>(buildPlannerPrompt(body.goal.trim(), projects), settings, PLAN_JSON_SCHEMA);
       const resolved = normalizePlan(plan, projects, sessions.map(s => s.chatName));
       const repos = {prompts: this.promptRepo, chatSessions: this.chatSessionRepo};
       const promptIds = await createDrafts(repos, resolved, projects);
+      savePipelineSession({sessionId, promptIds});
       return {promptIds, createdChats: resolved.newChats.map(c => c.chatName)};
     } catch (error) {
-      if (error instanceof HttpErrors.HttpError) throw error;
-      const message = error instanceof Error ? error.message : GENERIC_FAILURE_MESSAGE;
-      console.error(`[pipeline] ${message}`);
-      throw new HttpErrors.UnprocessableEntity(error instanceof PlannerError ? message : `${GENERIC_FAILURE_MESSAGE}: ${message}`);
+      throw toPipelineError(error);
     }
   }
 

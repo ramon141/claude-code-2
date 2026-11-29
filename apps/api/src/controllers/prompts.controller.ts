@@ -13,6 +13,7 @@ import {
   toPromptResponse,
 } from './prompts.schemas';
 import {restoreWorkingTree} from '../queue/gitDiff';
+import {detachDependents} from '../pipeline/dependencies';
 import {validateClaudeModel, validateSessionId, validateWorkingDirectory, validateFilePath} from './prompts.validators';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
@@ -62,7 +63,7 @@ export class PromptsController {
   @post('/prompts/execute-drafts')
   @response(200, {description: 'Rascunhos enfileirados', content: {'application/json': {schema: {type: 'object', properties: {queued: {type: 'number'}}}}}})
   async executeDrafts(): Promise<{queued: number}> {
-    const drafts = await this.promptRepo.find({where: {status: 'draft' as PromptStatus}, order: ['id ASC']});
+    const drafts = await this.promptRepo.find({where: {status: 'draft' as PromptStatus}, order: ['createdAt ASC', 'id ASC']});
     const seenChats = new Set<string | null>();
     for (const d of drafts) {
       const isSessionStart = !seenChats.has(d.chatName);
@@ -255,6 +256,7 @@ export class PromptsController {
         `Prompt com status "${prompt.status}" não pode ser deletado`,
       );
     }
+    await detachDependents(this.promptRepo, prompt);
     await this.contextFileRepo.deleteAll({promptId: id});
     await this.promptRepo.deleteById(id);
   }

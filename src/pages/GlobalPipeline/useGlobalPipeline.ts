@@ -5,6 +5,7 @@ import { ACTIVE_STATUSES, ALL_STATUSES, DRAFT_STATUS, PROMPT_LIMIT, REFETCH_INTE
 
 export function useGlobalPipeline() {
   const [showAll, setShowAll] = useState(false)
+  const [layoutVersion, setLayoutVersion] = useState(0)
   const { data: prompts = [], refetch } = usePromptsControllerFind(
     { status: showAll ? ALL_STATUSES : ACTIVE_STATUSES, limit: PROMPT_LIMIT },
     { query: { refetchInterval: REFETCH_INTERVAL } },
@@ -22,6 +23,12 @@ export function useGlobalPipeline() {
     void refetch()
   }
 
+  // Após uma edição a ordem muda: o grafo é remontado para não manter posições antigas.
+  const resetLayout = async () => {
+    await refetch()
+    setLayoutVersion((version) => version + 1)
+  }
+
   return {
     prompts,
     showAll,
@@ -30,5 +37,7 @@ export function useGlobalPipeline() {
     draftCount: prompts.filter((p) => p.status === DRAFT_STATUS).length,
     execute: () => void execute(),
     reload: () => void refetch(),
+    layoutVersion,
+    resetLayout: () => void resetLayout(),
   }
 }

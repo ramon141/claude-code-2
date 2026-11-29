@@ -3,8 +3,10 @@ import type { NodeProps, Node } from '@xyflow/react'
 import { useState } from 'react'
 import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, ArrowRightFromLine } from 'lucide-react'
 import type { Prompt } from '../../../api/generated/models'
+import { SEQUENCE_SOURCE_HANDLE, SEQUENCE_TARGET_HANDLE } from './pipelineEdges'
 
 const CONTENT_PREVIEW = 90
+const HIDDEN_HANDLE_CLASS = '!opacity-0 !pointer-events-none'
 
 type StatusStyle = { icon: React.ReactNode; border: string; badge: string }
 
@@ -106,6 +108,8 @@ export default function PipelineNode({ data }: NodeProps<PromptFlowNode>) {
       )}
 
       <Handle type="source" position={Position.Right} className="!bg-claude-primary !border-claude-bg !w-2.5 !h-2.5" />
+      <Handle id={SEQUENCE_TARGET_HANDLE} type="target" position={Position.Top} isConnectable={false} className={HIDDEN_HANDLE_CLASS} />
+      <Handle id={SEQUENCE_SOURCE_HANDLE} type="source" position={Position.Bottom} isConnectable={false} className={HIDDEN_HANDLE_CLASS} />
     </div>
   )
 }

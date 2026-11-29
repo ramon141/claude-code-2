@@ -4,6 +4,7 @@ import {ApplicationConfig, ClaudeCodeApiApplication} from './application';
 import {RestServer} from '@loopback/rest';
 import {setupWebSocketServer} from './services/ws-server';
 import {applyConfigToEnv, readConfig} from './config/app-config';
+import {setupHotReload} from './config/hot-reload';
 import {startTunnel} from './services/ngrok-tunnel';
 import {NOTIFICATION_SERVICE} from './services/notification.service';
 import {SqliteDataSource} from './datasources';
@@ -61,6 +62,8 @@ export async function main(options: ApplicationConfig = {}) {
       },
     );
   }
+
+  await setupHotReload(app);
 
   const url = app.restServer.url;
   console.log(`Server is running at ${url}`);

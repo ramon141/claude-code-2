@@ -1,10 +1,10 @@
-import {fork, type ChildProcess} from 'child_process';
-import * as path from 'path';
+import type {ChildProcess} from 'child_process';
 import {QueuedPrompt, PromptStatus, ExecutionResult} from './queue.models';
 import {ClaudeCredentials, IStorageRepository, PromptPatch} from './IStorageRepository';
 import {fetchRateLimits} from './rateLimitsService';
 import {getGitDiff, snapshotWorkingTree} from './gitDiff';
-import type {WorkerMessage, WorkerResultData} from './claudeWorker';
+import {resolveSessionId} from './sessionResolver';
+import {runInFork} from './workerRunner';
 
 const CHAT_INITIAL_PRIORITY = -1;
 const CONTENT_PREVIEW_LENGTH = 50;
@@ -126,7 +126,7 @@ export class QueueManager {
         if (next.chatName) busyChats.add(next.chatName);
         continue;
       }
-      const prompt = await this.resolveSessionId(next);
+      const prompt = await resolveSessionId(this.repository, next);
       if (!prompt) {
         if (next.chatName) busyChats.add(next.chatName);
         continue;
@@ -138,24 +138,10 @@ export class QueueManager {
     }
   }
 
-  private async resolveSessionId(prompt: QueuedPrompt): Promise<QueuedPrompt | null> {
-    if (prompt.sessionId || prompt.isSessionStart) return prompt;
-    if (!prompt.chatName) {
-      console.warn(`⚠ Prompt ${prompt.id} sem sessionId nem chatName — ignorado.`);
-      await this.repository.updatePromptStatus(prompt.id, PromptStatus.FAILED, {retryCount: prompt.maxRetries});
-      return null;
-    }
-    const sessionId = await this.repository.getSessionIdByChatName(prompt.chatName);
-    if (!sessionId) {
-      console.warn(`⚠ Prompt ${prompt.id}: chat '${prompt.chatName}' ainda não tem sessão ativa — aguardando.`);
-      return null;
-    }
-    prompt.sessionId = sessionId;
-    return prompt;
-  }
-
   private async markExecuting(prompt: QueuedPrompt): Promise<void> {
-    await this.repository.updatePromptStatus(prompt.id, PromptStatus.EXECUTING, {lastExecuted: new Date()});
+    await this.repository.updatePromptStatus(prompt.id, PromptStatus.EXECUTING, {
+      lastExecuted: new Date(), isSessionStart: prompt.isSessionStart,
+    });
   }
 
   private async cancelPendingChatPrompts(chatName: string, excludeId: string): Promise<void> {
@@ -176,56 +162,6 @@ export class QueueManager {
     }
   }
 
-  private runInFork(
-    prompt: QueuedPrompt,
-    oauthToken: string,
-    onFlush: (text: string) => Promise<void>,
-  ): Promise<ExecutionResult> {
-    const workerPath = path.join(__dirname, 'claudeWorker.js');
-    return new Promise(resolve => {
-      const worker = fork(workerPath);
-      let resolved = false;
-      this.activeWorkers.set(prompt.id, worker);
-
-      const safeResolve = (result: ExecutionResult) => {
-        if (!resolved) {
-          resolved = true;
-          this.activeWorkers.delete(prompt.id);
-          resolve(result);
-        }
-      };
-
-      worker.on('message', (msg: WorkerMessage) => {
-        if (msg.type === 'flush') void onFlush(msg.text).catch(() => {});
-        if (msg.type === 'done') {safeResolve(new ExecutionResult(msg.result as WorkerResultData)); worker.kill();}
-        if (msg.type === 'error') {
-          safeResolve(new ExecutionResult({success: false, output: '', error: msg.message}));
-          worker.kill();
-        }
-      });
-
-      worker.on('exit', code => {
-        if (code !== 0) {
-          safeResolve(new ExecutionResult({success: false, output: '', error: `Worker exited with code ${code}`}));
-        }
-      });
-
-      worker.on('error', err => {
-        safeResolve(new ExecutionResult({success: false, output: '', error: `Worker error: ${err.message}`}));
-      });
-
-      worker.send({
-        promptData: {
-          id: prompt.id, content: prompt.content, workingDirectory: prompt.workingDirectory,
-          sessionId: prompt.sessionId, contextFiles: prompt.contextFiles, isSessionStart: prompt.isSessionStart, claudeModel: prompt.claudeModel,
-        },
-        oauthToken,
-        claudeCommand: this.claudeCommand,
-        timeout: this.timeout,
-      });
-    });
-  }
-
   private async runPrompt(prompt: QueuedPrompt): Promise<void> {
     let creds: ClaudeCredentials;
     try {
@@ -241,7 +177,9 @@ export class QueueManager {
     await this.injectDependencyOutput(prompt);
     const baseCommit = await snapshotWorkingTree(prompt.workingDirectory);
     const onFlush = (text: string) => this.repository.saveOutput(prompt.id, text);
-    const result = await this.runInFork(prompt, creds.token, onFlush);
+    const result = await runInFork(this.activeWorkers, prompt, {
+      oauthToken: creds.token, claudeCommand: this.claudeCommand, timeout: this.timeout,
+    }, onFlush);
 
     const currentStatus = await this.repository.getPromptStatus(Number(prompt.id));
     if (currentStatus === PromptStatus.CANCELLED) {

@@ -20,23 +20,8 @@ export type EvolutionSetupBody = {
   instanceName: string;
 };
 
-export type NgrokWebhookBody = {
-  url: string;
-  token: string;
-  instanceName: string;
-};
-
-export type NgrokWebhookResult = {
-  webhookUrl: string;
-};
-
 export type WebsocketSetupBody = {
   origins: string[];
-};
-
-export type NgrokToggleBody = {
-  enabled: boolean;
-  domain?: string;
 };
 
 export type AuthTokenBody = {
@@ -56,10 +41,6 @@ export type NotificationTestBody = {
   phone: string;
 };
 
-export type NgrokUrlResult = {
-  url: string | null;
-};
-
 export type EvolutionStatusResult = {
   state: 'open' | 'close' | 'connecting' | 'notConfigured' | 'error';
   error?: string;
@@ -74,6 +55,7 @@ export type AppConfigView = {
   websocketAllowedOrigins: string[];
   ngrokEnabled: boolean;
   ngrokDomain: string;
+  ngrokAuthTokenConfigured: boolean;
   authConfigured: boolean;
   allowedPhones: string[];
   notificationsEnabled: boolean;
@@ -141,38 +123,11 @@ export const evolutionSetupSchema: SchemaObject = {
   },
 };
 
-export const ngrokWebhookSchema: SchemaObject = {
-  type: 'object',
-  required: ['url', 'token', 'instanceName'],
-  properties: {
-    url: {type: TYPE_STRING},
-    token: {type: TYPE_STRING},
-    instanceName: {type: TYPE_STRING},
-  },
-};
-
-export const ngrokWebhookResultSchema: SchemaObject = {
-  type: 'object',
-  required: ['webhookUrl'],
-  properties: {
-    webhookUrl: {type: TYPE_STRING},
-  },
-};
-
 export const websocketSetupSchema: SchemaObject = {
   type: 'object',
   required: ['origins'],
   properties: {
     origins: {type: 'array', items: {type: TYPE_STRING}},
-  },
-};
-
-export const ngrokToggleSchema: SchemaObject = {
-  type: 'object',
-  required: ['enabled'],
-  properties: {
-    enabled: {type: TYPE_BOOLEAN},
-    domain: {type: TYPE_STRING},
   },
 };
 
@@ -209,14 +164,6 @@ export const notificationTestSchema: SchemaObject = {
   },
 };
 
-export const ngrokUrlResultSchema: SchemaObject = {
-  type: 'object',
-  required: ['url'],
-  properties: {
-    url: {type: TYPE_STRING, nullable: true},
-  },
-};
-
 export const evolutionStatusResultSchema: SchemaObject = {
   type: 'object',
   required: ['state'],
@@ -237,6 +184,7 @@ export const appConfigViewSchema: SchemaObject = {
     'websocketAllowedOrigins',
     'ngrokEnabled',
     'ngrokDomain',
+    'ngrokAuthTokenConfigured',
     'authConfigured',
     'allowedPhones',
     'notificationsEnabled',
@@ -251,6 +199,7 @@ export const appConfigViewSchema: SchemaObject = {
     websocketAllowedOrigins: {type: 'array', items: {type: TYPE_STRING}},
     ngrokEnabled: {type: TYPE_BOOLEAN},
     ngrokDomain: {type: TYPE_STRING},
+    ngrokAuthTokenConfigured: {type: TYPE_BOOLEAN},
     authConfigured: {type: TYPE_BOOLEAN},
     allowedPhones: {type: 'array', items: {type: TYPE_STRING}},
     notificationsEnabled: {type: TYPE_BOOLEAN},

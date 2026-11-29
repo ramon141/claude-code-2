@@ -1,28 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Copy, ExternalLink, RefreshCw, Check } from 'lucide-react'
-import { useSetupControllerNgrokUrl } from '../../../../api/generated/api'
+import { useNgrokControllerUrl } from '../../../../api/generated/api'
 
 const COPY_FEEDBACK_MS = 1500
-const POLL_INTERVAL_MS = 2000
 
-interface NgrokUrlDisplayProps {
-  polling?: boolean
-  expectedDomain?: string
-  onUrlReady?: () => void
-}
-
-const NgrokUrlDisplay: React.FC<NgrokUrlDisplayProps> = ({ polling = false, expectedDomain, onUrlReady }) => {
-  const { data, isLoading, refetch, isFetching } = useSetupControllerNgrokUrl({
-    query: { refetchInterval: polling ? POLL_INTERVAL_MS : false },
-  })
+const NgrokUrlDisplay: React.FC = () => {
+  const { data, isLoading, refetch, isFetching } = useNgrokControllerUrl()
   const [copied, setCopied] = useState(false)
   const url = data?.url ?? ''
-
-  useEffect(() => {
-    if (!polling || !url || !onUrlReady) return
-    const domainMatches = !expectedDomain || url.includes(expectedDomain)
-    if (domainMatches) onUrlReady()
-  }, [polling, url, expectedDomain, onUrlReady])
 
   const copy = async () => {
     if (!url) return
@@ -31,7 +16,7 @@ const NgrokUrlDisplay: React.FC<NgrokUrlDisplayProps> = ({ polling = false, expe
     setTimeout(() => setCopied(false), COPY_FEEDBACK_MS)
   }
 
-  if (isLoading || (polling && !url)) {
+  if (isLoading) {
     return (
       <div className="mt-3 flex items-center gap-2 text-claude-muted text-sm">
         <RefreshCw className="w-4 h-4 animate-spin" />
@@ -43,7 +28,7 @@ const NgrokUrlDisplay: React.FC<NgrokUrlDisplayProps> = ({ polling = false, expe
   if (!url) {
     return (
       <div className="mt-3 flex items-center gap-2">
-        <p className="text-claude-muted text-sm">Túnel ainda não disponível. Reinicie a API e aguarde.</p>
+        <p className="text-claude-muted text-sm">Túnel ainda não disponível. Aguarde e atualize.</p>
         <RefreshButton onClick={() => void refetch()} spinning={isFetching} />
       </div>
     )

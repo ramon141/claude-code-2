@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerToggleNgrok200 = {
-  success: boolean;
+export type NgrokControllerToggleBody = {
+  enabled: boolean;
+  domain?: string;
+  authToken?: string;
 };

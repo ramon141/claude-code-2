@@ -40,6 +40,11 @@ import type {
   ClaudeCodeApiKeysControllerSetRotationBody,
   ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
   ClaudeCodeApiKeysControllerUpdateByIdBody,
+  NgrokControllerGenerateWebhook200,
+  NgrokControllerGenerateWebhookBody,
+  NgrokControllerToggle200,
+  NgrokControllerToggleBody,
+  NgrokControllerUrl200,
   Project,
   ProjectCategoriesControllerCreateBody,
   ProjectCategoriesControllerUpdateByIdBody,
@@ -73,15 +78,10 @@ import type {
   SetupControllerConfigureWebsocket200,
   SetupControllerConfigureWebsocketBody,
   SetupControllerEvolutionStatus200,
-  SetupControllerGenerateNgrokWebhook200,
-  SetupControllerGenerateNgrokWebhookBody,
-  SetupControllerNgrokUrl200,
   SetupControllerRestart200,
   SetupControllerStatus200,
   SetupControllerTestNotification200,
   SetupControllerTestNotificationBody,
-  SetupControllerToggleNgrok200,
-  SetupControllerToggleNgrokBody,
   WebhookControllerReceive200,
   WebhookControllerReceiveBody
 } from './models';
@@ -2887,13 +2887,13 @@ const {mutation: mutationOptions} = options ?
       return useMutation(mutationOptions);
     }
     
-export const setupControllerNgrokUrl = (
+export const ngrokControllerUrl = (
     
  signal?: AbortSignal
 ) => {
       
       
-      return mutator<SetupControllerNgrokUrl200>(
+      return mutator<NgrokControllerUrl200>(
       {url: `/setup/ngrok/url`, method: 'GET', signal
     },
       );
@@ -2902,42 +2902,42 @@ export const setupControllerNgrokUrl = (
 
 
 
-export const getSetupControllerNgrokUrlQueryKey = () => {
+export const getNgrokControllerUrlQueryKey = () => {
     return [
     `/setup/ngrok/url`
     ] as const;
     }
 
     
-export const getSetupControllerNgrokUrlQueryOptions = <TData = Awaited<ReturnType<typeof setupControllerNgrokUrl>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerNgrokUrl>>, TError, TData>, }
+export const getNgrokControllerUrlQueryOptions = <TData = Awaited<ReturnType<typeof ngrokControllerUrl>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSetupControllerNgrokUrlQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getNgrokControllerUrlQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof setupControllerNgrokUrl>>> = ({ signal }) => setupControllerNgrokUrl(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ngrokControllerUrl>>> = ({ signal }) => ngrokControllerUrl(signal);
 
       
 
       
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof setupControllerNgrokUrl>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type SetupControllerNgrokUrlQueryResult = NonNullable<Awaited<ReturnType<typeof setupControllerNgrokUrl>>>
-export type SetupControllerNgrokUrlQueryError = unknown
+export type NgrokControllerUrlQueryResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerUrl>>>
+export type NgrokControllerUrlQueryError = unknown
 
 
 
-export function useSetupControllerNgrokUrl<TData = Awaited<ReturnType<typeof setupControllerNgrokUrl>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerNgrokUrl>>, TError, TData>, }
+export function useNgrokControllerUrl<TData = Awaited<ReturnType<typeof ngrokControllerUrl>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData>, }
   
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getSetupControllerNgrokUrlQueryOptions(options)
+  const queryOptions = getNgrokControllerUrlQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2949,27 +2949,27 @@ export function useSetupControllerNgrokUrl<TData = Awaited<ReturnType<typeof set
 
 
 
-export const setupControllerToggleNgrok = (
-    setupControllerToggleNgrokBody: SetupControllerToggleNgrokBody,
+export const ngrokControllerToggle = (
+    ngrokControllerToggleBody: NgrokControllerToggleBody,
  signal?: AbortSignal
 ) => {
       
       
-      return mutator<SetupControllerToggleNgrok200>(
+      return mutator<NgrokControllerToggle200>(
       {url: `/setup/ngrok`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: setupControllerToggleNgrokBody, signal
+      data: ngrokControllerToggleBody, signal
     },
       );
     }
   
 
 
-export const getSetupControllerToggleNgrokMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerToggleNgrok>>, TError,{data: SetupControllerToggleNgrokBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerToggleNgrok>>, TError,{data: SetupControllerToggleNgrokBody}, TContext> => {
+export const getNgrokControllerToggleMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext> => {
 
-const mutationKey = ['setupControllerToggleNgrok'];
+const mutationKey = ['ngrokControllerToggle'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2979,10 +2979,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerToggleNgrok>>, {data: SetupControllerToggleNgrokBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ngrokControllerToggle>>, {data: NgrokControllerToggleBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  setupControllerToggleNgrok(data,)
+          return  ngrokControllerToggle(data,)
         }
 
         
@@ -2990,20 +2990,20 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SetupControllerToggleNgrokMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerToggleNgrok>>>
-    export type SetupControllerToggleNgrokMutationBody = SetupControllerToggleNgrokBody
-    export type SetupControllerToggleNgrokMutationError = unknown
+    export type NgrokControllerToggleMutationResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerToggle>>>
+    export type NgrokControllerToggleMutationBody = NgrokControllerToggleBody
+    export type NgrokControllerToggleMutationError = unknown
 
-    export const useSetupControllerToggleNgrok = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerToggleNgrok>>, TError,{data: SetupControllerToggleNgrokBody}, TContext>, }
+    export const useNgrokControllerToggle = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerToggleNgrok>>,
+        Awaited<ReturnType<typeof ngrokControllerToggle>>,
         TError,
-        {data: SetupControllerToggleNgrokBody},
+        {data: NgrokControllerToggleBody},
         TContext
       > => {
 
-      const mutationOptions = getSetupControllerToggleNgrokMutationOptions(options);
+      const mutationOptions = getNgrokControllerToggleMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -3304,27 +3304,27 @@ export function useSetupControllerStatus<TData = Awaited<ReturnType<typeof setup
 
 
 
-export const setupControllerGenerateNgrokWebhook = (
-    setupControllerGenerateNgrokWebhookBody: SetupControllerGenerateNgrokWebhookBody,
+export const ngrokControllerGenerateWebhook = (
+    ngrokControllerGenerateWebhookBody: NgrokControllerGenerateWebhookBody,
  signal?: AbortSignal
 ) => {
       
       
-      return mutator<SetupControllerGenerateNgrokWebhook200>(
+      return mutator<NgrokControllerGenerateWebhook200>(
       {url: `/setup/webhook/ngrok`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: setupControllerGenerateNgrokWebhookBody, signal
+      data: ngrokControllerGenerateWebhookBody, signal
     },
       );
     }
   
 
 
-export const getSetupControllerGenerateNgrokWebhookMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>, TError,{data: SetupControllerGenerateNgrokWebhookBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>, TError,{data: SetupControllerGenerateNgrokWebhookBody}, TContext> => {
+export const getNgrokControllerGenerateWebhookMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext> => {
 
-const mutationKey = ['setupControllerGenerateNgrokWebhook'];
+const mutationKey = ['ngrokControllerGenerateWebhook'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -3334,10 +3334,10 @@ const {mutation: mutationOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>, {data: SetupControllerGenerateNgrokWebhookBody}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, {data: NgrokControllerGenerateWebhookBody}> = (props) => {
           const {data} = props ?? {};
 
-          return  setupControllerGenerateNgrokWebhook(data,)
+          return  ngrokControllerGenerateWebhook(data,)
         }
 
         
@@ -3345,20 +3345,20 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SetupControllerGenerateNgrokWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>>
-    export type SetupControllerGenerateNgrokWebhookMutationBody = SetupControllerGenerateNgrokWebhookBody
-    export type SetupControllerGenerateNgrokWebhookMutationError = unknown
+    export type NgrokControllerGenerateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>>
+    export type NgrokControllerGenerateWebhookMutationBody = NgrokControllerGenerateWebhookBody
+    export type NgrokControllerGenerateWebhookMutationError = unknown
 
-    export const useSetupControllerGenerateNgrokWebhook = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>, TError,{data: SetupControllerGenerateNgrokWebhookBody}, TContext>, }
+    export const useNgrokControllerGenerateWebhook = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerGenerateNgrokWebhook>>,
+        Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
         TError,
-        {data: SetupControllerGenerateNgrokWebhookBody},
+        {data: NgrokControllerGenerateWebhookBody},
         TContext
       > => {
 
-      const mutationOptions = getSetupControllerGenerateNgrokWebhookMutationOptions(options);
+      const mutationOptions = getNgrokControllerGenerateWebhookMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

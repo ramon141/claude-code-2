@@ -12,7 +12,7 @@ import {
 } from '../../../../api/generated/api'
 import type {
   SetupControllerConfigureEvolutionBody,
-  SetupControllerGenerateNgrokWebhookBody,
+  NgrokControllerGenerateWebhookBody,
   SetupControllerEvolutionStatus200State,
 } from '../../../../api/generated/models'
 
@@ -76,7 +76,7 @@ const EvolutionSection: React.FC<EvolutionSectionProps> = ({ url, tokenConfigure
   const [saved, setSaved] = useState(false)
   const { mutateAsync, isPending } = useSetupControllerConfigureEvolution()
 
-  const ngrokValues = (): SetupControllerGenerateNgrokWebhookBody => {
+  const ngrokValues = (): NgrokControllerGenerateWebhookBody => {
     const v = getValues()
     return { url: v.url, token: v.token ?? '', instanceName: v.instanceName }
   }

@@ -6,7 +6,7 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerGenerateNgrokWebhookBody = {
+export type NgrokControllerGenerateWebhookBody = {
   url: string;
   token: string;
   instanceName: string;

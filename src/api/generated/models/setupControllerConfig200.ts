@@ -15,6 +15,7 @@ export type SetupControllerConfig200 = {
   websocketAllowedOrigins: string[];
   ngrokEnabled: boolean;
   ngrokDomain: string;
+  ngrokAuthTokenConfigured: boolean;
   authConfigured: boolean;
   allowedPhones: string[];
   notificationsEnabled: boolean;

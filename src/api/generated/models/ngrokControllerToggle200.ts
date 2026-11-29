@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerNgrokUrl200 = {
-  /** @nullable */
-  url: string | null;
+export type NgrokControllerToggle200 = {
+  success: boolean;
 };

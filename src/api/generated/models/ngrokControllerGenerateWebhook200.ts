@@ -6,7 +6,6 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerToggleNgrokBody = {
-  enabled: boolean;
-  domain?: string;
+export type NgrokControllerGenerateWebhook200 = {
+  webhookUrl: string;
 };

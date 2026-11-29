@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerGenerateNgrokWebhook200 = {
-  webhookUrl: string;
+export type NgrokControllerUrl200 = {
+  /** @nullable */
+  url: string | null;
 };

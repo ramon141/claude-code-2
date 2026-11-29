@@ -2,11 +2,11 @@ import React, { useState } from 'react'
 import { Copy, Globe, Check } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
 import { extractErrorMessage, type ApiError } from '../errorMessage'
-import { useSetupControllerGenerateNgrokWebhook } from '../../../api/generated/api'
-import type { SetupControllerGenerateNgrokWebhookBody } from '../../../api/generated/models'
+import { useNgrokControllerGenerateWebhook } from '../../../api/generated/api'
+import type { NgrokControllerGenerateWebhookBody } from '../../../api/generated/models'
 
 interface NgrokWebhookProps {
-  getValues: () => SetupControllerGenerateNgrokWebhookBody
+  getValues: () => NgrokControllerGenerateWebhookBody
 }
 
 const COPY_RESET_MS = 2000
@@ -15,7 +15,7 @@ const NgrokWebhook: React.FC<NgrokWebhookProps> = ({ getValues }) => {
   const [webhookUrl, setWebhookUrl] = useState('')
   const [apiError, setApiError] = useState('')
   const [copied, setCopied] = useState(false)
-  const { mutateAsync, isPending } = useSetupControllerGenerateNgrokWebhook()
+  const { mutateAsync, isPending } = useNgrokControllerGenerateWebhook()
 
   const generate = async () => {
     setApiError('')

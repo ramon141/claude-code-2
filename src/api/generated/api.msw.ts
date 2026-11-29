@@ -31,6 +31,9 @@ import type {
   ClaudeCodeApiKey,
   ClaudeCodeApiKeysControllerGetRotation200,
   ClaudeCodeApiKeysControllerSetRotation200,
+  NgrokControllerGenerateWebhook200,
+  NgrokControllerToggle200,
+  NgrokControllerUrl200,
   Project,
   ProjectCategory,
   Prompt,
@@ -50,12 +53,9 @@ import type {
   SetupControllerConfigurePhones200,
   SetupControllerConfigureWebsocket200,
   SetupControllerEvolutionStatus200,
-  SetupControllerGenerateNgrokWebhook200,
-  SetupControllerNgrokUrl200,
   SetupControllerRestart200,
   SetupControllerStatus200,
   SetupControllerTestNotification200,
-  SetupControllerToggleNgrok200,
   WebhookControllerReceive200
 } from './models';
 
@@ -132,7 +132,7 @@ export const getSetupControllerConfigureClaudeResponseMock = (overrideResponse: 
 
 export const getSetupControllerCompleteResponseMock = (overrideResponse: Partial< SetupControllerComplete200 > = {}): SetupControllerComplete200 => ({completed: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSetupControllerConfigResponseMock = (overrideResponse: Partial< SetupControllerConfig200 > = {}): SetupControllerConfig200 => ({claudeCommand: faker.string.alpha({length: {min: 10, max: 20}}), timeout: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), evolutionUrl: faker.string.alpha({length: {min: 10, max: 20}}), evolutionTokenConfigured: faker.datatype.boolean(), evolutionInstanceName: faker.string.alpha({length: {min: 10, max: 20}}), websocketAllowedOrigins: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ngrokEnabled: faker.datatype.boolean(), ngrokDomain: faker.string.alpha({length: {min: 10, max: 20}}), authConfigured: faker.datatype.boolean(), allowedPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), notificationsEnabled: faker.datatype.boolean(), notificationPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getSetupControllerConfigResponseMock = (overrideResponse: Partial< SetupControllerConfig200 > = {}): SetupControllerConfig200 => ({claudeCommand: faker.string.alpha({length: {min: 10, max: 20}}), timeout: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), evolutionUrl: faker.string.alpha({length: {min: 10, max: 20}}), evolutionTokenConfigured: faker.datatype.boolean(), evolutionInstanceName: faker.string.alpha({length: {min: 10, max: 20}}), websocketAllowedOrigins: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ngrokEnabled: faker.datatype.boolean(), ngrokDomain: faker.string.alpha({length: {min: 10, max: 20}}), ngrokAuthTokenConfigured: faker.datatype.boolean(), authConfigured: faker.datatype.boolean(), allowedPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), notificationsEnabled: faker.datatype.boolean(), notificationPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
 export const getSetupControllerConfigureDatabaseResponseMock = (overrideResponse: Partial< SetupControllerConfigureDatabase200 > = {}): SetupControllerConfigureDatabase200 => ({success: faker.datatype.boolean(), migrated: faker.datatype.boolean(), ...overrideResponse})
 
@@ -140,9 +140,9 @@ export const getSetupControllerEvolutionStatusResponseMock = (overrideResponse: 
 
 export const getSetupControllerConfigureEvolutionResponseMock = (overrideResponse: Partial< SetupControllerConfigureEvolution200 > = {}): SetupControllerConfigureEvolution200 => ({success: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSetupControllerNgrokUrlResponseMock = (overrideResponse: Partial< SetupControllerNgrokUrl200 > = {}): SetupControllerNgrokUrl200 => ({url: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+export const getNgrokControllerUrlResponseMock = (overrideResponse: Partial< NgrokControllerUrl200 > = {}): NgrokControllerUrl200 => ({url: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
 
-export const getSetupControllerToggleNgrokResponseMock = (overrideResponse: Partial< SetupControllerToggleNgrok200 > = {}): SetupControllerToggleNgrok200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+export const getNgrokControllerToggleResponseMock = (overrideResponse: Partial< NgrokControllerToggle200 > = {}): NgrokControllerToggle200 => ({success: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSetupControllerTestNotificationResponseMock = (overrideResponse: Partial< SetupControllerTestNotification200 > = {}): SetupControllerTestNotification200 => ({success: faker.datatype.boolean(), ...overrideResponse})
 
@@ -154,7 +154,7 @@ export const getSetupControllerRestartResponseMock = (overrideResponse: Partial<
 
 export const getSetupControllerStatusResponseMock = (overrideResponse: Partial< SetupControllerStatus200 > = {}): SetupControllerStatus200 => ({databaseConfigured: faker.datatype.boolean(), claudeConfigured: faker.datatype.boolean(), evolutionConfigured: faker.datatype.boolean(), completed: faker.datatype.boolean(), databaseConnected: faker.datatype.boolean(), queueReady: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSetupControllerGenerateNgrokWebhookResponseMock = (overrideResponse: Partial< SetupControllerGenerateNgrokWebhook200 > = {}): SetupControllerGenerateNgrokWebhook200 => ({webhookUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getNgrokControllerGenerateWebhookResponseMock = (overrideResponse: Partial< NgrokControllerGenerateWebhook200 > = {}): NgrokControllerGenerateWebhook200 => ({webhookUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 export const getSetupControllerConfigureWebsocketResponseMock = (overrideResponse: Partial< SetupControllerConfigureWebsocket200 > = {}): SetupControllerConfigureWebsocket200 => ({success: faker.datatype.boolean(), ...overrideResponse})
 
@@ -711,24 +711,24 @@ export const getSetupControllerConfigureEvolutionMockHandler = (overrideResponse
   }, options)
 }
 
-export const getSetupControllerNgrokUrlMockHandler = (overrideResponse?: SetupControllerNgrokUrl200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<SetupControllerNgrokUrl200> | SetupControllerNgrokUrl200), options?: RequestHandlerOptions) => {
+export const getNgrokControllerUrlMockHandler = (overrideResponse?: NgrokControllerUrl200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<NgrokControllerUrl200> | NgrokControllerUrl200), options?: RequestHandlerOptions) => {
   return http.get('*/setup/ngrok/url', async (info) => {await delay(1000);
   
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSetupControllerNgrokUrlResponseMock()),
+    : getNgrokControllerUrlResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
   }, options)
 }
 
-export const getSetupControllerToggleNgrokMockHandler = (overrideResponse?: SetupControllerToggleNgrok200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerToggleNgrok200> | SetupControllerToggleNgrok200), options?: RequestHandlerOptions) => {
+export const getNgrokControllerToggleMockHandler = (overrideResponse?: NgrokControllerToggle200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<NgrokControllerToggle200> | NgrokControllerToggle200), options?: RequestHandlerOptions) => {
   return http.post('*/setup/ngrok', async (info) => {await delay(1000);
   
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSetupControllerToggleNgrokResponseMock()),
+    : getNgrokControllerToggleResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
@@ -795,12 +795,12 @@ export const getSetupControllerStatusMockHandler = (overrideResponse?: SetupCont
   }, options)
 }
 
-export const getSetupControllerGenerateNgrokWebhookMockHandler = (overrideResponse?: SetupControllerGenerateNgrokWebhook200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerGenerateNgrokWebhook200> | SetupControllerGenerateNgrokWebhook200), options?: RequestHandlerOptions) => {
+export const getNgrokControllerGenerateWebhookMockHandler = (overrideResponse?: NgrokControllerGenerateWebhook200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<NgrokControllerGenerateWebhook200> | NgrokControllerGenerateWebhook200), options?: RequestHandlerOptions) => {
   return http.post('*/setup/webhook/ngrok', async (info) => {await delay(1000);
   
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSetupControllerGenerateNgrokWebhookResponseMock()),
+    : getNgrokControllerGenerateWebhookResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
@@ -878,14 +878,14 @@ export const getClaudeCodeApiMock = () => [
   getSetupControllerConfigureDatabaseMockHandler(),
   getSetupControllerEvolutionStatusMockHandler(),
   getSetupControllerConfigureEvolutionMockHandler(),
-  getSetupControllerNgrokUrlMockHandler(),
-  getSetupControllerToggleNgrokMockHandler(),
+  getNgrokControllerUrlMockHandler(),
+  getNgrokControllerToggleMockHandler(),
   getSetupControllerTestNotificationMockHandler(),
   getSetupControllerConfigureNotificationsMockHandler(),
   getSetupControllerConfigurePhonesMockHandler(),
   getSetupControllerRestartMockHandler(),
   getSetupControllerStatusMockHandler(),
-  getSetupControllerGenerateNgrokWebhookMockHandler(),
+  getNgrokControllerGenerateWebhookMockHandler(),
   getSetupControllerConfigureWebsocketMockHandler(),
   getWebhookControllerReceiveMockHandler()
 ]

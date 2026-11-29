@@ -1,24 +1,17 @@
 import fs from 'fs';
-import {HttpErrors, SchemaObject, get, post, requestBody, response} from '@loopback/rest';
+import {HttpErrors, get, post, requestBody, response} from '@loopback/rest';
 import {inject} from '@loopback/core';
-import {ensureWebhookSecret, getSqliteFilePath, readConfig, writeConfig} from '../config/app-config';
+import {getSqliteFilePath, readConfig, writeConfig} from '../config/app-config';
 import {QUEUE_SERVICE_KEY, QueueService} from '../services/queue.service';
-import {isNgrokInstalled, NGROK_MISSING_MESSAGE, restartNgrok} from '../services/ngrok-process';
-import {getNgrokUrl} from '../config/ngrok';
 import {normalizePhone} from '../services/phone';
-import {getEvolutionConnectionState, registerEvolutionWebhook} from '../config/evolution-webhook';
+import {getEvolutionConnectionState} from '../config/evolution-webhook';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
-import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {
   AppConfigView,
   AuthTokenBody,
   ClaudeSetupBody,
   EvolutionSetupBody,
   EvolutionStatusResult,
-  NgrokToggleBody,
-  NgrokUrlResult,
-  NgrokWebhookBody,
-  NgrokWebhookResult,
   NotificationsBody,
   NotificationTestBody,
   PhonesBody,
@@ -33,50 +26,12 @@ import {
   databaseResultSchema,
   evolutionSetupSchema,
   evolutionStatusResultSchema,
-  ngrokToggleSchema,
-  ngrokUrlResultSchema,
-  ngrokWebhookResultSchema,
-  ngrokWebhookSchema,
   notificationTestSchema,
   setupStatusSchema,
   successResultSchema,
   websocketSetupSchema,
 } from './setup.schemas';
-
-const CONTENT_JSON = 'application/json';
-const OK = 200;
-const WEBHOOK_PATH = '/webhook/evolution';
-const ALLOWED_EVOLUTION_PROTOCOLS = new Set(['http:', 'https:']);
-const INSTANCE_NAME_MAX_LEN = 128;
-const INSTANCE_NAME_REGEX = /^[a-zA-Z0-9_\-\.]{1,128}$/;
-
-function validateEvolutionUrl(url: string): void {
-  if (!url) return;
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    throw new HttpErrors.UnprocessableEntity('URL da Evolution inválida');
-  }
-  if (!ALLOWED_EVOLUTION_PROTOCOLS.has(parsed.protocol)) {
-    throw new HttpErrors.UnprocessableEntity('URL da Evolution deve usar http ou https');
-  }
-}
-
-function validateInstanceName(name: string): void {
-  if (!name) return;
-  if (name.length > INSTANCE_NAME_MAX_LEN || !INSTANCE_NAME_REGEX.test(name)) {
-    throw new HttpErrors.UnprocessableEntity('instanceName inválido: use apenas letras, números, hífens, pontos e underscores (máx 128)');
-  }
-}
-
-function okSpec(description: string, schema: SchemaObject) {
-  return {description, content: {[CONTENT_JSON]: {schema}}};
-}
-
-function jsonBody(schema: SchemaObject) {
-  return {content: {[CONTENT_JSON]: {schema}}};
-}
+import {OK, jsonBody, okSpec, validateEvolutionUrl, validateInstanceName} from './controller.helpers';
 
 export class SetupController {
   constructor(
@@ -84,13 +39,7 @@ export class SetupController {
     private evolutionService: EvolutionService,
     @inject(QUEUE_SERVICE_KEY, {optional: true})
     private queueService?: QueueService,
-    @inject(NOTIFICATION_SERVICE)
-    private notificationService?: NotificationService,
   ) {}
-
-  private notifyNgrokAuthWarning = (message: string): void => {
-    this.notificationService?.notify({event: 'system:warning', message});
-  };
 
   @get('/setup/status')
   @response(OK, okSpec('Estado do setup', setupStatusSchema))
@@ -121,8 +70,9 @@ export class SetupController {
       evolutionTokenConfigured: cfg.evolution.token.length > 0,
       evolutionInstanceName: cfg.evolution.instanceName,
       websocketAllowedOrigins: cfg.websocketAllowedOrigins,
-      ngrokEnabled: cfg.ngrokEnabled && isNgrokInstalled(),
+      ngrokEnabled: cfg.ngrokEnabled && cfg.ngrokAuthToken.length > 0,
       ngrokDomain: cfg.ngrokDomain,
+      ngrokAuthTokenConfigured: cfg.ngrokAuthToken.length > 0,
       authConfigured: cfg.apiAuthToken.length > 0,
       allowedPhones: cfg.allowedPhones,
       notificationsEnabled: cfg.notificationsEnabled,
@@ -236,63 +186,11 @@ export class SetupController {
     return {success: true};
   }
 
-  @post('/setup/ngrok')
-  @response(OK, okSpec('Túnel ngrok atualizado', successResultSchema))
-  toggleNgrok(
-    @requestBody(jsonBody(ngrokToggleSchema)) body: NgrokToggleBody,
-  ): {success: boolean} {
-    if (body.enabled && !isNgrokInstalled()) {
-      throw new HttpErrors.BadRequest(NGROK_MISSING_MESSAGE);
-    }
-    const domain = body.domain ?? '';
-    writeConfig({ngrokEnabled: body.enabled, ngrokDomain: domain});
-    void restartNgrok(body.enabled, domain, this.notifyNgrokAuthWarning);
-    return {success: true};
-  }
-
-  @get('/setup/ngrok/url')
-  @response(OK, okSpec('URL pública do túnel ngrok', ngrokUrlResultSchema))
-  async ngrokUrl(): Promise<NgrokUrlResult> {
-    const url = await getNgrokUrl().catch(() => null);
-    return {url};
-  }
-
   @post('/setup/restart')
   @response(OK, okSpec('Reinício agendado', successResultSchema))
   restart(): {success: boolean} {
     scheduleRestart();
     return {success: true};
-  }
-
-  @post('/setup/webhook/ngrok')
-  @response(OK, okSpec('Webhook ngrok gerado e registrado', ngrokWebhookResultSchema))
-  async generateNgrokWebhook(
-    @requestBody(jsonBody(ngrokWebhookSchema)) body: NgrokWebhookBody,
-  ): Promise<NgrokWebhookResult> {
-    validateEvolutionUrl(body.url);
-    validateInstanceName(body.instanceName);
-    const publicUrl = await this.resolveNgrokUrl();
-    const secret = ensureWebhookSecret();
-    const webhookUrl = `${publicUrl}${WEBHOOK_PATH}?token=${encodeURIComponent(secret)}`;
-
-    const result = await registerEvolutionWebhook({
-      baseUrl: body.url,
-      token: body.token,
-      instanceName: body.instanceName,
-      webhookUrl,
-    });
-    if (!result.ok) {
-      throw new HttpErrors.BadRequest(`Falha ao registrar webhook: ${result.error ?? 'erro desconhecido'}`);
-    }
-    return {webhookUrl};
-  }
-
-  private async resolveNgrokUrl(): Promise<string> {
-    const url = await getNgrokUrl().catch(() => null);
-    if (!url) {
-      throw new HttpErrors.BadRequest('ngrok não está ativo. Verifique se o túnel subiu (authtoken configurado).');
-    }
-    return url;
   }
 
   @get('/setup/evolution/status')

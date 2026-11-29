@@ -38,7 +38,11 @@ const ApplicationTab: React.FC = () => {
         timeout={data.timeout}
         onNeedRestart={triggerRestart}
       />
-      <NgrokSection enabled={data.ngrokEnabled} domain={data.ngrokDomain} onNeedRestart={triggerRestart} />
+      <NgrokSection
+        enabled={data.ngrokEnabled}
+        domain={data.ngrokDomain}
+        authTokenConfigured={data.ngrokAuthTokenConfigured}
+      />
       <AuthSection authConfigured={data.authConfigured} />
       <WebsocketSection origins={data.websocketAllowedOrigins} />
     </div>

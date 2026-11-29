@@ -8,7 +8,7 @@ import { extractErrorMessage, type ApiError } from '../errorMessage'
 import { useSetupControllerConfigureEvolution } from '../../../api/generated/api'
 import type {
   SetupControllerConfigureEvolutionBody,
-  SetupControllerGenerateNgrokWebhookBody,
+  NgrokControllerGenerateWebhookBody,
 } from '../../../api/generated/models'
 
 interface EvolutionStepProps {
@@ -22,7 +22,7 @@ const EvolutionStep: React.FC<EvolutionStepProps> = ({ onFinish, onBack, finishi
   const [apiError, setApiError] = useState('')
   const { mutateAsync, isPending } = useSetupControllerConfigureEvolution()
 
-  const ngrokValues = (): SetupControllerGenerateNgrokWebhookBody => {
+  const ngrokValues = (): NgrokControllerGenerateWebhookBody => {
     const v = getValues()
     return { url: v.url, token: v.token ?? '', instanceName: v.instanceName }
   }

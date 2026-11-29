@@ -35,7 +35,10 @@ import type {
   ChatSessionsControllerVerifySessionParams,
   ClaudeCodeApiKey,
   ClaudeCodeApiKeysControllerCreateBody,
+  ClaudeCodeApiKeysControllerGetFailover200,
   ClaudeCodeApiKeysControllerGetRotation200,
+  ClaudeCodeApiKeysControllerSetFailover200,
+  ClaudeCodeApiKeysControllerSetFailoverBody,
   ClaudeCodeApiKeysControllerSetRotation200,
   ClaudeCodeApiKeysControllerSetRotationBody,
   ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
@@ -759,6 +762,127 @@ const {mutation: mutationOptions} = options ?
       return useMutation(mutationOptions);
     }
     
+export const claudeCodeApiKeysControllerSetFailover = (
+    claudeCodeApiKeysControllerSetFailoverBody: ClaudeCodeApiKeysControllerSetFailoverBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<ClaudeCodeApiKeysControllerSetFailover200>(
+      {url: `/claude-code-api-keys/failover`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: claudeCodeApiKeysControllerSetFailoverBody, signal
+    },
+      );
+    }
+  
+
+
+export const getClaudeCodeApiKeysControllerSetFailoverMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext> => {
+
+const mutationKey = ['claudeCodeApiKeysControllerSetFailover'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, {data: ClaudeCodeApiKeysControllerSetFailoverBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  claudeCodeApiKeysControllerSetFailover(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaudeCodeApiKeysControllerSetFailoverMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>>
+    export type ClaudeCodeApiKeysControllerSetFailoverMutationBody = ClaudeCodeApiKeysControllerSetFailoverBody
+    export type ClaudeCodeApiKeysControllerSetFailoverMutationError = unknown
+
+    export const useClaudeCodeApiKeysControllerSetFailover = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+        TError,
+        {data: ClaudeCodeApiKeysControllerSetFailoverBody},
+        TContext
+      > => {
+
+      const mutationOptions = getClaudeCodeApiKeysControllerSetFailoverMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const claudeCodeApiKeysControllerGetFailover = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<ClaudeCodeApiKeysControllerGetFailover200>(
+      {url: `/claude-code-api-keys/failover`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getClaudeCodeApiKeysControllerGetFailoverQueryKey = () => {
+    return [
+    `/claude-code-api-keys/failover`
+    ] as const;
+    }
+
+    
+export const getClaudeCodeApiKeysControllerGetFailoverQueryOptions = <TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerGetFailoverQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>> = ({ signal }) => claudeCodeApiKeysControllerGetFailover(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ClaudeCodeApiKeysControllerGetFailoverQueryResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>>
+export type ClaudeCodeApiKeysControllerGetFailoverQueryError = unknown
+
+
+
+export function useClaudeCodeApiKeysControllerGetFailover<TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getClaudeCodeApiKeysControllerGetFailoverQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
 export const claudeCodeApiKeysControllerRefreshAllLimits = (
     
  signal?: AbortSignal

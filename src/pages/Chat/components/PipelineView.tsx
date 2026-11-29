@@ -11,6 +11,7 @@ import ChatHeaderNode from './ChatHeaderNode'
 import type { ChatHeaderFlowNode } from './ChatHeaderNode'
 import PipelineEdge from './PipelineEdge'
 import { buildEdges, DEPENDENCY_EDGE_TYPE, groupByChat } from './pipelineEdges'
+import { findBlocker } from './blockedDependency'
 import type { Prompt } from '../../../api/generated/models'
 import { usePromptsControllerUpdateById } from '../../../api/generated/api'
 
@@ -37,6 +38,7 @@ function buildAllNodes(
 ): (PromptFlowNode | ChatHeaderFlowNode)[] {
   const groups = groupByChat(prompts)
   const nodes: (PromptFlowNode | ChatHeaderFlowNode)[] = []
+  const promptsById = new Map(prompts.flatMap(p => (p.id == null ? [] : [[p.id, p] as const])))
   let colIdx = 0
 
   for (const [chatName, chatPrompts] of groups.entries()) {
@@ -56,7 +58,7 @@ function buildAllNodes(
         id: String(p.id),
         type: 'promptNode' as const,
         position: { x, y: HEADER_H + rowIdx * (NODE_H + ROW_GAP) },
-        data: { prompt: p, onTogglePipeOutput: opts.onTogglePipeOutput },
+        data: { prompt: p, blocker: findBlocker(p, promptsById), onTogglePipeOutput: opts.onTogglePipeOutput },
       })
     })
     colIdx++

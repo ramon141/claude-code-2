@@ -18,6 +18,7 @@ export type AppConfig = {
   ngrokDomain: string;
   ngrokAuthToken: string;
   claudeRotationEnabled: boolean;
+  claudeFailoverEnabled: boolean;
   apiAuthToken: string;
   allowedPhones: string[];
   notificationsEnabled: boolean;
@@ -60,6 +61,7 @@ function defaultConfig(): AppConfig {
     ngrokDomain: '',
     ngrokAuthToken: '',
     claudeRotationEnabled: false,
+    claudeFailoverEnabled: false,
     apiAuthToken: '',
     allowedPhones: [],
     notificationsEnabled: false,
@@ -101,6 +103,7 @@ function mergeConfig(parsed: Partial<AppConfig>): AppConfig {
     ngrokDomain: parsed.ngrokDomain ?? base.ngrokDomain,
     ngrokAuthToken: parsed.ngrokAuthToken ?? base.ngrokAuthToken,
     claudeRotationEnabled: parsed.claudeRotationEnabled ?? base.claudeRotationEnabled,
+    claudeFailoverEnabled: parsed.claudeFailoverEnabled ?? base.claudeFailoverEnabled,
     apiAuthToken: parsed.apiAuthToken ?? base.apiAuthToken,
     allowedPhones: parsed.allowedPhones ?? base.allowedPhones,
     notificationsEnabled: parsed.notificationsEnabled ?? base.notificationsEnabled,

@@ -267,7 +267,8 @@ export class QueueManager {
     const newRetryCount = prompt.retryCount + 1;
     const canRetry = newRetryCount < prompt.maxRetries;
     await this.repository.updatePromptStatus(prompt.id, canRetry ? PromptStatus.QUEUED : PromptStatus.FAILED, {retryCount: newRetryCount});
-    if (result.error) await this.repository.saveOutput(prompt.id, result.error);
+    const failureOutput = [...new Set([result.output, result.error])].filter(Boolean).join('\n');
+    if (failureOutput) await this.repository.saveOutput(prompt.id, failureOutput);
     if (canRetry) {
       console.log(`✗ Prompt ${prompt.id} failed, retry (${newRetryCount}/${prompt.maxRetries})`);
     } else {

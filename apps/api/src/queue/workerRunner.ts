@@ -42,7 +42,8 @@ export function runInFork(
   onFlush: FlushHandler,
 ): Promise<ExecutionResult> {
   return new Promise(resolve => {
-    const worker = fork(path.join(__dirname, 'claudeWorker.js'));
+    // "advanced" preserva os Date (resetTime) na troca de mensagens com o worker
+    const worker = fork(path.join(__dirname, 'claudeWorker.js'), {serialization: 'advanced'});
     let resolved = false;
     activeWorkers.set(prompt.id, worker);
     listenToWorker(worker, onFlush, result => {

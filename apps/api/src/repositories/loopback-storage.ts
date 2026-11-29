@@ -184,7 +184,22 @@ export class LoopBackStorageRepository implements IStorageRepository {
       const rotated = await this.selectRotationKey();
       if (rotated) return rotated;
     }
+    if (readConfig().claudeFailoverEnabled) await this.switchExhaustedAccount();
     return this.getActiveCredentials();
+  }
+
+  // Mantém a conta ativa até ela estourar; aí ativa a próxima da lista (mesma
+  // ordem da tela). Se todas estiverem no limite, não troca.
+  private async switchExhaustedAccount(): Promise<void> {
+    const keys = await this.apiKeyRepo.find({order: ['createdAt DESC']});
+    const activeIndex = keys.findIndex(k => k.isActive);
+    const active = keys[activeIndex];
+    if (!active || !isKeyRateLimited(active)) return;
+    const following = [...keys.slice(activeIndex + 1), ...keys.slice(0, activeIndex)];
+    const next = following.find(k => !isKeyRateLimited(k));
+    if (!next) return;
+    await this.apiKeyRepo.activateOnly(next.id);
+    console.log(`⇄ Limite da conta ${active.id} acabou — conta ${next.id} ativada`);
   }
 
   private async getActiveCredentials(): Promise<ClaudeCredentials> {
@@ -218,11 +233,12 @@ export class LoopBackStorageRepository implements IStorageRepository {
     await this.apiKeyRepo.updateById(keyId, {rateLimitedUntil: until.toISOString()});
   }
 
-  // True se o rodízio está ligado e existe outra conta marcada, fora de rate
-  // limit, diferente da que acabou de estourar — ou seja, dá pra fazer failover.
+  // True se rodízio ou troca automática estão ligados e existe outra conta fora
+  // do limite, diferente da que acabou de estourar. No rodízio, só as marcadas.
   async canFailoverToAnotherKey(excludeKeyId: number): Promise<boolean> {
-    if (!readConfig().claudeRotationEnabled) return false;
-    const candidates = await this.apiKeyRepo.find({where: {rotationEnabled: true}});
+    const {claudeRotationEnabled, claudeFailoverEnabled} = readConfig();
+    if (!claudeRotationEnabled && !claudeFailoverEnabled) return false;
+    const candidates = await this.apiKeyRepo.find(claudeRotationEnabled ? {where: {rotationEnabled: true}} : {});
     return candidates.some(k => k.id !== excludeKeyId && !isKeyRateLimited(k));
   }
 

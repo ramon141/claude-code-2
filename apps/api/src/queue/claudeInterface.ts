@@ -1,7 +1,8 @@
 import {spawn, ChildProcess} from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
-import {ExecutionResult, RateLimitInfo, QueuedPrompt} from './queue.models';
+import {ExecutionResult, QueuedPrompt} from './queue.models';
+import {detectRateLimit} from './rateLimitDetector';
 
 type StreamEventUsage = {
   input_tokens?: number;
@@ -33,21 +34,8 @@ type CliStreamState = {
 
 const STREAM_FLUSH_INTERVAL_MS = 5_000;
 const VERIFY_TIMEOUT_MS = 10_000;
-const LIMIT_MESSAGE_MAX_CHARS = 500;
 const ERROR_OUTPUT_PREVIEW_CHARS = 200;
-const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 const SECONDS_TO_MS = 1000;
-const RESET_HOUR_WINDOWS = [5, 10, 15, 20] as const;
-
-const RATE_LIMIT_PATTERNS = [
-  'usage limit reached',
-  'hit your limit',
-  'rate limit exceeded',
-  'too many requests',
-  'quota exceeded',
-  'limit exceeded',
-] as const;
-
 const AUTH_ERROR_PATTERNS = [
   'invalid token',
   'invalid api key',
@@ -69,10 +57,6 @@ function redactToken(text: string, token: string): string {
   if (!token || token.length < 8) return text;
   return text.split(token).join(TOKEN_REDACTED);
 }
-
-const USAGE_LIMIT_PATTERN = /usage limit reached\|(\d+)/i;
-const RESET_DATE_TEXT_PATTERN = /resets\s+(\w+\s+\d+)\s+at\s+(\d+(?::\d+)?)(am|pm)/i;
-const ISO_DATE_PATTERN = /(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?)/g;
 
 export class ClaudeCodeInterface {
   claudeCommand: string;
@@ -232,9 +216,12 @@ export class ClaudeCodeInterface {
     }
     const output = state.finalResult ?? state.currentOutput;
     const combined = output + state.stderr;
-    const rateLimitInfo = this.detectRateLimit(combined);
-    const isAuthError = !rateLimitInfo.isRateLimited && this.detectAuthError(combined);
-    const success = code === 0 && !rateLimitInfo.isRateLimited && !state.isFinalError && !isAuthError;
+    // Só procura limite e erro de token em execuções com erro: uma resposta válida
+    // pode citar "limit exceeded" ou "rejectUnauthorized"
+    const hasCliError = code !== 0 || state.isFinalError;
+    const rateLimitInfo = hasCliError ? detectRateLimit(combined) : null;
+    const isAuthError = hasCliError && !rateLimitInfo?.isRateLimited && this.detectAuthError(combined);
+    const success = !hasCliError && !isAuthError;
     if (!success) console.error(`✗ CLI exit code=${code} isFinalError=${state.isFinalError} isAuthError=${isAuthError} stderr=${JSON.stringify(state.stderr.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))} output=${JSON.stringify(output.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))}`);
     return new ExecutionResult({
       success,
@@ -252,66 +239,6 @@ export class ClaudeCodeInterface {
   detectAuthError(output: string): boolean {
     const lower = output.toLowerCase();
     return AUTH_ERROR_PATTERNS.some(p => lower.includes(p));
-  }
-
-  detectRateLimit(output: string): RateLimitInfo {
-    const lower = output.toLowerCase();
-    const matched = RATE_LIMIT_PATTERNS.find(p => lower.includes(p));
-    if (!matched) return {isRateLimited: false, resetTime: null, limitMessage: '', timestamp: null};
-    const patternsWithResetTime = ['usage limit reached', 'hit your limit'];
-    const resetTime = patternsWithResetTime.includes(matched)
-      ? this.extractResetTimeFromLimitMessage(output)
-      : this.estimateResetTime();
-    return {isRateLimited: true, resetTime, limitMessage: output.trim().substring(0, LIMIT_MESSAGE_MAX_CHARS), timestamp: new Date()};
-  }
-
-  private findLatestISODate(output: string): Date | null {
-    let latest: Date | null = null;
-    let match: RegExpExecArray | null;
-    const re = new RegExp(ISO_DATE_PATTERN.source, 'g');
-    while ((match = re.exec(output)) !== null) {
-      const captured = match[1];
-      if (!captured) continue;
-      try {
-        const ts = new Date(captured);
-        if (!latest || ts > latest) latest = ts;
-      } catch { /* ignore */ }
-    }
-    return latest;
-  }
-
-  private parseResetDateText(output: string): Date | null {
-    const match = RESET_DATE_TEXT_PATTERN.exec(output);
-    if (!match) return null;
-    const year = new Date().getFullYear();
-    const period = match[3] ?? 'AM';
-    const parsed = new Date(`${match[1]}, ${year} ${match[2]}:00 ${period.toUpperCase()}`);
-    return isNaN(parsed.getTime()) ? null : parsed;
-  }
-
-  private extractResetTimeFromLimitMessage(output: string): Date {
-    const match = USAGE_LIMIT_PATTERN.exec(output);
-    if (match?.[1]) return new Date(parseInt(match[1], 10) * SECONDS_TO_MS);
-    const resetDateText = this.parseResetDateText(output);
-    if (resetDateText) return resetDateText;
-    const latest = this.findLatestISODate(output);
-    if (latest) return new Date(latest.getTime() + FIVE_HOURS_MS);
-    return this.estimateResetTime();
-  }
-
-  private estimateResetTime(): Date {
-    const now = new Date();
-    const hour = now.getHours();
-    const next = new Date(now);
-    const nextHour = RESET_HOUR_WINDOWS.find(h => hour < h);
-    if (nextHour !== undefined) {
-      next.setHours(nextHour, 0, 0, 0);
-    } else {
-      next.setDate(next.getDate() + 1);
-      next.setHours(0, 0, 0, 0);
-    }
-    if (next <= now) next.setTime(next.getTime() + FIVE_HOURS_MS);
-    return next;
   }
 
   testConnection(): [boolean, string] {

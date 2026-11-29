@@ -3,6 +3,7 @@ import type { NodeProps, Node } from '@xyflow/react'
 import { useState } from 'react'
 import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, ArrowRightFromLine } from 'lucide-react'
 import type { Prompt } from '../../../api/generated/models'
+import BlockedNotice from './BlockedNotice'
 import { SEQUENCE_SOURCE_HANDLE, SEQUENCE_TARGET_HANDLE } from './pipelineEdges'
 
 const CONTENT_PREVIEW = 90
@@ -29,6 +30,7 @@ function contentPreview(content: string | undefined): string {
 
 export type PromptNodeData = {
   prompt: Prompt
+  blocker: Prompt | null
   onTogglePipeOutput?: (promptId: number, value: boolean) => Promise<void>
 }
 export type PromptFlowNode = Node<PromptNodeData, 'promptNode'>
@@ -72,7 +74,7 @@ function PipeOutputToggle({ prompt, onToggle }: { prompt: Prompt; onToggle?: (va
 }
 
 export default function PipelineNode({ data }: NodeProps<PromptFlowNode>) {
-  const { prompt, onTogglePipeOutput } = data
+  const { prompt, blocker, onTogglePipeOutput } = data
   const status = prompt.status ?? 'queued'
   const style = STATUS_STYLES[status] ?? DEFAULT_STYLE
 
@@ -98,6 +100,7 @@ export default function PipelineNode({ data }: NodeProps<PromptFlowNode>) {
         <div className="mt-2 flex items-center gap-2 flex-wrap">
           <span className="text-[10px] text-claude-primary/70">↩ aguarda #{prompt.waitForPromptId}</span>
           <PipeOutputToggle prompt={prompt} onToggle={handleToggle} />
+          {blocker?.id != null && <BlockedNotice blockerId={blocker.id} blockerStatus={blocker.status ?? ''} />}
         </div>
       )}
 

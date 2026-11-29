@@ -15,5 +15,5 @@ export function useFocusedSessions() {
   )
   const sessions = isFiltered ? allSessions.filter((s) => projectIds.has(s.projectId)) : allSessions
 
-  return { sessions, isFiltered }
+  return { sessions, isFiltered, focus }
 }

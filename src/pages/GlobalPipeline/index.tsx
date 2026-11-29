@@ -30,7 +30,7 @@ export default function GlobalPipeline() {
       />
       <div className="flex-1 min-h-0 flex">
         <PipelineView
-          key={pipeline.layoutVersion}
+          key={pipeline.layoutKey}
           prompts={pipeline.prompts} onUpdated={pipeline.reload}
           onNodeClick={menu.handleNodeClick} onNodeContextMenu={menu.handleNodeContextMenu}
           onPaneClick={menu.closeContextMenu} onPaneContextMenu={menu.handlePaneContextMenu}

@@ -119,7 +119,29 @@ export class ClaudeCodeApiKeysController {
     @requestBody({content: {'application/json': {schema: rotationSchema}}})
     body: RotationBody,
   ): RotationView {
-    writeConfig({claudeRotationEnabled: body.enabled});
+    writeConfig({claudeRotationEnabled: body.enabled, ...(body.enabled && {claudeFailoverEnabled: false})});
+    return {enabled: body.enabled};
+  }
+
+  @get('/claude-code-api-keys/failover')
+  @response(200, {
+    description: 'Estado da troca de conta ao acabar o limite',
+    content: {'application/json': {schema: rotationSchema}},
+  })
+  getFailover(): RotationView {
+    return {enabled: readConfig().claudeFailoverEnabled};
+  }
+
+  @post('/claude-code-api-keys/failover')
+  @response(200, {
+    description: 'Troca de conta ao acabar o limite atualizada',
+    content: {'application/json': {schema: rotationSchema}},
+  })
+  setFailover(
+    @requestBody({content: {'application/json': {schema: rotationSchema}}})
+    body: RotationBody,
+  ): RotationView {
+    writeConfig({claudeFailoverEnabled: body.enabled, ...(body.enabled && {claudeRotationEnabled: false})});
     return {enabled: body.enabled};
   }
 
@@ -188,17 +210,7 @@ export class ClaudeCodeApiKeysController {
     const record = await this.claudeCodeApiKeyRepository.findById(id).catch(() => null);
     if (!record) throw new HttpErrors.NotFound(`ClaudeCodeApiKey ${id} não encontrada`);
 
-    const allKeys = await this.claudeCodeApiKeyRepository.find({where: {isActive: true}});
-    await Promise.all(
-      allKeys.filter(k => k.id !== id).map(k =>
-        this.claudeCodeApiKeyRepository.updateById(k.id, {isActive: false}),
-      ),
-    );
-
-    await this.claudeCodeApiKeyRepository.updateById(id, {
-      isActive: true,
-      updatedAt: new Date().toISOString(),
-    });
+    await this.claudeCodeApiKeyRepository.activateOnly(id);
   }
 
   @patch('/claude-code-api-keys/active/limits')

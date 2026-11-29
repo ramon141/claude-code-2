@@ -29,7 +29,9 @@ import type {
   ChatSessionsControllerUpdateSessionId200,
   ChatSessionsControllerVerifySession200,
   ClaudeCodeApiKey,
+  ClaudeCodeApiKeysControllerGetFailover200,
   ClaudeCodeApiKeysControllerGetRotation200,
+  ClaudeCodeApiKeysControllerSetFailover200,
   ClaudeCodeApiKeysControllerSetRotation200,
   NgrokControllerGenerateWebhook200,
   NgrokControllerToggle200,
@@ -82,6 +84,10 @@ export const getChatSessionsControllerCreateResponseMock = (overrideResponse: Pa
 export const getChatSessionsControllerFindResponseMock = (): ChatSessionsControllerFind200Item[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined])})))
 
 export const getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock = (overrideResponse: Partial< ClaudeCodeApiKey > = {}): ClaudeCodeApiKey => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerSetFailoverResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerSetFailover200 > = {}): ClaudeCodeApiKeysControllerSetFailover200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerGetFailoverResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerGetFailover200 > = {}): ClaudeCodeApiKeysControllerGetFailover200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
 
 export const getClaudeCodeApiKeysControllerRefreshAllLimitsResponseMock = (): ClaudeCodeApiKey[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined])})))
 
@@ -294,6 +300,30 @@ export const getClaudeCodeApiKeysControllerUpdateActiveLimitsMockHandler = (over
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerSetFailoverMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerSetFailover200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerSetFailover200> | ClaudeCodeApiKeysControllerSetFailover200), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys/failover', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerSetFailoverResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerGetFailoverMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerGetFailover200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerGetFailover200> | ClaudeCodeApiKeysControllerGetFailover200), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-code-api-keys/failover', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerGetFailoverResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
@@ -887,6 +917,8 @@ export const getClaudeCodeApiMock = () => [
   getChatSessionsControllerCreateMockHandler(),
   getChatSessionsControllerFindMockHandler(),
   getClaudeCodeApiKeysControllerUpdateActiveLimitsMockHandler(),
+  getClaudeCodeApiKeysControllerSetFailoverMockHandler(),
+  getClaudeCodeApiKeysControllerGetFailoverMockHandler(),
   getClaudeCodeApiKeysControllerRefreshAllLimitsMockHandler(),
   getClaudeCodeApiKeysControllerSetRotationMockHandler(),
   getClaudeCodeApiKeysControllerGetRotationMockHandler(),

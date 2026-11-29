@@ -15,6 +15,8 @@ type WorkerResultData = {
   rateLimitInfo: RateLimitInfo | null;
   executionTime: number;
   sessionId: string | null;
+  isCliNotFound: boolean;
+  isAuthError: boolean;
   inputTokens: number | null;
   outputTokens: number | null;
 };
@@ -43,6 +45,8 @@ process.on('message', async (input: WorkerInput) => {
         rateLimitInfo: result.rateLimitInfo,
         executionTime: result.executionTime,
         sessionId: result.sessionId,
+        isCliNotFound: result.isCliNotFound,
+        isAuthError: result.isAuthError,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
       },

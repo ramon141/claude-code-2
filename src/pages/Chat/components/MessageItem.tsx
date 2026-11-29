@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
-import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, Paperclip, Pencil, Check, X, Link, Trash2, RotateCcw, StopCircle } from 'lucide-react'
+import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, Paperclip, Pencil, Check, X, Trash2, RotateCcw, StopCircle } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { usePromptsControllerUpdateById } from '../../../api/generated/api'
 import type { ChatSessionsControllerGetPrompts200Item } from '../../../api/generated/models'
 import HighlightText from './HighlightText'
 import DiffBlock from './DiffBlock'
+import WaitingBadge from './WaitingBadge'
 
 interface Props {
   prompt: ChatSessionsControllerGetPrompts200Item
@@ -125,14 +126,6 @@ function EditableContent({ promptId, content, onCancel, onSaved }: { promptId: n
         </button>
       </div>
     </div>
-  )
-}
-
-function WaitingBadge({ waitForPromptId }: { waitForPromptId: number }) {
-  return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-claude-primary/10 text-claude-primary/70 border border-claude-primary/20">
-      <Link className="w-3 h-3" />Aguardando #{waitForPromptId}
-    </span>
   )
 }
 

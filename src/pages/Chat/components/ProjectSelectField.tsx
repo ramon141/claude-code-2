@@ -9,6 +9,8 @@ import { useProjects } from '../../Projects/hooks/useProjects'
 import ProjectModal from '../../Projects/components/ProjectModal'
 import type { ProjectFormValues } from '../../Projects/components/ProjectModal'
 import { toProjectPayload } from '../../Projects/utils/toProjectPayload'
+import { matchesCategoryFilter } from '../../Projects/utils/categoryFilter'
+import { useSavedCategoryFocus } from '../hooks/useCategoryFocus'
 
 const SELECT_CLASS =
   'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
@@ -23,6 +25,34 @@ interface Props {
   projects: Project[]
   error?: FieldError
   onProjectCreated: (projectId: number) => void
+}
+
+function ProjectSelect({ control, projects }: Pick<Props, 'control' | 'projects'>) {
+  const focus = useSavedCategoryFocus()
+
+  return (
+    <Controller
+      name="projectId"
+      control={control}
+      render={({ field }) => (
+        <select
+          {...field}
+          value={field.value ?? ''}
+          onChange={(e) => field.onChange(Number(e.target.value))}
+          className={SELECT_CLASS}
+        >
+          <option value="" disabled>Selecione um projeto</option>
+          {projects
+            .filter((project) => project.id === field.value || matchesCategoryFilter(project.categoryId, focus))
+            .map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name} — {project.workDir}
+              </option>
+            ))}
+        </select>
+      )}
+    />
+  )
 }
 
 export default function ProjectSelectField({ control, projects, error, onProjectCreated }: Props) {
@@ -48,25 +78,7 @@ export default function ProjectSelectField({ control, projects, error, onProject
           Criar projeto
         </button>
       </div>
-      <Controller
-        name="projectId"
-        control={control}
-        render={({ field }) => (
-          <select
-            {...field}
-            value={field.value ?? ''}
-            onChange={(e) => field.onChange(Number(e.target.value))}
-            className={SELECT_CLASS}
-          >
-            <option value="" disabled>Selecione um projeto</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name} — {project.workDir}
-              </option>
-            ))}
-          </select>
-        )}
-      />
+      <ProjectSelect control={control} projects={projects} />
       {error && <p className="text-xs text-red-400 mt-1">{error.message}</p>}
       {showProjectModal && createPortal(
         <div onSubmit={(e: FormEvent) => e.stopPropagation()}>

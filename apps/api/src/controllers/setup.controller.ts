@@ -3,7 +3,7 @@ import {HttpErrors, SchemaObject, get, post, requestBody, response} from '@loopb
 import {inject} from '@loopback/core';
 import {ensureWebhookSecret, getSqliteFilePath, readConfig, writeConfig} from '../config/app-config';
 import {QUEUE_SERVICE_KEY, QueueService} from '../services/queue.service';
-import {restartNgrok} from '../services/ngrok-process';
+import {isNgrokInstalled, NGROK_MISSING_MESSAGE, restartNgrok} from '../services/ngrok-process';
 import {getNgrokUrl} from '../config/ngrok';
 import {normalizePhone} from '../services/phone';
 import {getEvolutionConnectionState, registerEvolutionWebhook} from '../config/evolution-webhook';
@@ -121,7 +121,7 @@ export class SetupController {
       evolutionTokenConfigured: cfg.evolution.token.length > 0,
       evolutionInstanceName: cfg.evolution.instanceName,
       websocketAllowedOrigins: cfg.websocketAllowedOrigins,
-      ngrokEnabled: cfg.ngrokEnabled,
+      ngrokEnabled: cfg.ngrokEnabled && isNgrokInstalled(),
       ngrokDomain: cfg.ngrokDomain,
       authConfigured: cfg.apiAuthToken.length > 0,
       allowedPhones: cfg.allowedPhones,
@@ -241,6 +241,9 @@ export class SetupController {
   toggleNgrok(
     @requestBody(jsonBody(ngrokToggleSchema)) body: NgrokToggleBody,
   ): {success: boolean} {
+    if (body.enabled && !isNgrokInstalled()) {
+      throw new HttpErrors.BadRequest(NGROK_MISSING_MESSAGE);
+    }
     const domain = body.domain ?? '';
     writeConfig({ngrokEnabled: body.enabled, ngrokDomain: domain});
     void restartNgrok(body.enabled, domain, this.notifyNgrokAuthWarning);

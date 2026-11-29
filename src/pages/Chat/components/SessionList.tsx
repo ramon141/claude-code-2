@@ -3,7 +3,11 @@ import { createPortal } from 'react-dom'
 import type { ChatSessionsControllerFind200Item } from '../../../api/generated/models'
 import { useSessionGroups } from '../hooks/useSessionGroups'
 import { useCollapsedGroups } from '../hooks/useCollapsedGroups'
-import { EMPTY_SIDEBAR_LABEL } from '../constants/sidebar'
+import { useCategoryFocus } from '../hooks/useCategoryFocus'
+import { CATEGORY_FILTER_ALL } from '../../Projects/constants/categories'
+import { matchesCategoryFilter } from '../../Projects/utils/categoryFilter'
+import { EMPTY_FOCUS_LABEL, EMPTY_SIDEBAR_LABEL } from '../constants/sidebar'
+import CategoryFocusSelect from './CategoryFocusSelect'
 import SessionItem from './SessionItem'
 import CategoryTree from './CategoryTree'
 import CreateCategoryButton from './CreateCategoryButton'
@@ -11,7 +15,7 @@ import NewProjectModal from './NewProjectModal'
 
 type ProjectDraft = { categoryId?: number } | null
 
-function ListStatus({ isLoading, isEmpty }: { isLoading: boolean; isEmpty: boolean }) {
+function ListStatus({ isLoading, isEmpty, emptyLabel }: { isLoading: boolean; isEmpty: boolean; emptyLabel: string }) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -20,7 +24,7 @@ function ListStatus({ isLoading, isEmpty }: { isLoading: boolean; isEmpty: boole
     )
   }
   if (!isEmpty) return null
-  return <p className="text-claude-muted text-xs text-center py-6 px-4">{EMPTY_SIDEBAR_LABEL}</p>
+  return <p className="text-claude-muted text-xs text-center py-6 px-4">{emptyLabel}</p>
 }
 
 const renderSession = (
@@ -48,15 +52,22 @@ interface Props {
 }
 
 export default function SessionList({ sessions, activeSessionIds, isLoading, onSelectSession, onDeleteSession, onNewChatInProject }: Props) {
-  const { groups, isLoading: isLoadingGroups } = useSessionGroups(sessions)
+  const { groups, categories, isLoading: isLoadingGroups } = useSessionGroups(sessions)
+  const { control, focus } = useCategoryFocus(categories)
+  const visibleGroups = groups.filter((group) => matchesCategoryFilter(group.category?.id, focus))
   const { isCollapsed, toggleGroup } = useCollapsedGroups()
   const loading = isLoading || isLoadingGroups
   const [projectDraft, setProjectDraft] = useState<ProjectDraft>(null)
 
   return (
     <div className="flex-1 overflow-y-auto py-2 px-2 space-y-1">
-      <ListStatus isLoading={loading} isEmpty={groups.length === 0} />
-      {!loading && groups.map((group) => (
+      {!loading && <CategoryFocusSelect control={control} focus={focus} categories={categories} />}
+      <ListStatus
+        isLoading={loading}
+        isEmpty={visibleGroups.length === 0}
+        emptyLabel={focus === CATEGORY_FILTER_ALL ? EMPTY_SIDEBAR_LABEL : EMPTY_FOCUS_LABEL}
+      />
+      {!loading && visibleGroups.map((group) => (
         <CategoryTree
           key={group.key}
           group={group}

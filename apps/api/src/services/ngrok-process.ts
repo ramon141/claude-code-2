@@ -1,5 +1,6 @@
 import {spawnSync, spawn} from 'child_process';
 
+const NGROK_COMMAND = 'ngrok';
 const NGROK_PORT = 7300;
 const NGROK_WEB_PORTS = [4040, 4041, 4042, 4043, 4044];
 const NGROK_KILL_DELAY_MS = 800;
@@ -11,6 +12,11 @@ const NGROK_AUTH_PATTERNS = [
 ];
 const NGROK_AUTH_WARNING =
   'ngrok: falha de autenticação ou conta suspensa. O webhook externo não está disponível. Verifique o token do ngrok.';
+
+export const NGROK_MISSING_MESSAGE =
+  'ngrok não está instalado neste computador. Instale o ngrok e tente ativar o túnel novamente.';
+const NGROK_SPAWN_ERROR = 'ngrok: não foi possível iniciar o túnel.';
+const MISSING_COMMAND_CODE = 'ENOENT';
 
 type NgrokTunnel = {public_url?: string; config?: {addr?: string}};
 type NgrokResponse = {tunnels?: NgrokTunnel[]};
@@ -46,10 +52,22 @@ function killNgrokForPort(): void {
   spawnSync('pkill', ['-f', `ngrok http ${NGROK_PORT}`], {encoding: 'utf-8'});
 }
 
+export function isNgrokInstalled(): boolean {
+  return !spawnSync(NGROK_COMMAND, ['version']).error;
+}
+
+// Sem este listener, uma falha no spawn vira evento 'error' não tratado e derruba a API.
+function handleSpawnError(error: NodeJS.ErrnoException, onWarning?: (message: string) => void): void {
+  const message = error.code === MISSING_COMMAND_CODE ? NGROK_MISSING_MESSAGE : NGROK_SPAWN_ERROR;
+  console.warn(`[ngrok] ${message} (${error.message})`);
+  onWarning?.(message);
+}
+
 function spawnNgrok(domain: string | undefined, onAuthWarning?: (message: string) => void): void {
   const args = ['http', String(NGROK_PORT), '--log=stdout'];
   if (domain && domain.length > 0) args.push(`--url=${domain}`);
-  const child = spawn('ngrok', args, {detached: true, stdio: ['ignore', 'ignore', 'pipe']});
+  const child = spawn(NGROK_COMMAND, args, {detached: true, stdio: ['ignore', 'ignore', 'pipe']});
+  child.on('error', error => handleSpawnError(error, onAuthWarning));
   child.unref();
 
   if (!onAuthWarning) return;

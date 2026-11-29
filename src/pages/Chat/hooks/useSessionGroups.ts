@@ -26,5 +26,5 @@ export function useSessionGroups(sessions: ChatSessionsControllerFind200Item[]) 
     [categories, projects, sessions],
   )
 
-  return { groups, isLoading: isLoadingProjects || isLoadingCategories }
+  return { groups, categories, isLoading: isLoadingProjects || isLoadingCategories }
 }

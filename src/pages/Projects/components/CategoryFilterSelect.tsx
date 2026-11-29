@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react'
+import { cn } from '../../../lib/utils'
 import type { ProjectCategory } from '../../../api/generated/models'
 import { CATEGORY_FILTER_ALL, CATEGORY_FILTER_NONE, UNCATEGORIZED_LABEL } from '../constants/categories'
 import type { CategoryFilter } from '../constants/categories'
@@ -17,12 +18,13 @@ interface Props {
   value: CategoryFilter
   categories: ProjectCategory[]
   onChange: (value: CategoryFilter) => void
+  className?: string
 }
 
-export default function CategoryFilterSelect({ value, categories, onChange }: Props) {
+export default function CategoryFilterSelect({ value, categories, onChange, className }: Props) {
   return (
     <div className="relative">
-      <select value={String(value)} onChange={(e) => onChange(parseFilter(e.target.value))} className={SELECT_CLASS}>
+      <select value={String(value)} onChange={(e) => onChange(parseFilter(e.target.value))} className={cn(SELECT_CLASS, className)}>
         <option value={CATEGORY_FILTER_ALL}>Todas as categorias</option>
         {categories.map((category) => (
           <option key={category.id} value={category.id}>{category.name}</option>

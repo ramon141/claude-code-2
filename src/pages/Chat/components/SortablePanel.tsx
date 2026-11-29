@@ -46,7 +46,6 @@ export default function SortablePanel({
         isColSpan2 && 'col-span-2',
       )}
       onClick={onFocus}
-      {...attributes}
     >
       <div
         className={cn(
@@ -55,6 +54,7 @@ export default function SortablePanel({
             ? 'bg-claude-primary/15 border-claude-primary/50'
             : 'bg-claude-surface border-claude-border',
         )}
+        {...attributes}
         {...listeners}
       >
         <GripHorizontal className="w-3.5 h-3.5 text-claude-muted" />

@@ -45,6 +45,8 @@ import type {
   NgrokControllerToggle200,
   NgrokControllerToggleBody,
   NgrokControllerUrl200,
+  PipelineControllerGenerate200,
+  PipelineControllerGenerateBody,
   Project,
   ProjectCategoriesControllerCreateBody,
   ProjectCategoriesControllerUpdateByIdBody,
@@ -1873,6 +1875,65 @@ const {mutation: mutationOptions} = options ?
       > => {
 
       const mutationOptions = getPromptsControllerExecuteDraftsMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const pipelineControllerGenerate = (
+    pipelineControllerGenerateBody: PipelineControllerGenerateBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<PipelineControllerGenerate200>(
+      {url: `/prompts/generate-pipeline`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: pipelineControllerGenerateBody, signal
+    },
+      );
+    }
+  
+
+
+export const getPipelineControllerGenerateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext> => {
+
+const mutationKey = ['pipelineControllerGenerate'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineControllerGenerate>>, {data: PipelineControllerGenerateBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  pipelineControllerGenerate(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PipelineControllerGenerateMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineControllerGenerate>>>
+    export type PipelineControllerGenerateMutationBody = PipelineControllerGenerateBody
+    export type PipelineControllerGenerateMutationError = unknown
+
+    export const usePipelineControllerGenerate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+        TError,
+        {data: PipelineControllerGenerateBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPipelineControllerGenerateMutationOptions(options);
 
       return useMutation(mutationOptions);
     }

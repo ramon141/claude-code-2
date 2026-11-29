@@ -9,6 +9,7 @@ import {
   QueueStateRepository,
 } from '../repositories';
 import {QueueManager} from '../queue/queueManager';
+import type {ClaudeCredentials} from '../queue/IStorageRepository';
 import {LoopBackStorageRepository} from '../repositories/loopback-storage';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
@@ -21,6 +22,7 @@ export const QUEUE_SERVICE_KEY = 'lifeCycleObservers.QueueService';
 @injectable({scope: BindingScope.SINGLETON})
 export class QueueService implements LifeCycleObserver {
   private manager: QueueManager;
+  private storage: LoopBackStorageRepository;
 
   constructor(
     @repository(PromptRepository) private promptRepo: PromptRepository,
@@ -30,7 +32,7 @@ export class QueueService implements LifeCycleObserver {
     @inject(NOTIFICATION_SERVICE) private notifier: NotificationService,
     @inject(EVOLUTION_SERVICE) private evolutionService: EvolutionService,
   ) {
-    const storageRepo = new LoopBackStorageRepository(
+    this.storage = new LoopBackStorageRepository(
       promptRepo,
       chatSessionRepo,
       queueStateRepo,
@@ -38,7 +40,7 @@ export class QueueService implements LifeCycleObserver {
       notifier,
       evolutionService,
     );
-    this.manager = new QueueManager(storageRepo, CLAUDE_COMMAND, TIMEOUT_SECONDS);
+    this.manager = new QueueManager(this.storage, CLAUDE_COMMAND, TIMEOUT_SECONDS);
   }
 
   async start(): Promise<void> {
@@ -59,6 +61,10 @@ export class QueueService implements LifeCycleObserver {
 
   cancelExecution(promptId: string): void {
     this.manager.cancelExecution(promptId);
+  }
+
+  getClaudeCredentials(): Promise<ClaudeCredentials> {
+    return this.storage.getClaudeToken();
   }
 
   get isReady(): boolean {

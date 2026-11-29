@@ -34,6 +34,7 @@ import type {
   NgrokControllerGenerateWebhook200,
   NgrokControllerToggle200,
   NgrokControllerUrl200,
+  PipelineControllerGenerate200,
   Project,
   ProjectCategory,
   Prompt,
@@ -109,6 +110,8 @@ export const getProjectsControllerCreateResponseMock = (overrideResponse: Partia
 export const getProjectsControllerFindResponseMock = (): Project[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), workDir: faker.string.alpha({length: {min: 10, max: 20}}), memory: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), categoryId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined])})))
 
 export const getPromptsControllerExecuteDraftsResponseMock = (overrideResponse: Partial< PromptsControllerExecuteDrafts200 > = {}): PromptsControllerExecuteDrafts200 => ({queued: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), ...overrideResponse})
+
+export const getPipelineControllerGenerateResponseMock = (overrideResponse: Partial< PipelineControllerGenerate200 > = {}): PipelineControllerGenerate200 => ({promptIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.number.float({min: undefined, max: undefined, fractionDigits: 2}))), createdChats: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
 export const getPromptsControllerNextResponseMock = (): PromptsControllerNext200 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
 
@@ -511,6 +514,18 @@ export const getPromptsControllerExecuteDraftsMockHandler = (overrideResponse?: 
   }, options)
 }
 
+export const getPipelineControllerGenerateMockHandler = (overrideResponse?: PipelineControllerGenerate200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PipelineControllerGenerate200> | PipelineControllerGenerate200), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/generate-pipeline', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPipelineControllerGenerateResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
 export const getPromptsControllerNextMockHandler = (overrideResponse?: PromptsControllerNext200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PromptsControllerNext200> | PromptsControllerNext200), options?: RequestHandlerOptions) => {
   return http.get('*/prompts/next', async (info) => {await delay(1000);
   
@@ -861,6 +876,7 @@ export const getClaudeCodeApiMock = () => [
   getProjectsControllerCreateMockHandler(),
   getProjectsControllerFindMockHandler(),
   getPromptsControllerExecuteDraftsMockHandler(),
+  getPipelineControllerGenerateMockHandler(),
   getPromptsControllerNextMockHandler(),
   getPromptsControllerRestorePromptMockHandler(),
   getPromptsControllerUpdateByIdMockHandler(),

@@ -32,6 +32,8 @@ export * from './ngrokControllerGenerateWebhookBody';
 export * from './ngrokControllerToggle200';
 export * from './ngrokControllerToggleBody';
 export * from './ngrokControllerUrl200';
+export * from './pipelineControllerGenerate200';
+export * from './pipelineControllerGenerateBody';
 export * from './project';
 export * from './projectCategoriesControllerCreateBody';
 export * from './projectCategoriesControllerUpdateByIdBody';

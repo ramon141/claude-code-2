@@ -1,4 +1,5 @@
 export * from './prompts.controller';
+export * from './pipeline.controller';
 export * from './chat-sessions.controller';
 export * from './queue-state.controller';
 export * from './projects.controller';

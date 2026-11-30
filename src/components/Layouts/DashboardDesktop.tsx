@@ -149,7 +149,7 @@ const PrivateLayoutDesktop: React.FC<PrivateLayoutDesktopProps> = ({ children, u
     setOpenGroups((prev) => ({ ...prev, [index]: !prev[index] }))
 
   return (
-    <div className="flex min-h-screen bg-base">
+    <div className="flex min-h-screen bg-page">
       <aside className="w-[240px] flex-shrink-0 bg-sidebar flex flex-col h-screen sticky top-0 shadow-sidebar">
         <div className="px-5 py-5 border-b border-sidebar-border">
           <img src={logo} alt="Logo" className="h-9" />

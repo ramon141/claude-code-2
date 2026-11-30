@@ -45,7 +45,7 @@ export default {
           'text-active': '#F1F5F9',
         },
         surface: '#FFFFFF',
-        base: '#F1F5F9',
+        page: '#F1F5F9',
         border: '#E2E8F0',
         muted: '#94A3B8',
         // Realce translúcido: escurece no tema claro e clareia no escuro

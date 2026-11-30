@@ -87,7 +87,7 @@ const PrivateLayoutMobile: React.FC<PrivateLayoutMobileProps> = ({ children }) =
   ) : null
 
   return (
-    <div className="flex flex-col min-h-screen bg-base">
+    <div className="flex flex-col min-h-screen bg-page">
       <header className="flex items-center h-14 px-4 bg-sidebar border-b border-sidebar-border sticky top-0 z-40">
         <img src={logo} alt="Logo" className="h-7" />
 

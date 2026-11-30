@@ -6,7 +6,7 @@ export default function ServerErrorPage() {
   const navigate = useNavigate()
 
   return (
-    <div className="flex justify-center items-center min-h-screen w-screen bg-base p-4">
+    <div className="flex justify-center items-center min-h-screen w-screen bg-page p-4">
       <div className="flex flex-col items-center justify-center bg-white text-center w-full max-w-[480px] shadow-card-md p-12 rounded-2xl">
         <p className="font-bold text-slate-300 leading-none mb-4 text-[120px]">500</p>
 

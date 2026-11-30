@@ -119,38 +119,40 @@ export default function ChatArea({ session, onOpenSidebar }: Props) {
         </div>
       )}
 
-      <div className="px-4 py-3 border-b border-claude-border flex-shrink-0 flex items-center gap-2">
+      <div className="px-4 py-3 border-b border-claude-border flex-shrink-0 flex flex-wrap items-center gap-2">
         <HamburgerButton onClick={onOpenSidebar} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-40">
           <h2 className="text-claude-text font-semibold text-sm truncate">{session.chatName}</h2>
           {project && <p className="text-claude-muted text-xs font-mono mt-0.5 truncate">{project.workDir}</p>}
         </div>
-        <ChatTokensTotal prompts={prompts} />
-        <CopySessionIdButton sessionId={session.sessionId} />
-        <OpenEditorButton workingDirectory={session.workingDirectory} />
-        <Tooltip text="Selecionar mensagens" position="bottom" align="right">
-          <button type="button" onClick={toggleSelectMode}
-            className={`p-1.5 rounded-lg transition-colors ${selectMode ? 'text-claude-primary bg-claude-primary/10' : 'text-claude-muted hover:text-claude-text hover:bg-claude-border'}`}>
-            {selectMode ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <ChatTokensTotal prompts={prompts} />
+          <CopySessionIdButton sessionId={session.sessionId} />
+          <OpenEditorButton workingDirectory={session.workingDirectory} />
+          <Tooltip text="Selecionar mensagens" position="bottom" align="right">
+            <button type="button" onClick={toggleSelectMode}
+              className={`p-1.5 rounded-lg transition-colors ${selectMode ? 'text-claude-primary bg-claude-primary/10' : 'text-claude-muted hover:text-claude-text hover:bg-claude-border'}`}>
+              {selectMode ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+            </button>
+          </Tooltip>
+          <Tooltip text={hasGit ? 'Git disponível neste projeto' : 'Projeto sem git — diff não disponível'} position="bottom" align="right">
+            <span className={`p-1.5 rounded-lg ${hasGit ? 'text-claude-primary' : 'text-claude-muted opacity-40'}`}>
+              <GitBranch className="w-4 h-4" />
+            </span>
+          </Tooltip>
+          <Tooltip text="Exportar como Markdown" position="bottom" align="right">
+            <button type="button" onClick={exportAsMarkdown} disabled={!prompts.length}
+              className="p-1.5 rounded-lg transition-colors text-claude-muted hover:text-claude-text hover:bg-claude-border disabled:opacity-30 disabled:cursor-not-allowed">
+              <Download className="w-4 h-4" />
+            </button>
+          </Tooltip>
+          <AlertButton alertEnabled={alertEnabled} isAlarming={isAlarming} onToggle={toggleAlert} onDismiss={dismissAlarm} />
+          <button type="button" onClick={() => setShowSearch(v => !v)}
+            className={`p-1.5 rounded-lg transition-colors ${showSearch ? 'text-claude-primary bg-claude-primary/10' : 'text-claude-muted hover:text-claude-text hover:bg-claude-border'}`}
+            title="Buscar no chat (Ctrl+F)">
+            <Search className="w-4 h-4" />
           </button>
-        </Tooltip>
-        <Tooltip text={hasGit ? 'Git disponível neste projeto' : 'Projeto sem git — diff não disponível'} position="bottom" align="right">
-          <span className={`p-1.5 rounded-lg ${hasGit ? 'text-claude-primary' : 'text-claude-muted opacity-40'}`}>
-            <GitBranch className="w-4 h-4" />
-          </span>
-        </Tooltip>
-        <Tooltip text="Exportar como Markdown" position="bottom" align="right">
-          <button type="button" onClick={exportAsMarkdown} disabled={!prompts.length}
-            className="p-1.5 rounded-lg transition-colors text-claude-muted hover:text-claude-text hover:bg-claude-border disabled:opacity-30 disabled:cursor-not-allowed">
-            <Download className="w-4 h-4" />
-          </button>
-        </Tooltip>
-        <AlertButton alertEnabled={alertEnabled} isAlarming={isAlarming} onToggle={toggleAlert} onDismiss={dismissAlarm} />
-        <button type="button" onClick={() => setShowSearch(v => !v)}
-          className={`p-1.5 rounded-lg transition-colors ${showSearch ? 'text-claude-primary bg-claude-primary/10' : 'text-claude-muted hover:text-claude-text hover:bg-claude-border'}`}
-          title="Buscar no chat (Ctrl+F)">
-          <Search className="w-4 h-4" />
-        </button>
+        </div>
       </div>
 
       {selectMode && selectedIds.size > 0 && (

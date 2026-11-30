@@ -222,7 +222,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
         </div>
       )}
 
-      <div className="flex items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 transition-all ease-out focus-within:border-claude-primary focus-within:-translate-y-0.5 focus-within:shadow-[0_0_0_4px_rgba(217,119,87,0.18)]">
+      <div className="flex flex-wrap items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 transition-all ease-out focus-within:border-claude-primary focus-within:-translate-y-0.5 focus-within:shadow-[0_0_0_4px_rgba(217,119,87,0.18)]">
         <button
           type="button"
           onClick={handleAttachClick}
@@ -262,29 +262,32 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
           className="flex-shrink-0 self-center"
         />
 
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          placeholder="Digite seu prompt... (Enter para enviar, Shift+Enter para nova linha)"
-          rows={1}
-          disabled={disabled || sending}
-          className="flex-1 bg-transparent text-claude-text text-sm outline-none focus:outline-none focus:ring-0 resize-none placeholder:text-claude-muted leading-relaxed disabled:opacity-50 min-h-[1.5rem] self-center"
-        />
+        {/* Texto e envio quebram de linha juntos quando o painel é estreito */}
+        <div className="flex flex-1 basis-60 min-w-0 items-end gap-3">
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            placeholder="Digite seu prompt... (Enter para enviar, Shift+Enter para nova linha)"
+            rows={1}
+            disabled={disabled || sending}
+            className="flex-1 min-w-0 bg-transparent text-claude-text text-sm outline-none focus:outline-none focus:ring-0 resize-none placeholder:text-claude-muted leading-relaxed disabled:opacity-50 min-h-[1.5rem] self-center"
+          />
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canSend}
-          className="flex-shrink-0 w-9 h-9 bg-claude-primary hover:bg-claude-primary-hover rounded-xl flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-        >
-          {sending
-            ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            : <Send className="w-4 h-4 text-white" />
-          }
-        </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!canSend}
+            className="flex-shrink-0 w-9 h-9 bg-claude-primary hover:bg-claude-primary-hover rounded-xl flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            {sending
+              ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              : <Send className="w-4 h-4 text-white" />
+            }
+          </button>
+        </div>
       </div>
       <p className="text-center text-claude-muted text-xs mt-2">
         ClaudePanel pode cometer erros. Sempre revise o código gerado.

@@ -66,7 +66,7 @@ export default function GlobalSearch({ inputValue, onInputChange, results, isFet
               key={result.chatName}
               type="button"
               onClick={() => onSelect(result)}
-              className="flex flex-col gap-1.5 w-full px-3 py-2 rounded-xl text-left hover:bg-white/6 transition-colors"
+              className="flex flex-col gap-1.5 w-full px-3 py-2 rounded-xl text-left hover:bg-overlay/6 transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <MessageSquare className="w-3.5 h-3.5 text-claude-muted flex-shrink-0" />

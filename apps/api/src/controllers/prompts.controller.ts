@@ -20,6 +20,7 @@ import {NOTIFICATION_SERVICE, NotificationService} from '../services/notificatio
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
 import {QueueService, QUEUE_SERVICE_KEY} from '../services/queue.service';
 import {readConfig} from '../config/app-config';
+import {CLAUDE_MODELS_SERVICE, ClaudeModelsService} from '../services/claude-models.service';
 
 export type CreatePromptBody = Omit<
   Prompt,
@@ -59,6 +60,7 @@ export class PromptsController {
     @inject(NOTIFICATION_SERVICE) private notificationService: NotificationService,
     @inject(EVOLUTION_SERVICE) private evolutionService: EvolutionService,
     @inject(QUEUE_SERVICE_KEY) private queueService: QueueService,
+    @inject(CLAUDE_MODELS_SERVICE) private claudeModelsService: ClaudeModelsService,
   ) {}
 
   @post('/prompts/execute-drafts')
@@ -92,7 +94,8 @@ export class PromptsController {
     const workingDirectory = promptData.workingDirectory ?? '';
     validateWorkingDirectory(workingDirectory);
     assertWorkingDirectoryAvailable(workingDirectory);
-    validateClaudeModel(claudeModel);
+    const models = await this.claudeModelsService.list();
+    validateClaudeModel(claudeModel, models.map(m => m.id));
     validateSessionId(promptData.sessionId);
     contextFiles.forEach(f => validateFilePath(f, workingDirectory));
     if (chatName !== null) {

@@ -70,10 +70,10 @@ const StartupErrorGate: React.FC<{ children: React.ReactNode }> = ({ children })
 }
 
 const WarningBanner: React.FC<{ message: string; onDismiss: () => void }> = ({ message, onDismiss }) => (
-  <div className="fixed top-0 left-0 right-0 z-50 bg-orange-900/90 border-b border-orange-700 px-4 py-2 flex items-center gap-2 text-orange-200 text-sm">
+  <div className="fixed top-0 left-0 right-0 z-50 bg-orange-100 dark:bg-orange-900/90 border-b border-orange-300 dark:border-orange-700 px-4 py-2 flex items-center gap-2 text-orange-900 dark:text-orange-200 text-sm">
     <AlertTriangle className="w-4 h-4 shrink-0" />
     <span className="flex-1">{message}</span>
-    <button type="button" onClick={onDismiss} className="shrink-0 hover:text-white">
+    <button type="button" onClick={onDismiss} className="shrink-0 hover:text-orange-700 dark:hover:text-white">
       <X className="w-4 h-4" />
     </button>
   </div>

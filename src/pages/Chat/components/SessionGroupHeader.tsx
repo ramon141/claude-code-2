@@ -36,7 +36,7 @@ export default function SessionGroupHeader({ category, count, isCollapsed, hasPe
         )}
       </button>
       <AddButton label={CREATE_PROJECT_LABEL} onClick={onCreateProject} />
-      <span className="min-w-[22px] px-1.5 py-1 rounded-full bg-white/10 text-xs font-semibold leading-none text-center text-claude-text">{count}</span>
+      <span className="min-w-[22px] px-1.5 py-1 rounded-full bg-overlay/10 text-xs font-semibold leading-none text-center text-claude-text">{count}</span>
     </div>
   )
 }

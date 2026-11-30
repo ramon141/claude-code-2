@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
+import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { isTauri } from '../../../api/apiConfig'
 
 type DragDropPayload =
   | { type: 'enter'; paths: string[] }

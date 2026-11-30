@@ -1,4 +1,4 @@
-import type { ITerminalOptions } from '@xterm/xterm'
+import type { ITerminalOptions, ITheme } from '@xterm/xterm'
 
 export const TERMINAL_COMMANDS = {
   open: 'terminal_open',
@@ -12,12 +12,26 @@ const FONT_FAMILY = navigator.userAgent.includes('Mac')
   ? 'Menlo, Monaco, monospace'
   : '"DejaVu Sans Mono", Consolas, monospace'
 
+const MINIMUM_CONTRAST_RATIO = 4.5
+
+export const TERMINAL_THEMES: Record<'light' | 'dark', ITheme> = {
+  light: {
+    background: '#ffffff',
+    foreground: '#1a1a1a',
+    cursor: '#1a1a1a',
+    cursorAccent: '#ffffff',
+    selectionBackground: '#c9ddf7',
+  },
+  dark: { background: '#1a1a1a', foreground: '#e5e5e5' },
+}
+
 export const TERMINAL_OPTIONS: ITerminalOptions = {
   cursorBlink: true,
   fontFamily: FONT_FAMILY,
   fontSize: 13,
   scrollback: 5000,
-  theme: { background: '#1a1a1a', foreground: '#e5e5e5' },
+  // Ajusta cores do CLI que ficariam ilegíveis sobre o fundo do tema
+  minimumContrastRatio: MINIMUM_CONTRAST_RATIO,
 }
 
 export const RESTART_KEY = '\r'

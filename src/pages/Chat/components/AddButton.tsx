@@ -17,7 +17,7 @@ export default function AddButton({ label, onClick }: Props) {
         iconOnly
         aria-label={label}
         onClick={onClick}
-        className="h-6 w-6 text-claude-muted hover:bg-white/10 hover:text-claude-text"
+        className="h-6 w-6 text-claude-muted hover:bg-overlay/10 hover:text-claude-text"
       >
         <Plus className="w-4 h-4 flex-shrink-0" />
       </Button>

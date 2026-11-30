@@ -44,7 +44,7 @@ function DropdownMenu<T extends string>({ value, options, onChange }: MenuProps<
   return (
     <div
       role="listbox"
-      className="absolute bottom-full left-0 mb-2 min-w-full w-max p-1 bg-claude-surface border border-claude-border rounded-xl shadow-xl z-20 animate-popover-in origin-bottom-left"
+      className="absolute bottom-full left-0 mb-2 min-w-full w-max max-h-64 overflow-y-auto p-1 bg-claude-surface border border-claude-border rounded-xl shadow-xl z-20 animate-popover-in origin-bottom-left"
     >
       {options.map((option) => (
         <button

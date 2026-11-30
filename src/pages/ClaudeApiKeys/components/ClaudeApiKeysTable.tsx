@@ -104,7 +104,7 @@ function ApiKeyRow({ apiKey, isActive, onEdit, onDelete, onActivate, onToggleRot
           <button
             type="button"
             onClick={() => onEdit(apiKey)}
-            className="p-1.5 text-claude-muted hover:text-claude-text hover:bg-white/6 rounded-lg transition-colors"
+            className="p-1.5 text-claude-muted hover:text-claude-text hover:bg-overlay/6 rounded-lg transition-colors"
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>

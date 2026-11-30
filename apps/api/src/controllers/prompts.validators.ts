@@ -3,18 +3,15 @@ import fs from 'fs';
 import {HttpErrors} from '@loopback/rest';
 import {ensureWorkingDirectory, WORKING_DIRECTORY_UNAVAILABLE_CODE} from '../queue/workingDirectory';
 
-const ALLOWED_CLAUDE_MODELS = new Set([
-  'claude-opus-4-8',
-  'claude-sonnet-4-6',
-  'claude-haiku-4-5-20251001',
-  'claude-fable-5',
-]);
+// Usado quando a lista da Anthropic está indisponível.
+const CLAUDE_MODEL_ID_REGEX = /^claude-[a-z0-9-]{1,64}$/;
 
 const SESSION_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
-export function validateClaudeModel(model: string | null | undefined): void {
+export function validateClaudeModel(model: string | null | undefined, availableIds: string[]): void {
   if (!model) return;
-  if (!ALLOWED_CLAUDE_MODELS.has(model)) {
+  const isValid = availableIds.length > 0 ? availableIds.includes(model) : CLAUDE_MODEL_ID_REGEX.test(model);
+  if (!isValid) {
     throw new HttpErrors.UnprocessableEntity(`Modelo inválido: "${model}"`);
   }
 }

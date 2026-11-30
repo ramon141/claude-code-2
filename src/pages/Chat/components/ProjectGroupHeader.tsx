@@ -15,7 +15,7 @@ interface Props {
 
 export default function ProjectGroupHeader({ name, color, count, isCollapsed, hasPending, onToggle, onCreateChat }: Props) {
   return (
-    <div className="flex items-center gap-2 px-3 py-1 rounded-lg text-sm text-claude-text hover:bg-white/6 transition-colors">
+    <div className="flex items-center gap-2 px-3 py-1 rounded-lg text-sm text-claude-text hover:bg-overlay/6 transition-colors">
       <button
         type="button"
         onClick={onToggle}

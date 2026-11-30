@@ -34,7 +34,7 @@ const LoadingScreen: React.FC<{ message: string }> = ({ message }) => (
 )
 
 const QueueNotReadyBanner: React.FC = () => (
-  <div className="fixed top-0 left-0 right-0 z-50 bg-yellow-900/90 border-b border-yellow-700 px-4 py-2 flex items-center gap-2 text-yellow-200 text-sm">
+  <div className="fixed top-0 left-0 right-0 z-50 bg-yellow-100 dark:bg-yellow-900/90 border-b border-yellow-300 dark:border-yellow-700 px-4 py-2 flex items-center gap-2 text-yellow-900 dark:text-yellow-200 text-sm">
     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
     <span>Fila de execução inicializando — aguarde antes de executar prompts.</span>
   </div>

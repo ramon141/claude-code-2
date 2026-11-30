@@ -16,7 +16,7 @@ export default function CreateCategoryButton() {
         variant="ghost"
         size="sm"
         onClick={() => setIsOpen(true)}
-        className="w-full h-9 mt-2 text-xs border border-dashed border-claude-border text-claude-muted hover:bg-white/6 hover:text-claude-text"
+        className="w-full h-9 mt-2 text-xs border border-dashed border-claude-border text-claude-muted hover:bg-overlay/6 hover:text-claude-text"
       >
         <Plus className="w-3.5 h-3.5" />
         {CREATE_CATEGORY_LABEL}

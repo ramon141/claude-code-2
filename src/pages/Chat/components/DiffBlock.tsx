@@ -14,9 +14,9 @@ interface FileSection {
 }
 
 const LINE_STYLE: Record<DiffLineType, string> = {
-  added:   'bg-green-500/20 text-green-200',
-  removed: 'bg-red-500/20 text-red-200',
-  hunk:    'bg-blue-500/10 text-blue-300',
+  added:   'bg-green-500/20 text-green-800 dark:text-green-200',
+  removed: 'bg-red-500/20 text-red-800 dark:text-red-200',
+  hunk:    'bg-blue-500/10 text-blue-700 dark:text-blue-300',
   header:  'bg-claude-border/40 text-claude-muted',
   context: 'text-claude-text',
 }
@@ -76,7 +76,7 @@ function FileDiff({ section, defaultOpen }: { section: FileSection; defaultOpen:
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-white/5 transition-colors text-left"
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-overlay/5 transition-colors text-left"
       >
         {open ? <ChevronDown className="w-3.5 h-3.5 text-claude-muted flex-shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-claude-muted flex-shrink-0" />}
         <FileCode className="w-3.5 h-3.5 text-claude-muted flex-shrink-0" />

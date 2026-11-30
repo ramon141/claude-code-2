@@ -14,6 +14,7 @@ import { buildEdges, DEPENDENCY_EDGE_TYPE, groupByChat } from './pipelineEdges'
 import { findBlocker } from './blockedDependency'
 import type { Prompt } from '../../../api/generated/models'
 import { usePromptsControllerUpdateById } from '../../../api/generated/api'
+import { useTheme } from '../../../contexts/ThemeContext'
 
 const NODE_W = 260
 const NODE_H = 160
@@ -23,6 +24,8 @@ const HEADER_H = 50
 const CHAT_COLORS = ['#D97757', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800', '#00BCD4', '#E91E63', '#009688']
 const NODE_TYPES = { promptNode: PipelineNode, chatHeader: ChatHeaderNode }
 const EDGE_TYPES = { [DEPENDENCY_EDGE_TYPE]: PipelineEdge }
+const FLOW_DOTS_COLOR = 'var(--flow-dots)'
+const FLOW_MASK_COLOR = 'var(--flow-mask)'
 
 function chatColor(index: number): string {
   return CHAT_COLORS[index % CHAT_COLORS.length] ?? CHAT_COLORS[0]!
@@ -76,6 +79,7 @@ interface Props {
 }
 
 export default function PipelineView({ prompts, onUpdated, onPaneContextMenu, onPaneClick, onNodeClick, onNodeContextMenu }: Props) {
+  const { resolvedTheme } = useTheme()
   const { mutateAsync: updatePrompt } = usePromptsControllerUpdateById()
 
   const handleTogglePipeOutput = useCallback(async (promptId: number, value: boolean) => {
@@ -164,12 +168,12 @@ export default function PipelineView({ prompts, onUpdated, onPaneContextMenu, on
         edgeTypes={EDGE_TYPES}
         fitView
         fitViewOptions={{ padding: 0.15 }}
-        colorMode="dark"
+        colorMode={resolvedTheme}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#333" />
+        <Background variant={BackgroundVariant.Dots} gap={16} size={1} color={FLOW_DOTS_COLOR} />
         <Controls showInteractive={false} />
-        <MiniMap nodeColor="#D97757" maskColor="rgba(0,0,0,0.6)" />
+        <MiniMap nodeColor="#D97757" maskColor={FLOW_MASK_COLOR} />
       </ReactFlow>
     </div>
   )

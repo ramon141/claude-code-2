@@ -35,7 +35,7 @@ export default function SessionItem({ session, isActive, isPending, onSelect, on
         onClick={onSelect}
         className={cn(
           'flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-[13px] transition-colors text-left pr-8',
-          isActive ? 'bg-white/10 text-claude-text' : 'text-claude-muted hover:bg-white/6 hover:text-claude-text'
+          isActive ? 'bg-overlay/10 text-claude-text' : 'text-claude-muted hover:bg-overlay/6 hover:text-claude-text'
         )}
       >
         <div className="relative flex-shrink-0 self-center">

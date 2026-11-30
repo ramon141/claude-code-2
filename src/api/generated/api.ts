@@ -43,6 +43,7 @@ import type {
   ClaudeCodeApiKeysControllerSetRotationBody,
   ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
   ClaudeCodeApiKeysControllerUpdateByIdBody,
+  ClaudeModel,
   NgrokControllerGenerateWebhook200,
   NgrokControllerGenerateWebhookBody,
   NgrokControllerToggle200,
@@ -1464,6 +1465,68 @@ export function useClaudeCodeApiKeysControllerFind<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getClaudeCodeApiKeysControllerFindQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+export const claudeModelsControllerList = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<ClaudeModel[]>(
+      {url: `/claude-models`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getClaudeModelsControllerListQueryKey = () => {
+    return [
+    `/claude-models`
+    ] as const;
+    }
+
+    
+export const getClaudeModelsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof claudeModelsControllerList>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getClaudeModelsControllerListQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeModelsControllerList>>> = ({ signal }) => claudeModelsControllerList(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ClaudeModelsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof claudeModelsControllerList>>>
+export type ClaudeModelsControllerListQueryError = unknown
+
+
+
+export function useClaudeModelsControllerList<TData = Awaited<ReturnType<typeof claudeModelsControllerList>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getClaudeModelsControllerListQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

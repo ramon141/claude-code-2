@@ -33,7 +33,7 @@ function NavLink({ icon, label, onClick }: NavLinkProps) {
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-white/6 hover:text-claude-text"
+      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-overlay/6 hover:text-claude-text"
     >
       {icon}
       {label}
@@ -84,7 +84,7 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
           <button
             type="button"
             onClick={() => onSearchOpenChange(true)}
-            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-white/6 hover:text-claude-text border border-claude-border"
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-overlay/6 hover:text-claude-text border border-claude-border"
           >
             <Search className="w-4 h-4" />
             Buscar
@@ -92,7 +92,7 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
           <button
             type="button"
             onClick={() => navigate('/pipeline')}
-            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-white/6 hover:text-claude-text border border-claude-border"
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-xl text-sm font-medium transition-colors text-claude-muted hover:bg-overlay/6 hover:text-claude-text border border-claude-border"
           >
             <GitFork className="w-4 h-4" />
             Pipeline Global

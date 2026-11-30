@@ -6,6 +6,7 @@ import {PromptRepository, PromptContextFileRepository, ChatSessionRepository} fr
 import {NotificationService} from '../../../services/notification.service';
 import {EvolutionService} from '../../../services/evolution.service';
 import {QueueService} from '../../../services/queue.service';
+import {ClaudeModelsService} from '../../../services/claude-models.service';
 import {Prompt, ChatSession} from '../../../models';
 
 const mockRes = {status: sinon.stub().returnsThis()} as Partial<Response> as Response;
@@ -65,6 +66,7 @@ describe('PromptsController (unit)', () => {
       notificationService,
       evolutionService,
       {triggerIteration: () => {}} as Partial<QueueService> as QueueService,
+      {list: async () => []} as Partial<ClaudeModelsService> as ClaudeModelsService,
     );
   });
 

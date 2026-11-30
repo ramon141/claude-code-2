@@ -83,7 +83,7 @@ export default function LayoutPicker({ layout, onChange }: Props) {
             'p-1.5 rounded-lg transition-colors',
             layout === opt.type
               ? 'text-claude-primary bg-claude-primary/15'
-              : 'text-claude-muted hover:text-claude-text hover:bg-white/6',
+              : 'text-claude-muted hover:text-claude-text hover:bg-overlay/6',
           )}
         >
           {opt.icon}

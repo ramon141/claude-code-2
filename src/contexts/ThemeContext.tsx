@@ -34,20 +34,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return 'dark'
   })
 
-  const resolvedTheme: 'light' | 'dark' =
-    mode === 'system' ? getSystemTheme() : mode
+  const [systemTheme, setSystemTheme] = useState(getSystemTheme)
+  const resolvedTheme = mode === 'system' ? systemTheme : mode
 
   useEffect(() => {
     applyTheme(resolvedTheme)
   }, [resolvedTheme])
 
   useEffect(() => {
-    if (mode !== 'system') return
     const mq = window.matchMedia(SYSTEM_DARK_QUERY)
-    const handler = () => applyTheme(getSystemTheme())
+    const handler = () => setSystemTheme(getSystemTheme())
+    handler()
     mq.addEventListener('change', handler)
     return () => mq.removeEventListener('change', handler)
-  }, [mode])
+  }, [])
 
   const setMode = (next: ThemeMode) => {
     localStorage.setItem(STORAGE_KEY, next)

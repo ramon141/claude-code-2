@@ -30,6 +30,7 @@ export * from './claudeCodeApiKeysControllerSetRotation200';
 export * from './claudeCodeApiKeysControllerSetRotationBody';
 export * from './claudeCodeApiKeysControllerUpdateActiveLimitsBody';
 export * from './claudeCodeApiKeysControllerUpdateByIdBody';
+export * from './claudeModel';
 export * from './ngrokControllerGenerateWebhook200';
 export * from './ngrokControllerGenerateWebhookBody';
 export * from './ngrokControllerToggle200';

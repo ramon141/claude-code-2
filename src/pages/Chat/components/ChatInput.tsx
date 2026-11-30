@@ -7,14 +7,10 @@ import { open } from '@tauri-apps/plugin-dialog'
 import SlashCommandMenu from './SlashCommandMenu'
 import WaitForDropdown from './WaitForDropdown'
 import { useSlashCommands } from '../hooks/useSlashCommands'
+import { resizeTextarea } from '../utils/resizeTextarea'
 import type { SlashCommand } from '../constants/slashCommands'
-import { CLAUDE_MODELS, type ClaudeModelId } from '../constants/claudeModels'
-import { Dropdown, type DropdownOption } from '../../../components/ui/Dropdown'
-
-const MODEL_OPTIONS: DropdownOption<ClaudeModelId | ''>[] = [
-  { value: '', label: 'Modelo padrão' },
-  ...CLAUDE_MODELS.map((model) => ({ value: model.id, label: model.label })),
-]
+import { useClaudeModelOptions } from '../hooks/useClaudeModelOptions'
+import { Dropdown } from '../../../components/ui/Dropdown'
 
 interface Props {
   onSend: (content: string, contextFiles: string[], claudeModel: string | null, waitForPromptId: number | null, useWaitResponse: boolean) => Promise<void>
@@ -65,7 +61,8 @@ async function saveClipboardImage(imageData: ArrayBuffer, mimeType: string, onAt
 export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFiles, onRemoveFile, currentChatName }: Props) {
   const [value, setValue] = useState('')
   const [sending, setSending] = useState(false)
-  const [selectedModel, setSelectedModel] = useState<ClaudeModelId | ''>('')
+  const [selectedModel, setSelectedModel] = useState('')
+  const modelOptions = useClaudeModelOptions()
   const [waitForPromptId, setWaitForPromptId] = useState<number | null>(null)
   const [waitForChatName, setWaitForChatName] = useState<string | null>(null)
   const [waitDropdownOpen, setWaitDropdownOpen] = useState(false)
@@ -128,9 +125,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMenuDismissed(false)
     setValue(e.target.value)
-    const el = e.target
-    el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 200)}px`
+    resizeTextarea(e.target)
   }
 
   const handlePaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
@@ -258,10 +253,10 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
           <Timer className="w-4 h-4" />
         </button>
 
-        <Dropdown<ClaudeModelId | ''>
+        <Dropdown
           label="Modelo"
           value={selectedModel}
-          options={MODEL_OPTIONS}
+          options={modelOptions}
           onChange={setSelectedModel}
           disabled={disabled || sending}
           className="flex-shrink-0 self-center"

@@ -15,6 +15,7 @@ import {NotificationService, NOTIFICATION_SERVICE} from './services/notification
 import {RateLimiterService, RATE_LIMITER_BINDING} from './services/rate-limiter.service';
 import {EvolutionService, EVOLUTION_SERVICE} from './services/evolution.service';
 import {QueueService} from './services/queue.service';
+import {CLAUDE_MODELS_SERVICE, ClaudeModelsService} from './services/claude-models.service';
 
 export {ApplicationConfig};
 
@@ -40,6 +41,7 @@ export class ClaudeCodeApiApplication extends BootMixin(
 
     this.bind(NOTIFICATION_SERVICE).toClass(NotificationService);
     this.bind(RATE_LIMITER_BINDING).toClass(RateLimiterService).inScope(BindingScope.SINGLETON);
+    this.bind(CLAUDE_MODELS_SERVICE).toClass(ClaudeModelsService).inScope(BindingScope.SINGLETON);
     this.bind(EVOLUTION_SERVICE).toClass(EvolutionService).inScope(BindingScope.SINGLETON);
     this.lifeCycleObserver(QueueService);
 

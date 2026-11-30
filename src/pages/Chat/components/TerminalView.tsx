@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
 import '@xterm/xterm/css/xterm.css'
-import { attachTerminal } from '../terminal/terminalRegistry'
+import { attachTerminal, setTerminalTheme } from '../terminal/terminalRegistry'
 import type { TerminalTarget } from '../terminal/terminalRegistry'
-import { TERMINAL_OPTIONS } from '../terminal/terminal.constants'
+import { TERMINAL_THEMES } from '../terminal/terminal.constants'
+import { useTheme } from '../../../contexts/ThemeContext'
 
 export default function TerminalView({ sessionId, workingDirectory, claudeSessionId }: TerminalTarget) {
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const { resolvedTheme } = useTheme()
 
   useEffect(() => {
     const container = containerRef.current
@@ -13,8 +16,13 @@ export default function TerminalView({ sessionId, workingDirectory, claudeSessio
     return container ? attachTerminal(target, container) : undefined
   }, [sessionId, workingDirectory, claudeSessionId])
 
+  // Depois do efeito acima, para o terminal recém-criado já existir.
+  useEffect(() => {
+    setTerminalTheme(sessionId, resolvedTheme)
+  }, [sessionId, resolvedTheme])
+
   return (
-    <div className="flex-1 min-h-0 p-2" style={{ background: TERMINAL_OPTIONS.theme?.background }}>
+    <div className="flex-1 min-h-0 p-2" style={{ background: TERMINAL_THEMES[resolvedTheme].background }}>
       <div ref={containerRef} className="h-full w-full overflow-hidden" />
     </div>
   )

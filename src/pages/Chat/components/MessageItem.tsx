@@ -133,7 +133,7 @@ function EditableContent({ promptId, content, onCancel, onSaved }: { promptId: n
 function PromptOutput({ output, highlight }: { output: string; highlight: boolean }) {
   return (
     <div className={`bg-claude-surface border rounded-2xl rounded-tl-sm px-4 py-3 transition-all ${highlight ? 'border-yellow-400/50 ring-1 ring-yellow-400/20' : 'border-claude-border'}`}>
-      <div className="prose prose-invert prose-sm max-w-none
+      <div className="prose dark:prose-invert prose-sm max-w-none
         prose-p:text-claude-text prose-p:leading-relaxed prose-p:my-1
         prose-headings:text-claude-text prose-headings:font-semibold
         prose-h1:text-lg prose-h2:text-base prose-h3:text-sm

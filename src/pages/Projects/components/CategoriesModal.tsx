@@ -13,10 +13,10 @@ interface RowProps {
 
 function CategoryRow({ category, onEdit, onDelete, isDeleting }: RowProps) {
   return (
-    <li className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/4">
+    <li className="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-overlay/4">
       <CategoryBadge category={category} />
       <div className="flex items-center gap-1">
-        <button type="button" onClick={onEdit} className="p-1.5 text-claude-muted hover:text-claude-text hover:bg-white/6 rounded-lg transition-colors">
+        <button type="button" onClick={onEdit} className="p-1.5 text-claude-muted hover:text-claude-text hover:bg-overlay/6 rounded-lg transition-colors">
           <Pencil className="w-3.5 h-3.5" />
         </button>
         <button

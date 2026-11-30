@@ -48,6 +48,8 @@ export default {
         base: '#F1F5F9',
         border: '#E2E8F0',
         muted: '#94A3B8',
+        // Realce translúcido: escurece no tema claro e clareia no escuro
+        overlay: 'rgb(var(--overlay-rgb) / <alpha-value>)',
         claude: {
           bg: 'var(--claude-bg)',
           surface: 'var(--claude-surface)',
@@ -58,6 +60,11 @@ export default {
           primary: '#D97757',
           'primary-hover': '#C4663F',
         },
+      },
+      opacity: {
+        '4': '0.04',
+        '6': '0.06',
+        '8': '0.08',
       },
       fontFamily: {
         sans: ['"Inter"', '"Titillium Web"', 'sans-serif'],

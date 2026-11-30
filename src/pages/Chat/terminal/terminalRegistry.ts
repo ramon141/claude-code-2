@@ -11,6 +11,7 @@ import {
   RESTART_KEY,
   TERMINAL_COMMANDS,
   TERMINAL_OPTIONS,
+  TERMINAL_THEMES,
 } from './terminal.constants'
 
 type TerminalEvent = { kind: 'data'; bytes: number[] } | { kind: 'exit' }
@@ -109,6 +110,11 @@ export function attachTerminal(target: TerminalTarget, container: HTMLElement): 
     observer.disconnect()
     if (entry.element.parentElement === container) entry.element.remove()
   }
+}
+
+export function setTerminalTheme(sessionId: number, theme: 'light' | 'dark') {
+  const entry = entries.get(sessionId)
+  if (entry) entry.terminal.options.theme = TERMINAL_THEMES[theme]
 }
 
 export function disposeTerminal(sessionId: number) {

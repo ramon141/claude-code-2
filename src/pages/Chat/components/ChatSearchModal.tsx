@@ -71,10 +71,10 @@ export default function ChatSearchModal({sessions, onSelect, onClose}: Props) {
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60 animate-fade-in" aria-hidden="true" />
       <div
-        className="relative animate-modal-in w-full max-w-xl bg-[#1e1e1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-white/10"
+        className="relative animate-modal-in w-full max-w-xl bg-claude-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-claude-border"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/8">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-claude-border">
           <Search className="w-4 h-4 text-claude-muted flex-shrink-0" />
           <input
             ref={inputRef}
@@ -115,7 +115,7 @@ function DefaultList({grouped, onSelect}: DefaultListProps) {
           <p className="px-4 pt-3 pb-1 text-xs text-claude-muted font-semibold">{label}</p>
           {items.map(s => (
             <button key={s.id} type="button" onClick={() => onSelect(s.chatName ?? '')}
-              className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-white/6 transition-colors text-left">
+              className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-overlay/6 transition-colors text-left">
               <MessageSquare className="w-4 h-4 text-claude-muted flex-shrink-0" />
               <span className="text-claude-text text-sm truncate flex-1">{s.chatName}</span>
               <span className="text-claude-muted text-xs flex-shrink-0">{formatDate(s.lastUsed ?? s.createdAt)}</span>
@@ -148,7 +148,7 @@ function SearchResults({results, query, onSelect}: SearchResultsProps) {
         const snippetText = r.snippet || getSnippetFallback(r)
         return (
           <button key={r.chatName} type="button" onClick={() => onSelect(r.chatName ?? '')}
-            className="flex items-start gap-3 w-full px-4 py-3 hover:bg-white/6 transition-colors text-left">
+            className="flex items-start gap-3 w-full px-4 py-3 hover:bg-overlay/6 transition-colors text-left">
             <MessageSquare className="w-4 h-4 text-claude-muted flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               <span className="block text-claude-text text-sm font-medium truncate">{r.chatName}</span>

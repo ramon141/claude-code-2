@@ -11,10 +11,11 @@ import {
   EDITABLE_STATUSES,
   ACTIVE_STATUSES,
   toPromptResponse,
+  unprocessablePromptSchema,
 } from './prompts.schemas';
 import {restoreWorkingTree} from '../queue/gitDiff';
 import {detachDependents} from '../pipeline/dependencies';
-import {validateClaudeModel, validateSessionId, validateWorkingDirectory, validateFilePath} from './prompts.validators';
+import {validateClaudeModel, validateSessionId, validateWorkingDirectory, validateFilePath, assertWorkingDirectoryAvailable} from './prompts.validators';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
 import {QueueService, QUEUE_SERVICE_KEY} from '../services/queue.service';
@@ -80,6 +81,7 @@ export class PromptsController {
     description: 'Prompt criado',
     content: {'application/json': {schema: promptResponseSchema}},
   })
+  @response(422, {description: 'Dados inválidos ou pasta indisponível', content: {'application/json': {schema: unprocessablePromptSchema}}})
   async create(
     @requestBody({content: {'application/json': {schema: createPromptSchema}}})
     body: CreatePromptBody,
@@ -89,6 +91,7 @@ export class PromptsController {
     const {contextFiles = [], chatName = null, claudeModel = null, waitForPromptId = null, useWaitResponse = false, status: bodyStatus, ...promptData} = body;
     const workingDirectory = promptData.workingDirectory ?? '';
     validateWorkingDirectory(workingDirectory);
+    assertWorkingDirectoryAvailable(workingDirectory);
     validateClaudeModel(claudeModel);
     validateSessionId(promptData.sessionId);
     contextFiles.forEach(f => validateFilePath(f, workingDirectory));

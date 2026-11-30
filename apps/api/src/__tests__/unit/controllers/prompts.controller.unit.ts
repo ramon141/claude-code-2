@@ -1,4 +1,5 @@
 import {expect, sinon} from '@loopback/testlab';
+import {tmpdir} from 'os';
 import {Response} from '@loopback/rest';
 import {PromptsController, CreatePromptBody} from '../../../controllers/prompts.controller';
 import {PromptRepository, PromptContextFileRepository, ChatSessionRepository} from '../../../repositories';
@@ -20,7 +21,7 @@ describe('PromptsController (unit)', () => {
   const baseBody = (overrides: Partial<CreatePromptBody> = {}): CreatePromptBody =>
     ({
       content: 'Do something useful',
-      workingDirectory: '/dir',
+      workingDirectory: tmpdir(),
       priority: 0,
       maxRetries: 3,
       estimatedTokens: null,
@@ -74,6 +75,14 @@ describe('PromptsController (unit)', () => {
       await expect(
         controller.create(baseBody({chatName: 'non-existent'}), mockRes),
       ).to.be.rejectedWith(/ChatSession.*not found/);
+    });
+
+    it('lança 422 se não for possível criar a pasta', async () => {
+      const workingDirectory = `${__filename}/pasta`;
+
+      await expect(
+        controller.create(baseBody({workingDirectory}), mockRes),
+      ).to.be.rejectedWith({statusCode: 422, code: 'WORKING_DIRECTORY_UNAVAILABLE'});
     });
 
     it('cria prompt sem chatName com isSessionStart=true', async () => {

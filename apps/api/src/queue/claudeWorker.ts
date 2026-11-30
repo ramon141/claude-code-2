@@ -17,6 +17,7 @@ type WorkerResultData = {
   sessionId: string | null;
   isCliNotFound: boolean;
   isAuthError: boolean;
+  isWorkingDirUnavailable: boolean;
   inputTokens: number | null;
   outputTokens: number | null;
 };
@@ -47,6 +48,7 @@ process.on('message', async (input: WorkerInput) => {
         sessionId: result.sessionId,
         isCliNotFound: result.isCliNotFound,
         isAuthError: result.isAuthError,
+        isWorkingDirUnavailable: result.isWorkingDirUnavailable,
         inputTokens: result.inputTokens,
         outputTokens: result.outputTokens,
       },

@@ -10,3 +10,4 @@ export * from './webhook.controller';
 export * from './setup.controller';
 export * from './project-categories.controller';
 export * from './ngrok.controller';
+export * from './terminal-sync.controller';

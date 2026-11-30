@@ -1,4 +1,5 @@
 mod sidecar;
+mod terminal;
 
 use std::process::Command;
 use std::fs;
@@ -55,7 +56,15 @@ pub fn run() {
                 }
             })
         )
-        .invoke_handler(tauri::generate_handler![open_in_editor, save_clipboard_image])
+        .manage(terminal::Terminals::default())
+        .invoke_handler(tauri::generate_handler![
+            open_in_editor,
+            save_clipboard_image,
+            terminal::terminal_open,
+            terminal::terminal_write,
+            terminal::terminal_resize,
+            terminal::terminal_close
+        ])
         .setup(|app| {
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {

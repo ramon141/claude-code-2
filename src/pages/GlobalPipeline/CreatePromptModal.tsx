@@ -4,6 +4,7 @@ import type { PromptsControllerCreateBodyStatus } from '../../api/generated/mode
 import PromptForm from './PromptForm'
 import type { PromptFormValues } from './PromptForm'
 import { useFocusedSessions } from '../Chat/hooks/useFocusedSessions'
+import { useWorkingDirectoryRecovery } from '../../hooks/useWorkingDirectoryRecovery'
 
 const DRAFT_STATUS = 'draft' as PromptsControllerCreateBodyStatus
 
@@ -16,11 +17,17 @@ export default function CreatePromptModal({ onClose, onCreated }: Props) {
   const { sessions } = useFocusedSessions()
   const { mutateAsync: createPrompt, isLoading } = usePromptsControllerCreate()
 
+  const { sendWithRecovery } = useWorkingDirectoryRecovery()
+
   const onSubmit = async ({ chatName, content }: PromptFormValues) => {
     const session = sessions.find((s) => s.chatName === chatName)
     if (!session?.workingDirectory) return
-    await createPrompt({
-      data: { content: content.trim(), workingDirectory: session.workingDirectory, chatName, status: DRAFT_STATUS },
+    await sendWithRecovery({
+      projectId: session.projectId,
+      workingDirectory: session.workingDirectory,
+      send: async (workingDirectory) => {
+        await createPrompt({ data: { content: content.trim(), workingDirectory, chatName, status: DRAFT_STATUS } })
+      },
     })
     onCreated()
     onClose()

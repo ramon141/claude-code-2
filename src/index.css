@@ -27,6 +27,11 @@
   box-sizing: border-box;
 }
 
+/* O terminal precisa da própria fonte monoespaçada, não da regra global acima */
+.xterm * {
+  font-family: inherit;
+}
+
 body, html {
   margin: 0;
   padding: 0;

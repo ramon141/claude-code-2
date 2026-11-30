@@ -3,6 +3,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import {ExecutionResult, QueuedPrompt} from './queue.models';
 import {detectRateLimit} from './rateLimitDetector';
+import {ensureWorkingDirectory} from './workingDirectory';
 
 type StreamEventUsage = {
   input_tokens?: number;
@@ -73,6 +74,10 @@ export class ClaudeCodeInterface {
     onOutputFlush?: (text: string) => Promise<void>,
   ): Promise<ExecutionResult> {
     const startTime = Date.now();
+    const directoryError = ensureWorkingDirectory(prompt.workingDirectory);
+    if (directoryError) {
+      return new ExecutionResult({success: false, output: directoryError, error: directoryError, isWorkingDirUnavailable: true});
+    }
     const result = await this.executeWithCli(prompt, startTime, oauthToken, onOutputFlush);
     // Garante que o token não apareça em nenhum campo do resultado
     return new ExecutionResult({
@@ -107,12 +112,6 @@ export class ClaudeCodeInterface {
     return args;
   }
 
-  private ensureWorkingDir(workingDirectory: string): string {
-    const dir = path.resolve(workingDirectory);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, {recursive: true});
-    return dir;
-  }
-
   private parseStreamLine(line: string): StreamEvent | null {
     try { return JSON.parse(line) as StreamEvent; } catch { return null; }
   }
@@ -131,7 +130,7 @@ export class ClaudeCodeInterface {
     onOutputFlush?: (text: string) => Promise<void>,
   ): Promise<ExecutionResult> {
     return new Promise(resolve => {
-      const workingDir = this.ensureWorkingDir(prompt.workingDirectory);
+      const workingDir = path.resolve(prompt.workingDirectory);
       const spawnEnv = {...process.env, CLAUDE_CODE_OAUTH_TOKEN: oauthToken};
       const child: ChildProcess = spawn(this.claudeCommand, this.buildSpawnArgs(prompt, workingDir), {
         cwd: workingDir, env: spawnEnv, stdio: ['ignore', 'pipe', 'pipe'],

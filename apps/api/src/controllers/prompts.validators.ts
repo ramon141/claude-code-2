@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import {HttpErrors} from '@loopback/rest';
+import {ensureWorkingDirectory, WORKING_DIRECTORY_UNAVAILABLE_CODE} from '../queue/workingDirectory';
 
 const ALLOWED_CLAUDE_MODELS = new Set([
   'claude-opus-4-8',
@@ -36,6 +37,14 @@ export function validateWorkingDirectory(workingDirectory: string): void {
   if (segments.some(s => s === '..')) {
     throw new HttpErrors.UnprocessableEntity('Path traversal não permitido em workingDirectory');
   }
+}
+
+export function assertWorkingDirectoryAvailable(workingDirectory: string): void {
+  const message = ensureWorkingDirectory(workingDirectory);
+  if (!message) return;
+  const error = new HttpErrors.UnprocessableEntity(message);
+  error.code = WORKING_DIRECTORY_UNAVAILABLE_CODE;
+  throw error;
 }
 
 export function validateFilePath(filePath: string, workingDirectory: string): void {

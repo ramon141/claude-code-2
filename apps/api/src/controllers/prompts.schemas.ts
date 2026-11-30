@@ -73,6 +73,23 @@ export const promptResponseSchema: SchemaObject = {
   ],
 };
 
+export const unprocessablePromptSchema: SchemaObject = {
+  type: 'object',
+  required: ['error'],
+  properties: {
+    error: {
+      type: 'object',
+      required: ['statusCode', 'name', 'message'],
+      properties: {
+        statusCode: {type: 'number'},
+        name: {type: 'string'},
+        message: {type: 'string'},
+        code: {type: 'string'},
+      },
+    },
+  },
+};
+
 export const createPromptSchema: SchemaObject = {
   type: 'object',
   required: ['content', 'workingDirectory'],

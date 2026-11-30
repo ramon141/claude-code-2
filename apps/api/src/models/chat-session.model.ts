@@ -57,6 +57,14 @@ export class ChatSession extends Entity {
   })
   createdAt: string;
 
+  @property({
+    type: 'string',
+    required: false,
+    jsonSchema: {nullable: true},
+    sqlite3: {columnName: 'terminal_synced_at'},
+  })
+  terminalSyncedAt: string | null;
+
   constructor(data?: Partial<ChatSession>) {
     super(data);
   }

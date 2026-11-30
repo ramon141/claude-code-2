@@ -62,6 +62,7 @@ import type {
   ProjectsControllerUpdateByIdBody,
   Prompt,
   PromptsControllerCreate201,
+  PromptsControllerCreate422,
   PromptsControllerCreateBody,
   PromptsControllerExecuteDrafts200,
   PromptsControllerFindById200,
@@ -91,6 +92,7 @@ import type {
   SetupControllerStatus200,
   SetupControllerTestNotification200,
   SetupControllerTestNotificationBody,
+  TerminalSyncControllerSyncTerminal200,
   WebhookControllerReceive200,
   WebhookControllerReceiveBody
 } from './models';
@@ -461,6 +463,63 @@ const {mutation: mutationOptions} = options ?
       > => {
 
       const mutationOptions = getChatSessionsControllerUpdateSessionIdMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const terminalSyncControllerSyncTerminal = (
+    chatName: string,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<TerminalSyncControllerSyncTerminal200>(
+      {url: `/chat-sessions/${chatName}/terminal-sync`, method: 'POST', signal
+    },
+      );
+    }
+  
+
+
+export const getTerminalSyncControllerSyncTerminalMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext> => {
+
+const mutationKey = ['terminalSyncControllerSyncTerminal'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, {chatName: string}> = (props) => {
+          const {chatName} = props ?? {};
+
+          return  terminalSyncControllerSyncTerminal(chatName,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TerminalSyncControllerSyncTerminalMutationResult = NonNullable<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>>
+    
+    export type TerminalSyncControllerSyncTerminalMutationError = unknown
+
+    export const useTerminalSyncControllerSyncTerminal = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+        TError,
+        {chatName: string},
+        TContext
+      > => {
+
+      const mutationOptions = getTerminalSyncControllerSyncTerminalMutationOptions(options);
 
       return useMutation(mutationOptions);
     }
@@ -2496,7 +2555,7 @@ export const promptsControllerCreate = (
   
 
 
-export const getPromptsControllerCreateMutationOptions = <TError = unknown,
+export const getPromptsControllerCreateMutationOptions = <TError = PromptsControllerCreate422,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext> => {
 
@@ -2523,9 +2582,9 @@ const {mutation: mutationOptions} = options ?
 
     export type PromptsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerCreate>>>
     export type PromptsControllerCreateMutationBody = PromptsControllerCreateBody
-    export type PromptsControllerCreateMutationError = unknown
+    export type PromptsControllerCreateMutationError = PromptsControllerCreate422
 
-    export const usePromptsControllerCreate = <TError = unknown,
+    export const usePromptsControllerCreate = <TError = PromptsControllerCreate422,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext>, }
  ): UseMutationResult<
         Awaited<ReturnType<typeof promptsControllerCreate>>,

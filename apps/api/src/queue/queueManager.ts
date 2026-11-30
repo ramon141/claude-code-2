@@ -286,8 +286,7 @@ export class QueueManager {
 
   private async processExecutionResult(prompt: QueuedPrompt, result: ExecutionResult, keyId: number, baseCommit: string | null = null): Promise<void> {
     if (result.success) await this.handleSuccess(prompt, result, baseCommit);
-    else if (result.isCliNotFound) await this.handleFatalError(prompt, result.output);
-    else if (result.isAuthError) await this.handleFatalError(prompt, result.output);
+    else if (result.isCliNotFound || result.isAuthError || result.isWorkingDirUnavailable) await this.handleFatalError(prompt, result.output);
     else if (result.isRateLimited) await this.handleRateLimit(prompt, result, keyId);
     else await this.handleFailure(prompt, result);
     await this.repository.setLastProcessed(new Date());

@@ -90,6 +90,7 @@ export class ExecutionResult {
   sessionId: string | null;
   isCliNotFound: boolean;
   isAuthError: boolean;
+  isWorkingDirUnavailable: boolean;
   inputTokens: number | null;
   outputTokens: number | null;
 
@@ -102,6 +103,7 @@ export class ExecutionResult {
     sessionId?: string | null;
     isCliNotFound?: boolean;
     isAuthError?: boolean;
+    isWorkingDirUnavailable?: boolean;
     inputTokens?: number | null;
     outputTokens?: number | null;
   }) {
@@ -113,6 +115,7 @@ export class ExecutionResult {
     this.sessionId = params.sessionId ?? null;
     this.isCliNotFound = params.isCliNotFound ?? false;
     this.isAuthError = params.isAuthError ?? false;
+    this.isWorkingDirUnavailable = params.isWorkingDirUnavailable ?? false;
     this.inputTokens = params.inputTokens ?? null;
     this.outputTokens = params.outputTokens ?? null;
   }

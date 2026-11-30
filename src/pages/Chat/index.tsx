@@ -7,6 +7,7 @@ import LayoutPicker from './components/LayoutPicker'
 import SplitChatLayout from './components/SplitChatLayout'
 import { useSessions } from './hooks/useSessions'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { disposeTerminal } from './terminal/terminalRegistry'
 import { adjustPanelsForLayout, defaultLayoutForCount, LAYOUT_PANEL_COUNT } from './types/layout'
 import type { LayoutType } from './types/layout'
 import type {
@@ -72,7 +73,9 @@ function ChatContent() {
   }
 
   const handleDeleteSession = async (chatName: string) => {
+    const deletedId = sessions.find(s => s.chatName === chatName)?.id
     await deleteSession(chatName)
+    if (deletedId !== undefined) disposeTerminal(deletedId)
     setPanels(prev => prev.map(p => p?.chatName === chatName ? null : p))
   }
 

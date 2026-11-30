@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
-import { X, FolderOpen } from 'lucide-react'
-import { open } from '@tauri-apps/plugin-dialog'
+import { X } from 'lucide-react'
+import WorkDirField from '../../../components/WorkDirField'
 import type { Project } from '../../../api/generated/models'
 import ProjectCategoryField from './ProjectCategoryField'
 import { CATEGORY_REQUIRED_MESSAGE } from '../constants/categories'
@@ -47,13 +47,6 @@ export default function ProjectModal({ project, defaultCategoryId, onConfirm, on
     defaultValues: { categoryId: defaultCategoryId },
   })
 
-  const selectFolder = async () => {
-    const selected = await open({ directory: true, multiple: false })
-    if (typeof selected === 'string') {
-      setValue('workDir', selected, { shouldValidate: true, shouldDirty: true })
-    }
-  }
-
   useEffect(() => {
     if (project) {
       reset({ name: project.name, workDir: project.workDir, memory: project.memory ?? '', categoryId: project.categoryId ?? undefined })
@@ -80,22 +73,11 @@ export default function ProjectModal({ project, defaultCategoryId, onConfirm, on
             {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name.message}</p>}
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">Diretório de trabalho</label>
-            <div className="flex gap-2">
-              <input type="text" placeholder="ex: /home/user/project" {...register('workDir')} className={inputClass} />
-              <button
-                type="button"
-                onClick={selectFolder}
-                title="Selecionar pasta"
-                className="shrink-0 h-10 px-3 flex items-center gap-2 border border-claude-border text-claude-muted hover:text-claude-text hover:border-claude-primary rounded-lg text-sm transition-colors"
-              >
-                <FolderOpen className="w-4 h-4" />
-                Procurar
-              </button>
-            </div>
-            {errors.workDir && <p className="text-xs text-red-400 mt-1">{errors.workDir.message}</p>}
-          </div>
+          <WorkDirField
+            registration={register('workDir')}
+            onSelect={(folder) => setValue('workDir', folder, { shouldValidate: true, shouldDirty: true })}
+            error={errors.workDir?.message}
+          />
 
           <ProjectCategoryField control={control} selectClass={inputClass} error={errors.categoryId?.message} />
 

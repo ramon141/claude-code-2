@@ -61,6 +61,7 @@ import type {
   SetupControllerRestart200,
   SetupControllerStatus200,
   SetupControllerTestNotification200,
+  TerminalSyncControllerSyncTerminal200,
   WebhookControllerReceive200
 } from './models';
 
@@ -76,6 +77,8 @@ export const getChatSessionsControllerUpdateLastUsedResponseMock = (overrideResp
 export const getChatSessionsControllerGetPromptsResponseMock = (): ChatSessionsControllerGetPrompts200Item[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), status: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])})))
 
 export const getChatSessionsControllerUpdateSessionIdResponseMock = (overrideResponse: Partial< ChatSessionsControllerUpdateSessionId200 > = {}): ChatSessionsControllerUpdateSessionId200 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getTerminalSyncControllerSyncTerminalResponseMock = (overrideResponse: Partial< TerminalSyncControllerSyncTerminal200 > = {}): TerminalSyncControllerSyncTerminal200 => ({imported: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), ...overrideResponse})
 
 export const getChatSessionsControllerFindByChatNameResponseMock = (overrideResponse: Partial< ChatSessionsControllerFindByChatName200 > = {}): ChatSessionsControllerFindByChatName200 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
 
@@ -242,6 +245,18 @@ export const getChatSessionsControllerUpdateSessionIdMockHandler = (overrideResp
     return new HttpResponse(JSON.stringify(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getChatSessionsControllerUpdateSessionIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getTerminalSyncControllerSyncTerminalMockHandler = (overrideResponse?: TerminalSyncControllerSyncTerminal200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<TerminalSyncControllerSyncTerminal200> | TerminalSyncControllerSyncTerminal200), options?: RequestHandlerOptions) => {
+  return http.post('*/chat-sessions/:chatName/terminal-sync', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getTerminalSyncControllerSyncTerminalResponseMock()),
       { status: 200,
         headers: { 'Content-Type': 'application/json' }
       })
@@ -912,6 +927,7 @@ export const getClaudeCodeApiMock = () => [
   getChatSessionsControllerUpdateLastUsedMockHandler(),
   getChatSessionsControllerGetPromptsMockHandler(),
   getChatSessionsControllerUpdateSessionIdMockHandler(),
+  getTerminalSyncControllerSyncTerminalMockHandler(),
   getChatSessionsControllerFindByChatNameMockHandler(),
   getChatSessionsControllerDeleteByChatNameMockHandler(),
   getChatSessionsControllerCreateMockHandler(),

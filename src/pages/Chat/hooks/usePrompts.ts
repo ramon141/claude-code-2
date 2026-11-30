@@ -11,6 +11,7 @@ import {
 } from '../../../api/generated/api'
 import type { ChatSessionsControllerFind200Item, ChatSessionsControllerGetPrompts200Item } from '../../../api/generated/models'
 import { useWebSocket, type WsPromptUpdate } from './useWebSocket'
+import { useWorkingDirectoryRecovery } from '../../../hooks/useWorkingDirectoryRecovery'
 
 const PENDING_STATUSES = new Set(['queued', 'executing'])
 const POLL_INTERVAL_MS = 2000
@@ -46,16 +47,16 @@ export function usePrompts(session: ChatSessionsControllerFind200Item | null) {
   const { mutateAsync: deletePromptMutation } = usePromptsControllerDeleteById()
   const { mutateAsync: updatePromptMutation } = usePromptsControllerUpdateById()
 
+  const { sendWithRecovery } = useWorkingDirectoryRecovery()
+
   const sendPrompt = async (content: string, contextFiles: string[] = [], claudeModel: string | null = null, waitForPromptId: number | null = null, useWaitResponse = false): Promise<void> => {
-    await createPromptMutation({
-      data: {
-        content,
-        workingDirectory: project?.workDir ?? '',
-        chatName,
-        contextFiles,
-        claudeModel,
-        waitForPromptId,
-        useWaitResponse,
+    await sendWithRecovery({
+      projectId: project?.id,
+      workingDirectory: project?.workDir ?? '',
+      send: async (workingDirectory) => {
+        await createPromptMutation({
+          data: { content, workingDirectory, chatName, contextFiles, claudeModel, waitForPromptId, useWaitResponse },
+        })
       },
     })
     queryClient.invalidateQueries({

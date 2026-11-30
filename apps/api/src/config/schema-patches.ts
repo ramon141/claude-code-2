@@ -11,6 +11,8 @@ const CREATE_PROJECT_CATEGORIES_SQL =
 
 const PROJECTS_TABLE = 'projects';
 const CATEGORY_ID_COLUMN = 'category_id';
+const CHAT_SESSIONS_TABLE = 'chat_sessions';
+const TERMINAL_SYNCED_AT_COLUMN = 'terminal_synced_at';
 
 async function hasColumn(ds: SqliteDataSource, table: string, column: string): Promise<boolean> {
   const rows = (await ds.execute(`PRAGMA table_info("${table}")`)) as TableInfoRow[];
@@ -24,6 +26,13 @@ async function addProjectCategories(ds: SqliteDataSource): Promise<void> {
   }
 }
 
+async function addTerminalSyncColumn(ds: SqliteDataSource): Promise<void> {
+  if (!(await hasColumn(ds, CHAT_SESSIONS_TABLE, TERMINAL_SYNCED_AT_COLUMN))) {
+    await ds.execute(`ALTER TABLE "${CHAT_SESSIONS_TABLE}" ADD COLUMN "${TERMINAL_SYNCED_AT_COLUMN}" TEXT`);
+  }
+}
+
 export async function applySchemaPatches(ds: SqliteDataSource): Promise<void> {
   await addProjectCategories(ds);
+  await addTerminalSyncColumn(ds);
 }

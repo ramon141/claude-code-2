@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, Paperclip, Pencil, Check, X, Trash2, RotateCcw, StopCircle } from 'lucide-react'
+import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, Paperclip, Check, X, StopCircle } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { usePromptsControllerUpdateById } from '../../../api/generated/api'
@@ -7,6 +7,7 @@ import type { ChatSessionsControllerGetPrompts200Item } from '../../../api/gener
 import HighlightText from './HighlightText'
 import DiffBlock from './DiffBlock'
 import WaitingBadge from './WaitingBadge'
+import PromptActions from './PromptActions'
 
 interface Props {
   prompt: ChatSessionsControllerGetPrompts200Item
@@ -184,14 +185,21 @@ export default function MessageItem({ prompt, previousTokensTotal, onUpdated, on
   return (
     <div className="space-y-3" data-prompt-id={prompt.id}>
       <div className="flex justify-end items-center gap-2">
-        <div className="max-w-[80%] min-w-0 space-y-2">
+        <div className="max-w-[80%] min-w-0 flex flex-col items-end gap-2">
           {hasFiles && (
             <div className="flex flex-wrap gap-1 justify-end">
               {prompt.contextFiles!.map((path) => <ContextFileTag key={path} path={path} />)}
             </div>
           )}
+          {!selectMode && !editing && !confirmDelete && (
+            <PromptActions
+              onEdit={canEdit ? () => setEditing(true) : undefined}
+              onRetry={canRetry ? () => onRetry?.(prompt.content ?? '', prompt.contextFiles ?? []) : undefined}
+              onDelete={canDelete ? () => setConfirmDelete(true) : undefined}
+            />
+          )}
           <div
-            className={`group relative min-w-0 [overflow-wrap:anywhere] bg-claude-primary/20 border rounded-2xl rounded-tr-sm px-4 py-3 transition-all ${bubbleBorder} ${selectable ? 'cursor-pointer' : ''}`}
+            className={`min-w-0 max-w-full [overflow-wrap:anywhere] bg-claude-primary/20 border rounded-2xl rounded-tr-sm px-4 py-3 transition-all ${bubbleBorder} ${selectable ? 'cursor-pointer' : ''}`}
             onClick={selectable ? () => onToggleSelect?.(prompt.id!) : undefined}
           >
             {editing ? (
@@ -206,28 +214,7 @@ export default function MessageItem({ prompt, previousTokensTotal, onUpdated, on
                 </div>
               </div>
             ) : (
-              <>
-                <HighlightText text={prompt.content ?? ''} query={searchQuery} className="text-claude-text text-sm whitespace-pre-wrap" />
-                {!selectMode && (
-                  <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                    {canEdit && (
-                      <button type="button" onClick={() => setEditing(true)} className="p-1 rounded-md text-claude-muted hover:text-claude-text hover:bg-claude-border transition-colors" title="Editar prompt">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    {canRetry && (
-                      <button type="button" onClick={() => onRetry?.(prompt.content ?? '', prompt.contextFiles ?? [])} className="p-1 rounded-md text-claude-muted hover:text-claude-primary hover:bg-claude-border transition-colors" title="Reenviar prompt">
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    {canDelete && (
-                      <button type="button" onClick={() => setConfirmDelete(true)} className="p-1 rounded-md text-claude-muted hover:text-red-400 hover:bg-claude-border transition-colors" title="Deletar prompt">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </>
+              <HighlightText text={prompt.content ?? ''} query={searchQuery} className="text-claude-text text-sm whitespace-pre-wrap" />
             )}
           </div>
         </div>

@@ -1,8 +1,15 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripHorizontal, X } from 'lucide-react'
 import { cn } from '../../../lib/utils'
+import { isTauri } from '@tauri-apps/api/core'
+import {
+  useChatSessionsControllerFind,
+  useProjectsControllerFindById,
+} from '../../../api/generated/api'
 import ChatArea from './ChatArea'
+import PanelHeader from './PanelHeader'
+import TerminalView from './TerminalView'
+import { useTerminalSync } from '../hooks/useTerminalSync'
 import type { ChatSessionsControllerFind200Item } from '../../../api/generated/models'
 
 interface Props {
@@ -11,29 +18,33 @@ interface Props {
   isFocused: boolean
   canClose: boolean
   isColSpan2: boolean
+  isTerminalOpen: boolean
   onFocus: () => void
   onClose: () => void
   onOpenSidebar: () => void
+  onToggleTerminal: (sessionId: number) => void
 }
 
-export default function SortablePanel({
-  panelId,
-  session,
-  isFocused,
-  canClose,
-  isColSpan2,
-  onFocus,
-  onClose,
-  onOpenSidebar,
-}: Props) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: panelId })
+// A sessão guardada no painel envelhece: pasta e ID do Claude vêm das consultas atuais.
+function useTerminalTarget(session: ChatSessionsControllerFind200Item | null) {
+  const { data: project } = useProjectsControllerFindById(session?.projectId ?? 0, {
+    query: { enabled: !!session?.projectId },
+  })
+  const { data: sessions } = useChatSessionsControllerFind()
+  const sessionId = session?.id
+  const current = sessions?.find(item => item.id === sessionId)
+  const workingDirectory = project?.workDir
+  if (!isTauri() || sessionId === undefined || !current || !workingDirectory) return null
+  return { sessionId, workingDirectory, claudeSessionId: current.sessionId ?? null }
+}
+
+export default function SortablePanel(props: Props) {
+  const { panelId, session, isFocused, isColSpan2 } = props
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: panelId })
+  const target = useTerminalTarget(session)
+  const showTerminal = target !== null && props.isTerminalOpen
+  useTerminalSync(showTerminal ? (session?.chatName ?? null) : null)
 
   return (
     <div
@@ -45,30 +56,22 @@ export default function SortablePanel({
         isDragging && 'opacity-40 z-50',
         isColSpan2 && 'col-span-2',
       )}
-      onClick={onFocus}
+      onClick={props.onFocus}
     >
-      <div
-        className={cn(
-          'flex items-center h-6 px-2 border-b cursor-grab active:cursor-grabbing flex-shrink-0 select-none',
-          isFocused
-            ? 'bg-claude-primary/15 border-claude-primary/50'
-            : 'bg-claude-surface border-claude-border',
-        )}
-        {...attributes}
-        {...listeners}
-      >
-        <GripHorizontal className="w-3.5 h-3.5 text-claude-muted" />
-        {canClose && (
-          <button
-            type="button"
-            onClick={e => { e.stopPropagation(); onClose() }}
-            className="ml-auto p-0.5 rounded text-claude-muted hover:text-red-400 transition-colors"
-          >
-            <X className="w-3 h-3" />
-          </button>
-        )}
+      <PanelHeader
+        dragProps={{ ...attributes, ...listeners }}
+        isFocused={isFocused}
+        canClose={props.canClose}
+        canUseTerminal={target !== null}
+        isTerminalOpen={showTerminal}
+        onToggleTerminal={() => { if (target) props.onToggleTerminal(target.sessionId) }}
+        onClose={props.onClose}
+      />
+      {/* O chat só é ocultado, para não perder o rascunho do prompt. */}
+      <div className={cn('flex-1 flex-col min-h-0', showTerminal ? 'hidden' : 'flex')}>
+        <ChatArea session={session} onOpenSidebar={props.onOpenSidebar} />
       </div>
-      <ChatArea session={session} onOpenSidebar={onOpenSidebar} />
+      {showTerminal && <TerminalView key={target.sessionId} {...target} />}
     </div>
   )
 }

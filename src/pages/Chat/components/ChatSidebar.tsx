@@ -49,7 +49,7 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
     <>
       <aside style={{ width }} className={cn(
         'flex-shrink-0 bg-claude-surface border-r border-claude-border flex flex-col h-screen',
-        'fixed md:sticky top-0 z-40 transition-transform duration-300',
+        'fixed md:sticky top-0 z-40 transition-transform',
         isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
       )}>
         <div

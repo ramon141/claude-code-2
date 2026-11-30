@@ -86,7 +86,7 @@ export function Dropdown<T extends string>({ value, options, onChange, label, di
         className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-claude-border text-xs text-claude-muted whitespace-nowrap hover:text-claude-text hover:border-claude-muted/50 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
       >
         {selected?.label}
-        <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-200', open && 'rotate-180')} />
+        <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', open && 'rotate-180')} />
       </button>
 
       {open && !disabled && <DropdownMenu value={value} options={options} onChange={handleSelect} />}

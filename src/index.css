@@ -65,10 +65,15 @@ input:focus:not(:focus-visible) {
 /* Feedback de clique em todos os botões */
 button:not(:disabled) {
   transition-property: color, background-color, border-color, opacity, box-shadow, transform, scale;
-  transition-duration: 150ms;
+  transition-duration: theme('transitionDuration.DEFAULT');
 }
 button:not(:disabled):active {
   scale: 0.96;
+}
+
+/* Toasts entram e saem mais rápido que o padrão da biblioteca */
+.Toastify .Toastify--animate {
+  animation-duration: theme('transitionDuration.200');
 }
 
 /* Respeita a preferência do sistema por menos movimento */

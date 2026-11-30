@@ -51,7 +51,7 @@ const SidebarLeaf: React.FC<SidebarLeafProps> = ({ item, active, onClick }) => (
     type="button"
     onClick={onClick}
     className={cn(
-      'group relative flex items-center gap-3 w-full pl-9 pr-3 py-2 rounded-xl text-sm font-medium transition-all duration-150',
+      'group relative flex items-center gap-3 w-full pl-9 pr-3 py-2 rounded-xl text-sm font-medium transition-all',
       active ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/6 hover:text-white'
     )}
   >
@@ -78,7 +78,7 @@ const SidebarGroup: React.FC<SidebarGroupProps> = ({ item, isOpen, anyChildActiv
       type="button"
       onClick={onToggle}
       className={cn(
-        'group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150',
+        'group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
         anyChildActive ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/6 hover:text-white'
       )}
     >
@@ -87,11 +87,11 @@ const SidebarGroup: React.FC<SidebarGroupProps> = ({ item, isOpen, anyChildActiv
         {item.icon}
       </span>
       <span className="flex-1 truncate text-left">{item.text}</span>
-      <ChevronDown className={cn('w-3.5 h-3.5 flex-shrink-0 transition-transform duration-220', isOpen && 'rotate-180')} />
+      <ChevronDown className={cn('w-3.5 h-3.5 flex-shrink-0 transition-transform', isOpen && 'rotate-180')} />
     </button>
 
     <div className={cn(
-      'overflow-hidden transition-all duration-220',
+      'overflow-hidden transition-all',
       isOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'
     )}>
       <div className="mt-0.5 ml-3 pl-3 border-l border-white/10 space-y-0.5 py-1">
@@ -119,7 +119,7 @@ const SidebarLeafRoot: React.FC<SidebarLeafRootProps> = ({ item, active, onClick
     type="button"
     onClick={onClick}
     className={cn(
-      'group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150',
+      'group relative flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
       active ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/6 hover:text-white'
     )}
   >

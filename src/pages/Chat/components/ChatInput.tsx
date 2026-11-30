@@ -222,7 +222,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
         </div>
       )}
 
-      <div className="flex items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 transition-all duration-200 ease-out focus-within:border-claude-primary focus-within:-translate-y-0.5 focus-within:shadow-[0_0_0_4px_rgba(217,119,87,0.18)]">
+      <div className="flex items-end gap-3 bg-claude-surface border border-claude-border rounded-2xl px-4 py-3 transition-all ease-out focus-within:border-claude-primary focus-within:-translate-y-0.5 focus-within:shadow-[0_0_0_4px_rgba(217,119,87,0.18)]">
         <button
           type="button"
           onClick={handleAttachClick}

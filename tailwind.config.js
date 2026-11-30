@@ -1,3 +1,13 @@
+// Tempos curtos para a interface responder na hora; ajuste aqui
+const TRANSITION_DURATION = '75ms'
+const ANIMATION_DURATION = {
+  fadeIn: '80ms',
+  modalIn: '120ms',
+  popoverIn: '80ms',
+  drawerIn: '140ms',
+  pop: '150ms',
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
@@ -116,14 +126,14 @@ export default {
       },
       // "backwards" evita que scale/translate permaneçam no elemento após a animação
       animation: {
-        'fade-in':    'fade-in 180ms ease-out backwards',
-        'modal-in':   'modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
-        'popover-in': 'popover-in 140ms ease-out backwards',
-        'drawer-in':  'drawer-in 250ms cubic-bezier(0.16, 1, 0.3, 1) backwards',
-        pop:          'pop 300ms ease-out backwards',
+        'fade-in':    `fade-in ${ANIMATION_DURATION.fadeIn} ease-out backwards`,
+        'modal-in':   `modal-in ${ANIMATION_DURATION.modalIn} cubic-bezier(0.16, 1, 0.3, 1) backwards`,
+        'popover-in': `popover-in ${ANIMATION_DURATION.popoverIn} ease-out backwards`,
+        'drawer-in':  `drawer-in ${ANIMATION_DURATION.drawerIn} cubic-bezier(0.16, 1, 0.3, 1) backwards`,
+        pop:          `pop ${ANIMATION_DURATION.pop} ease-out backwards`,
       },
       transitionDuration: {
-        '220': '220ms',
+        DEFAULT: TRANSITION_DURATION,
       },
     },
   },

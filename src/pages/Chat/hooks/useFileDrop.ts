@@ -1,43 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
-import { isTauri } from '@tauri-apps/api/core'
-import { getCurrentWindow } from '@tauri-apps/api/window'
-
-type DragDropPayload =
-  | { type: 'enter'; paths: string[] }
-  | { type: 'over'; paths?: string[] }
-  | { type: 'drop'; paths: string[] }
-  | { type: 'leave' }
+import { useState, useCallback } from 'react'
+import { extractDroppedPaths } from './dropPaths'
 
 export function useFileDrop() {
   const [isDragging, setIsDragging] = useState(false)
   const [attachedFiles, setAttachedFiles] = useState<string[]>([])
-
-  useEffect(() => {
-    // Drag-and-drop de caminho de arquivo do SO só existe no Tauri — no
-    // navegador, arrastar um arquivo entrega um File (sem path), não dá pra
-    // ter paridade aqui, o modelo de segurança do browser não expõe path.
-    if (!isTauri()) return
-
-    let unlisten: (() => void) | null = null
-
-    getCurrentWindow()
-      .onDragDropEvent((event) => {
-        const payload = event.payload as DragDropPayload
-        if (payload.type === 'enter') {
-          setIsDragging(true)
-        } else if (payload.type === 'drop') {
-          setIsDragging(false)
-          if (payload.paths.length > 0) {
-            setAttachedFiles((prev) => [...new Set([...prev, ...payload.paths])])
-          }
-        } else if (payload.type === 'leave') {
-          setIsDragging(false)
-        }
-      })
-      .then((u) => { unlisten = u })
-
-    return () => { unlisten?.() }
-  }, [])
 
   const addFiles = useCallback((paths: string[]) => {
     setAttachedFiles((prev) => [...new Set([...prev, ...paths])])
@@ -54,17 +20,24 @@ export function useFileDrop() {
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    setIsDragging(true)
   }, [])
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    const next = e.relatedTarget
+    if (next instanceof Node && e.currentTarget.contains(next)) return
+    setIsDragging(false)
   }, [])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
-  }, [])
+    setIsDragging(false)
+    const paths = extractDroppedPaths(e.dataTransfer)
+    if (paths.length > 0) addFiles(paths)
+  }, [addFiles])
 
   return {
     isDragging,

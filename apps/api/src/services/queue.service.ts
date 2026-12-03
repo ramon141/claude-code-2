@@ -9,6 +9,7 @@ import {
   QueueStateRepository,
 } from '../repositories';
 import {QueueManager} from '../queue/queueManager';
+import {PromptStatus, type QueuedPrompt} from '../queue/queue.models';
 import type {ClaudeCredentials} from '../queue/IStorageRepository';
 import {LoopBackStorageRepository} from '../repositories/loopback-storage';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
@@ -61,6 +62,18 @@ export class QueueService implements LifeCycleObserver {
 
   cancelExecution(promptId: string): void {
     this.manager.cancelExecution(promptId);
+  }
+
+  get isAwaitingStartupDecision(): boolean {
+    return this.manager.isAwaitingStartupDecision;
+  }
+
+  listStartupPending(): Promise<QueuedPrompt[]> {
+    return this.storage.listPrompts(PromptStatus.QUEUED);
+  }
+
+  resolveStartupDecision(run: boolean): Promise<void> {
+    return this.manager.resolveStartupDecision(run);
   }
 
   getClaudeCredentials(): Promise<ClaudeCredentials> {

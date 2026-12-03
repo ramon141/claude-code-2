@@ -5,6 +5,7 @@ import {fetchRateLimits} from './rateLimitsService';
 import {getGitDiff, snapshotWorkingTree} from './gitDiff';
 import {resolveSessionId} from './sessionResolver';
 import {runInFork} from './workerRunner';
+import {moveQueuedToDraft, recoverStartupQueue} from './startupRecovery';
 
 const CHAT_INITIAL_PRIORITY = -1;
 const CONTENT_PREVIEW_LENGTH = 50;
@@ -14,19 +15,16 @@ export class QueueManager {
   private repository: IStorageRepository;
   private claudeCommand: string;
   private timeout: number;
-  private processing: boolean;
-  private rateLimitSweep: NodeJS.Timeout | null;
-  private started: boolean;
-  private activeWorkers: Map<string, ChildProcess>;
+  private processing = false;
+  private rateLimitSweep: NodeJS.Timeout | null = null;
+  private started = false;
+  private awaitingStartupDecision = false;
+  private activeWorkers = new Map<string, ChildProcess>();
 
   constructor(repository: IStorageRepository, claudeCommand: string = 'claude', timeout: number = 3600) {
     this.repository = repository;
     this.claudeCommand = claudeCommand;
     this.timeout = timeout;
-    this.processing = false;
-    this.rateLimitSweep = null;
-    this.started = false;
-    this.activeWorkers = new Map();
   }
 
   get isReady(): boolean {
@@ -42,21 +40,11 @@ export class QueueManager {
       console.error(`[queue] Storage connection failed: ${e}`);
       return;
     }
-    await this.recoverStuckExecuting();
+    this.awaitingStartupDecision = (await recoverStartupQueue(this.repository)) > 0;
     this.started = true;
     await this.triggerIteration();
     this.startRateLimitSweep();
     console.log('[queue] Ready — waiting for events');
-  }
-
-  private async recoverStuckExecuting(): Promise<void> {
-    const executing = await this.repository.listPrompts(PromptStatus.EXECUTING);
-    if (executing.length === 0) return;
-    console.log(`[queue] Recovering ${executing.length} prompt(s) stuck in executing...`);
-    for (const prompt of executing) {
-      await this.repository.updatePromptStatus(prompt.id, PromptStatus.QUEUED, {});
-      console.log(`↻ Prompt ${prompt.id} recovered executing → queued`);
-    }
   }
 
   stop(): void {
@@ -93,8 +81,19 @@ export class QueueManager {
     void this.triggerIteration();
   }
 
+  get isAwaitingStartupDecision(): boolean {
+    return this.awaitingStartupDecision;
+  }
+
+  async resolveStartupDecision(run: boolean): Promise<void> {
+    if (!this.awaitingStartupDecision) return;
+    this.awaitingStartupDecision = false;
+    if (run) await this.triggerIteration();
+    else await moveQueuedToDraft(this.repository);
+  }
+
   triggerIteration(): Promise<void> {
-    if (this.processing) return Promise.resolve();
+    if (this.processing || this.awaitingStartupDecision) return Promise.resolve();
     this.processing = true;
     return this.processQueueIteration()
       .catch(e => console.error('[queue] Iteration error:', e))

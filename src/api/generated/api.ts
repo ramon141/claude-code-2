@@ -71,6 +71,9 @@ import type {
   PromptsControllerNext200,
   PromptsControllerUpdateById200,
   PromptsControllerUpdateByIdBody,
+  QueueStartupControllerDecide200,
+  QueueStartupControllerDecideBody,
+  QueueStartupControllerPending200,
   QueueState,
   QueueStateControllerIncrementBody,
   SetupControllerComplete200,
@@ -2713,6 +2716,127 @@ export function usePromptsControllerFind<TData = Awaited<ReturnType<typeof promp
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getPromptsControllerFindQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+export const queueStartupControllerDecide = (
+    queueStartupControllerDecideBody: QueueStartupControllerDecideBody,
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<QueueStartupControllerDecide200>(
+      {url: `/queue/startup-decision`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: queueStartupControllerDecideBody, signal
+    },
+      );
+    }
+  
+
+
+export const getQueueStartupControllerDecideMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext> => {
+
+const mutationKey = ['queueStartupControllerDecide'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof queueStartupControllerDecide>>, {data: QueueStartupControllerDecideBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  queueStartupControllerDecide(data,)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type QueueStartupControllerDecideMutationResult = NonNullable<Awaited<ReturnType<typeof queueStartupControllerDecide>>>
+    export type QueueStartupControllerDecideMutationBody = QueueStartupControllerDecideBody
+    export type QueueStartupControllerDecideMutationError = unknown
+
+    export const useQueueStartupControllerDecide = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+        TError,
+        {data: QueueStartupControllerDecideBody},
+        TContext
+      > => {
+
+      const mutationOptions = getQueueStartupControllerDecideMutationOptions(options);
+
+      return useMutation(mutationOptions);
+    }
+    
+export const queueStartupControllerPending = (
+    
+ signal?: AbortSignal
+) => {
+      
+      
+      return mutator<QueueStartupControllerPending200>(
+      {url: `/queue/startup-pending`, method: 'GET', signal
+    },
+      );
+    }
+  
+
+
+
+export const getQueueStartupControllerPendingQueryKey = () => {
+    return [
+    `/queue/startup-pending`
+    ] as const;
+    }
+
+    
+export const getQueueStartupControllerPendingQueryOptions = <TData = Awaited<ReturnType<typeof queueStartupControllerPending>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getQueueStartupControllerPendingQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof queueStartupControllerPending>>> = ({ signal }) => queueStartupControllerPending(signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type QueueStartupControllerPendingQueryResult = NonNullable<Awaited<ReturnType<typeof queueStartupControllerPending>>>
+export type QueueStartupControllerPendingQueryError = unknown
+
+
+
+export function useQueueStartupControllerPending<TData = Awaited<ReturnType<typeof queueStartupControllerPending>>, TError = unknown>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData>, }
+  
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getQueueStartupControllerPendingQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

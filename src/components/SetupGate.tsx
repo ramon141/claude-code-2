@@ -1,6 +1,7 @@
 import React from 'react'
 import { useSetupControllerStatus } from '../api/generated/api'
 import Setup from '../pages/Setup'
+import StartupQueueGate from './StartupQueueGate'
 import type { BaseComponentProps } from '../types'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 
@@ -19,7 +20,7 @@ const SetupGate: React.FC<BaseComponentProps> = ({ children }) => {
   return (
     <>
       {data?.queueReady === false && <QueueNotReadyBanner />}
-      {children}
+      <StartupQueueGate>{children}</StartupQueueGate>
     </>
   )
 }

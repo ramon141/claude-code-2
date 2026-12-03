@@ -48,6 +48,8 @@ import type {
   PromptsControllerFindById200,
   PromptsControllerNext200,
   PromptsControllerUpdateById200,
+  QueueStartupControllerDecide200,
+  QueueStartupControllerPending200,
   QueueState,
   SetupControllerComplete200,
   SetupControllerConfig200,
@@ -140,6 +142,10 @@ export const getPromptsControllerFindByIdResponseMock = (): PromptsControllerFin
 export const getPromptsControllerCreateResponseMock = (): PromptsControllerCreate201 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
 
 export const getPromptsControllerFindResponseMock = (): Prompt[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])})))
+
+export const getQueueStartupControllerDecideResponseMock = (overrideResponse: Partial< QueueStartupControllerDecide200 > = {}): QueueStartupControllerDecide200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getQueueStartupControllerPendingResponseMock = (overrideResponse: Partial< QueueStartupControllerPending200 > = {}): QueueStartupControllerPending200 => ({awaitingDecision: faker.datatype.boolean(), prompts: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), content: faker.string.alpha({length: {min: 10, max: 20}}), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null])})), ...overrideResponse})
 
 export const getQueueStateControllerIncrementResponseMock = (overrideResponse: Partial< QueueState > = {}): QueueState => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), totalProcessed: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), failedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), rateLimitedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastProcessed: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
 
@@ -696,6 +702,30 @@ export const getPromptsControllerFindMockHandler = (overrideResponse?: Prompt[] 
   }, options)
 }
 
+export const getQueueStartupControllerDecideMockHandler = (overrideResponse?: QueueStartupControllerDecide200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<QueueStartupControllerDecide200> | QueueStartupControllerDecide200), options?: RequestHandlerOptions) => {
+  return http.post('*/queue/startup-decision', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStartupControllerDecideResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStartupControllerPendingMockHandler = (overrideResponse?: QueueStartupControllerPending200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<QueueStartupControllerPending200> | QueueStartupControllerPending200), options?: RequestHandlerOptions) => {
+  return http.get('*/queue/startup-pending', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStartupControllerPendingResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
 export const getQueueStateControllerIncrementMockHandler = (overrideResponse?: QueueState | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<QueueState> | QueueState), options?: RequestHandlerOptions) => {
   return http.post('*/queue/state/increment', async (info) => {await delay(1000);
   
@@ -980,6 +1010,8 @@ export const getClaudeCodeApiMock = () => [
   getPromptsControllerDeleteByIdMockHandler(),
   getPromptsControllerCreateMockHandler(),
   getPromptsControllerFindMockHandler(),
+  getQueueStartupControllerDecideMockHandler(),
+  getQueueStartupControllerPendingMockHandler(),
   getQueueStateControllerIncrementMockHandler(),
   getQueueStateControllerUpdateLastProcessedMockHandler(),
   getQueueStateControllerGetStateMockHandler(),

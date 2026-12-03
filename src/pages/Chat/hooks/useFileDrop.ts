@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { extractDroppedPaths } from './dropPaths'
+import { extractDroppedPaths } from '../../../lib/dropPaths'
 
 export function useFileDrop() {
   const [isDragging, setIsDragging] = useState(false)

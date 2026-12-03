@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { FolderOpen } from 'lucide-react'
 import type { UseFormRegisterReturn } from 'react-hook-form'
 import { pickFolder } from '../lib/pickFolder'
+import { extractDroppedPaths } from '../lib/dropPaths'
 
 interface Props {
   registration: UseFormRegisterReturn
   onSelect: (folder: string) => void
   error?: string | undefined
 }
+
+const TRAILING_SLASHES = /\/+$/
+const dragActiveClass = ' border-claude-primary ring-2 ring-claude-primary/20'
 
 const inputClass =
   'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
@@ -19,11 +24,31 @@ export default function WorkDirField({ registration, onSelect, error }: Props) {
     if (folder) onSelect(folder)
   }
 
+  const [isDragging, setIsDragging] = useState(false)
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    const next = e.relatedTarget
+    if (next instanceof Node && e.currentTarget.contains(next)) return
+    setIsDragging(false)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(false)
+    const [first] = extractDroppedPaths(e.dataTransfer)
+    if (first) onSelect(first.replace(TRAILING_SLASHES, '') || first)
+  }
+
   return (
     <div>
       <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">Diretório de trabalho</label>
-      <div className="flex gap-2">
-        <input type="text" placeholder="ex: /home/user/project" {...registration} className={inputClass} />
+      <div className="flex gap-2" onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+        <input type="text" placeholder="ex: /home/user/project" {...registration} className={inputClass + (isDragging ? dragActiveClass : '')} />
         {isTauri() && (
           <button
             type="button"

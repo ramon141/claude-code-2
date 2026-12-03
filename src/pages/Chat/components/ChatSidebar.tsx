@@ -118,7 +118,6 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
 
       {searchOpen && (
         <ChatSearchModal
-          sessions={sessions}
           onSelect={onSelectByChatName}
           onClose={() => onSearchOpenChange(false)}
         />

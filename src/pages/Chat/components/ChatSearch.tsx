@@ -3,6 +3,7 @@ import { X, ChevronUp, ChevronDown } from 'lucide-react'
 
 interface Props {
   query: string
+  isPending: boolean
   onQueryChange: (q: string) => void
   totalMatches: number
   currentIndex: number
@@ -13,6 +14,7 @@ interface Props {
 
 export default function ChatSearch({
   query,
+  isPending,
   onQueryChange,
   totalMatches,
   currentIndex,
@@ -31,7 +33,7 @@ export default function ChatSearch({
     if (e.key === 'Enter') { e.shiftKey ? onPrev() : onNext() }
   }
 
-  const counterText = query.trim()
+  const counterText = query.trim() && !isPending
     ? totalMatches === 0
       ? 'Sem resultados'
       : `${currentIndex + 1} de ${totalMatches}`

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { memo, useState, useRef, useEffect } from 'react'
 import { CheckCircle, XCircle, Loader2, Clock, Ban, Gauge, Paperclip, Check, X, StopCircle } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -130,7 +130,7 @@ function EditableContent({ promptId, content, onCancel, onSaved }: { promptId: n
   )
 }
 
-function PromptOutput({ output, highlight }: { output: string; highlight: boolean }) {
+const PromptOutput = memo(function PromptOutput({ output, highlight }: { output: string; highlight: boolean }) {
   return (
     <div className={`bg-claude-surface border rounded-2xl rounded-tl-sm px-4 py-3 transition-all ${highlight ? 'border-yellow-400/50 ring-1 ring-yellow-400/20' : 'border-claude-border'}`}>
       <div className="prose dark:prose-invert prose-sm max-w-none
@@ -163,9 +163,9 @@ function PromptOutput({ output, highlight }: { output: string; highlight: boolea
       </div>
     </div>
   )
-}
+})
 
-export default function MessageItem({ prompt, previousTokensTotal, onUpdated, onDelete, onRetry, onCancel, searchQuery = '', isCurrentMatch = false, selectMode = false, isSelected = false, onToggleSelect }: Props) {
+function MessageItem({ prompt, previousTokensTotal, onUpdated, onDelete, onRetry, onCancel, searchQuery = '', isCurrentMatch = false, selectMode = false, isSelected = false, onToggleSelect }: Props) {
   const [editing, setEditing] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const hasFiles = (prompt.contextFiles?.length ?? 0) > 0
@@ -266,3 +266,5 @@ export default function MessageItem({ prompt, previousTokensTotal, onUpdated, on
     </div>
   )
 }
+
+export default memo(MessageItem)

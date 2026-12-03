@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Search, X, MessageSquare, Loader2 } from 'lucide-react'
 import { useGlobalSearch } from '../hooks/useGlobalSearch'
+import { useFocusedSessions } from '../hooks/useFocusedSessions'
 import type { ChatSessionsControllerFind200Item, ChatSessionsControllerSearch200Item } from '../../../api/generated/models'
 
 const DATE_GROUP_ORDER = ['Hoje', 'Ontem', '7 dias anteriores', '30 dias anteriores', 'Mais antigos']
@@ -36,26 +37,27 @@ function SnippetText({text, query}: {text: string; query: string}) {
   const lower = text.toLowerCase()
   const qLower = query.toLowerCase()
   const pos = lower.indexOf(qLower)
-  if (pos === -1) return <span className="text-claude-muted text-xs truncate">{text}</span>
+  if (pos === -1) return <span className="text-claude-muted text-xs line-clamp-2 break-words">{text}</span>
   const before = text.slice(0, pos)
   const match = text.slice(pos, pos + query.length)
   const after = text.slice(pos + query.length)
   return (
-    <span className="text-claude-muted text-xs line-clamp-1">
+    <span className="text-claude-muted text-xs line-clamp-2 break-words">
       {before}<strong className="text-claude-text font-semibold">{match}</strong>{after}
     </span>
   )
 }
 
 interface Props {
-  sessions: ChatSessionsControllerFind200Item[]
   onSelect: (chatName: string) => void
   onClose: () => void
 }
 
-export default function ChatSearchModal({sessions, onSelect, onClose}: Props) {
+export default function ChatSearchModal({onSelect, onClose}: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const {inputValue, handleInput, results, isFetching, isSearching, clear} = useGlobalSearch()
+  const {sessions, isFiltered} = useFocusedSessions()
+  const scopeProjectIds = isFiltered ? [...new Set(sessions.flatMap(s => s.projectId === undefined ? [] : [s.projectId]))] : undefined
+  const {inputValue, handleInput, results, isFetching, isSearching, clear} = useGlobalSearch(scopeProjectIds)
 
   useEffect(() => { inputRef.current?.focus() }, [])
   useEffect(() => {
@@ -90,7 +92,7 @@ export default function ChatSearchModal({sessions, onSelect, onClose}: Props) {
           }
         </div>
 
-        <div className="overflow-y-auto max-h-[65vh]">
+        <div className="overflow-y-auto overflow-x-hidden max-h-[65vh]">
           {isSearching
             ? <SearchResults results={results} query={inputValue} onSelect={handleSelect} />
             : <DefaultList grouped={grouped} onSelect={handleSelect} />

@@ -5,7 +5,8 @@ import type { ChatSessionsControllerSearch200Item } from '../../../api/generated
 const DEBOUNCE_MS = 300
 const MIN_LENGTH = 2
 
-export function useGlobalSearch() {
+// projectIds: restringe a busca aos projetos da categoria em foco (undefined = todos)
+export function useGlobalSearch(projectIds?: number[]) {
   const [inputValue, setInputValue] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -23,13 +24,9 @@ export function useGlobalSearch() {
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
   const { data: results = [], isFetching } = useChatSessionsControllerSearch(
-    { q: debouncedQuery },
+    { q: debouncedQuery, ...(projectIds && { projectIds: projectIds.join(',') }) },
     { query: { enabled: debouncedQuery.length >= MIN_LENGTH } },
   )
-
-  if (debouncedQuery.length >= MIN_LENGTH) {
-    console.log('[useGlobalSearch] results:', JSON.stringify(results))
-  }
 
   const clear = () => { setInputValue(''); setDebouncedQuery('') }
 

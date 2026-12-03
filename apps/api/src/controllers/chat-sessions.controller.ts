@@ -17,6 +17,9 @@ import {
 } from './chat-sessions.schemas';
 
 const MIN_SEARCH_LENGTH = 2;
+// Janela do snippet: recorta o texto ao redor da 1ª ocorrência (não do início)
+const SNIPPET_LEAD = 70;
+const SNIPPET_WINDOW = 400;
 
 function detectGit(workDir: string): boolean {
   try {
@@ -75,10 +78,17 @@ export class ChatSessionsController {
 
   @get('/chat-sessions/search')
   @response(200, {description: 'Busca global em chats e prompts', content: {'application/json': {schema: {type: 'array', items: chatSearchResultSchema}}}})
-  async search(@param.query.string('q') q: string): Promise<ChatSearchResult[]> {
+  async search(
+    @param.query.string('q') q: string,
+    @param.query.string('projectIds') projectIdsParam?: string,
+  ): Promise<ChatSearchResult[]> {
     if (!q || q.trim().length < MIN_SEARCH_LENGTH) return [];
     const query = q.trim();
     const pattern = `%${query}%`;
+    const scope = await this.resolveSearchScope(projectIdsParam);
+    if (scope && scope.names.length === 0) return [];
+    const nameFilter = scope ? ` AND chat_name IN (${scope.names.map(() => '?').join(',')})` : '';
+    const scopeParams = scope ? scope.names : [];
 
     // SQLite: LIKE já é case-insensitive para ASCII; MAX(expr) sobre um booleano
     // 1/0 equivale ao bool_or do Postgres. Placeholders posicionais `?` — o
@@ -93,13 +103,13 @@ export class ChatSessionsController {
            MAX(content LIKE ?) AS matches_content,
            MAX(execution_log LIKE ?) AS matches_output
          FROM prompts
-         WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)
+         WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)${nameFilter}
          GROUP BY chat_name`,
-        [pattern, pattern, pattern, pattern],
+        [pattern, pattern, pattern, pattern, ...scopeParams],
       ),
       this.db.execute(
-        `SELECT chat_name FROM chat_sessions WHERE chat_name LIKE ?`,
-        [pattern],
+        `SELECT chat_name FROM chat_sessions WHERE chat_name LIKE ?${nameFilter}`,
+        [pattern, ...scopeParams],
       ),
     ]);
 
@@ -118,11 +128,15 @@ export class ChatSessionsController {
     // função agregada, as colunas "livres" vêm da linha do MIN (menor id).
     const snippetRows = await this.db.execute(
       `SELECT chat_name, MIN(id) AS id,
-         substr(CASE WHEN content LIKE ? THEN content ELSE execution_log END, 1, 500) AS text
-       FROM prompts
-       WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)
+         substr(src, MAX(1, instr(lower(src), lower(?)) - ${SNIPPET_LEAD}), ${SNIPPET_WINDOW}) AS text
+       FROM (
+         SELECT chat_name, id,
+           CASE WHEN content LIKE ? THEN content ELSE execution_log END AS src
+         FROM prompts
+         WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)${nameFilter}
+       )
        GROUP BY chat_name`,
-      [pattern, pattern, pattern],
+      [query, pattern, pattern, pattern, ...scopeParams],
     );
 
     const typedSnippets = snippetRows as SnippetRow[];
@@ -150,6 +164,15 @@ export class ChatSessionsController {
 
     console.log('[search] result:', JSON.stringify(result));
     return result;
+  }
+
+  // projectIds (CSV) restringe a busca aos chats desses projetos; ausente = todos.
+  private async resolveSearchScope(projectIds?: string): Promise<{names: string[]} | null> {
+    if (projectIds === undefined) return null;
+    const ids = projectIds.split(',').map(Number).filter(n => Number.isInteger(n));
+    if (ids.length === 0) return {names: []};
+    const sessions = await this.chatSessionRepo.find({where: {projectId: {inq: ids}}});
+    return {names: sessions.map(s => s.chatName)};
   }
 
   private extractSnippet(text: string, query: string): string {

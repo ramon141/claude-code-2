@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback, useEffect } from 'react'
 import type { ChatSessionsControllerGetPrompts200Item } from '../../../api/generated/models'
 
 function matchesQuery(prompt: ChatSessionsControllerGetPrompts200Item, query: string): boolean {
@@ -9,18 +9,28 @@ function matchesQuery(prompt: ChatSessionsControllerGetPrompts200Item, query: st
   )
 }
 
+const DEBOUNCE_MS = 300
+
 export function useChatSearch(prompts: ChatSessionsControllerGetPrompts200Item[]) {
   const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+
+  // Limpar aplica na hora; digitar espera o usuário parar.
+  useEffect(() => {
+    if (!query.trim()) { setDebouncedQuery(''); return }
+    const timer = setTimeout(() => setDebouncedQuery(query), DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [query])
   const [currentIndex, setCurrentIndex] = useState(0)
 
   const matchedIds = useMemo<Set<number>>(() => {
-    if (!query.trim()) return new Set()
+    if (!debouncedQuery.trim()) return new Set()
     return new Set(
       prompts
-        .filter(p => matchesQuery(p, query.trim()))
+        .filter(p => matchesQuery(p, debouncedQuery.trim()))
         .map(p => p.id!)
     )
-  }, [prompts, query])
+  }, [prompts, debouncedQuery])
 
   const matchedIdList = useMemo(
     () => prompts.filter(p => matchedIds.has(p.id!)).map(p => p.id!),
@@ -48,6 +58,8 @@ export function useChatSearch(prompts: ChatSessionsControllerGetPrompts200Item[]
 
   return {
     query,
+    activeQuery: debouncedQuery,
+    isPending: query !== debouncedQuery,
     setQuery: handleSetQuery,
     matchedIds,
     currentMatchId,

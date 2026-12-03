@@ -1,14 +1,14 @@
-import { useEffect, useCallback, useState, useMemo } from 'react'
+import { useEffect, useCallback, useState, useMemo, useRef } from 'react'
 import { MessageSquare, Search, Download, CheckSquare, Square, Trash2, GitBranch } from 'lucide-react'
 import { Tooltip } from '../../../components/ui/Tooltip'
-import MessageItem from './MessageItem'
+import MessageList from './MessageList'
 import ChatInput from './ChatInput'
 import ChatSearch from './ChatSearch'
 import { AlertButton, ChatTokensTotal, CopySessionIdButton, HamburgerButton, OpenEditorButton, tokensTotal } from './ChatHeaderActions'
-import { useChatScroll } from '../hooks/useChatScroll'
 import { usePrompts } from '../hooks/usePrompts'
 import { useFileDrop } from '../hooks/useFileDrop'
 import { useChatSearch } from '../hooks/useChatSearch'
+import { useFindShortcut } from '../hooks/useFindShortcut'
 import { useChatAlert } from '../hooks/useChatAlert'
 import { useExportChat } from '../hooks/useExportChat'
 import { useMultiSelect } from '../hooks/useMultiSelect'
@@ -18,6 +18,7 @@ import type { ChatSessionsControllerFind200Item } from '../../../api/generated/m
 interface Props {
   session: ChatSessionsControllerFind200Item | null
   onOpenSidebar: () => void
+  isFocused: boolean
 }
 
 function EmptyState() {
@@ -44,19 +45,21 @@ function NoSessionInput() {
   )
 }
 
-export default function ChatArea({ session, onOpenSidebar }: Props) {
+export default function ChatArea({ session, onOpenSidebar, isFocused }: Props) {
   const { data: project } = useProjectsControllerFindById(session?.projectId ?? 0, {
     query: { enabled: !!session?.projectId },
   })
-  const { prompts, sendPrompt, isSending, refetchPrompts, deletePrompt, deleteMultiple, cancelPrompt } = usePrompts(session)
+  const { prompts, isLoading, sendPrompt, isSending, refetchPrompts, deletePrompt, deleteMultiple, cancelPrompt } = usePrompts(session)
   const { alertEnabled, toggleAlert, isAlarming, dismissAlarm } = useChatAlert(session?.chatName, prompts)
   const { exportAsMarkdown } = useExportChat(session?.chatName, prompts)
   const { selectMode, selectedIds, toggleSelectMode, toggleId, clearSelection } = useMultiSelect()
   const { isDragging, attachedFiles, addFiles, removeFile, clearFiles, handleDragOver, handleDragLeave, handleDrop } = useFileDrop()
   const [showSearch, setShowSearch] = useState(false)
+  const [sendSignal, setSendSignal] = useState(0)
+  const openSearch = useCallback(() => setShowSearch(true), [])
+  useFindShortcut(isFocused && !!session, openSearch)
   const hasGit = session?.hasGit ?? false
-  const { query, setQuery, currentMatchId, currentIndex, totalMatches, goNext, goPrev } = useChatSearch(prompts)
-  const bottomRef = useChatScroll(session?.chatName, prompts)
+  const { query, activeQuery, isPending, setQuery, currentMatchId, currentIndex, totalMatches, goNext, goPrev } = useChatSearch(prompts)
 
   // Cada prompt guarda o total acumulado de tokens da conversa até aquele ponto.
   // Aqui construímos, pra cada mensagem, o total acumulado da mensagem ANTERIOR
@@ -74,6 +77,7 @@ export default function ChatArea({ session, onOpenSidebar }: Props) {
   const handleSend = useCallback(async (content: string, contextFiles: string[], claudeModel: string | null, waitForPromptId: number | null, useWaitResponse: boolean): Promise<void> => {
     await sendPrompt(content, contextFiles, claudeModel, waitForPromptId, useWaitResponse)
     clearFiles()
+    setSendSignal(count => count + 1)
   }, [sendPrompt, clearFiles])
 
   const handleDeleteSelected = useCallback(async () => {
@@ -81,19 +85,16 @@ export default function ChatArea({ session, onOpenSidebar }: Props) {
     clearSelection()
   }, [deleteMultiple, selectedIds, clearSelection])
 
+  // sendPrompt muda a cada render; a ref mantém handleRetry estável para não invalidar o memo das mensagens.
+  const sendPromptRef = useRef(sendPrompt)
+  sendPromptRef.current = sendPrompt
   const handleRetry = useCallback(async (content: string, contextFiles: string[]) => {
-    await sendPrompt(content, contextFiles, null, null, false)
-  }, [sendPrompt])
+    await sendPromptRef.current(content, contextFiles, null, null, false)
+  }, [])
 
   const handleCancel = useCallback(async (id: number) => {
     await cancelPrompt(id)
   }, [cancelPrompt])
-
-  useEffect(() => {
-    if (currentMatchId === null) return
-    const el = document.querySelector(`[data-prompt-id="${currentMatchId}"]`)
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [currentMatchId])
 
   useEffect(() => { if (!showSearch) setQuery('') }, [showSearch, setQuery])
 
@@ -167,33 +168,25 @@ export default function ChatArea({ session, onOpenSidebar }: Props) {
       )}
 
       {showSearch && (
-        <ChatSearch query={query} onQueryChange={setQuery} totalMatches={totalMatches} currentIndex={currentIndex} onNext={goNext} onPrev={goPrev} onClose={handleCloseSearch} />
+        <ChatSearch query={query} isPending={isPending} onQueryChange={setQuery} totalMatches={totalMatches} currentIndex={currentIndex} onNext={goNext} onPrev={goPrev} onClose={handleCloseSearch} />
       )}
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-6">
-        {prompts.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center py-16">
-            <p className="text-claude-muted text-sm">Nenhuma mensagem ainda. Envie um prompt para começar.</p>
-          </div>
-        )}
-        {prompts.map((prompt, index) => (
-          <MessageItem
-            key={prompt.id ?? index}
-            prompt={prompt}
-            previousTokensTotal={previousTokensTotals[index]}
-            onUpdated={refetchPrompts}
-            onDelete={deletePrompt}
-            onRetry={handleRetry}
-            onCancel={handleCancel}
-            searchQuery={query}
-            isCurrentMatch={prompt.id === currentMatchId}
-            selectMode={selectMode}
-            isSelected={selectedIds.has(prompt.id ?? -1)}
-            onToggleSelect={toggleId}
-          />
-        ))}
-        <div ref={bottomRef} />
-      </div>
+      <MessageList
+        chatName={session.chatName ?? ''}
+        prompts={prompts}
+        isLoading={isLoading}
+        previousTokensTotals={previousTokensTotals}
+        searchQuery={activeQuery}
+        currentMatchId={currentMatchId}
+        selectMode={selectMode}
+        selectedIds={selectedIds}
+        onUpdated={refetchPrompts}
+        onDelete={deletePrompt}
+        onRetry={handleRetry}
+        onCancel={handleCancel}
+        onToggleSelect={toggleId}
+        sendSignal={sendSignal}
+      />
 
       <ChatInput onSend={handleSend} disabled={isSending} attachedFiles={attachedFiles} onAttachFiles={addFiles} onRemoveFile={removeFile} currentChatName={session?.chatName ?? null} />
     </div>

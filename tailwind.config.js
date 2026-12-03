@@ -6,6 +6,7 @@ const ANIMATION_DURATION = {
   popoverIn: '80ms',
   drawerIn: '140ms',
   pop: '150ms',
+  shimmer: '1.6s',
 }
 
 /** @type {import('tailwindcss').Config} */
@@ -118,6 +119,10 @@ export default {
           from: { translate: '-100% 0' },
           to: { translate: '0 0' },
         },
+        shimmer: {
+          from: { backgroundPosition: '200% 0' },
+          to: { backgroundPosition: '-200% 0' },
+        },
         pop: {
           '0%': { scale: '0.6' },
           '70%': { scale: '1.08' },
@@ -130,6 +135,7 @@ export default {
         'modal-in':   `modal-in ${ANIMATION_DURATION.modalIn} cubic-bezier(0.16, 1, 0.3, 1) backwards`,
         'popover-in': `popover-in ${ANIMATION_DURATION.popoverIn} ease-out backwards`,
         'drawer-in':  `drawer-in ${ANIMATION_DURATION.drawerIn} cubic-bezier(0.16, 1, 0.3, 1) backwards`,
+        shimmer:      `shimmer ${ANIMATION_DURATION.shimmer} linear infinite`,
         pop:          `pop ${ANIMATION_DURATION.pop} ease-out backwards`,
       },
       transitionDuration: {

@@ -67,12 +67,12 @@ export function usePrompts(session: ChatSessionsControllerFind200Item | null) {
     })
   }
 
-  const deletePrompt = async (id: number): Promise<void> => {
+  const deletePrompt = useCallback(async (id: number): Promise<void> => {
     await deletePromptMutation({ id })
     queryClient.invalidateQueries({
       queryKey: getChatSessionsControllerGetPromptsQueryKey(chatName),
     })
-  }
+  }, [deletePromptMutation, queryClient, chatName])
 
   const deleteMultiple = async (ids: ReadonlySet<number>): Promise<void> => {
     await Promise.all([...ids].map(id => deletePromptMutation({ id })))
@@ -81,12 +81,12 @@ export function usePrompts(session: ChatSessionsControllerFind200Item | null) {
     })
   }
 
-  const cancelPrompt = async (id: number): Promise<void> => {
+  const cancelPrompt = useCallback(async (id: number): Promise<void> => {
     await updatePromptMutation({ id, data: { status: 'cancelled' } })
     queryClient.invalidateQueries({
       queryKey: getChatSessionsControllerGetPromptsQueryKey(chatName),
     })
-  }
+  }, [updatePromptMutation, queryClient, chatName])
 
   return { prompts, isLoading, sendPrompt, isSending, refetchPrompts, deletePrompt, deleteMultiple, cancelPrompt }
 }

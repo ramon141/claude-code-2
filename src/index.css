@@ -85,6 +85,9 @@ button:not(:disabled):active {
   .animate-spin {
     animation-duration: 1s !important;
   }
+  .animate-shimmer {
+    animation-duration: 1.6s !important;
+  }
 }
 
 /* Custom scrollbar */

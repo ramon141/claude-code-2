@@ -69,7 +69,7 @@ export default function SortablePanel(props: Props) {
       />
       {/* O chat só é ocultado, para não perder o rascunho do prompt. */}
       <div className={cn('flex-1 flex-col min-h-0', showTerminal ? 'hidden' : 'flex')}>
-        <ChatArea session={session} onOpenSidebar={props.onOpenSidebar} />
+        <ChatArea session={session} onOpenSidebar={props.onOpenSidebar} isFocused={isFocused} />
       </div>
       {showTerminal && <TerminalView key={target.sessionId} {...target} />}
     </div>

@@ -11,7 +11,8 @@ import {buildClaudeEnv} from '../claudeSdk/claudeEnv';
 import {OutputEmitter} from './outputEmitter';
 import {PausableTimeout} from './pausableTimeout';
 import {ExecutionResult, QueuedPrompt} from './queue.models';
-import {applyMessage, buildRunResult, createRunState, type RunState} from './claudeRunState';
+import {appendQuestionRecord, applyMessage, buildRunResult, createRunState, type RunState} from './claudeRunState';
+import {formatQuestionRecord} from './questionRecord';
 import type {AskedQuestion, QuestionReply} from './question.types';
 
 export type RunHooks = {
@@ -66,16 +67,20 @@ function readQuestionInput(input: ToolInput): AskUserQuestionInput | null {
   return {questions: questions as AskUserQuestionInput['questions']};
 }
 
+type ReplyHandler = (questions: AskedQuestion[], reply: QuestionReply) => void;
+
 // Só a AskUserQuestion exige o usuário: as demais ferramentas já são aprovadas
 // pelo modo bypassPermissions antes de chegar aqui.
-function buildCanUseTool(hooks: RunHooks, timer: PausableTimeout): CanUseTool {
+function buildCanUseTool(hooks: RunHooks, timer: PausableTimeout, onReply: ReplyHandler): CanUseTool {
   return async (toolName, input, {signal}) => {
     if (toolName !== ASK_USER_QUESTION_TOOL || !hooks.onQuestion) return {behavior: 'allow', updatedInput: input};
     const asked = readQuestionInput(input);
     if (!asked) return {behavior: 'deny', message: QUESTION_INVALID_MESSAGE};
     timer.pause();
     try {
-      const reply = await hooks.onQuestion(toAskedQuestions(asked), signal);
+      const questions = toAskedQuestions(asked);
+      const reply = await hooks.onQuestion(questions, signal);
+      if (!signal.aborted) onReply(questions, reply);
       if (reply.skipped) return {behavior: 'deny', message: QUESTION_SKIPPED_MESSAGE};
       return {behavior: 'allow', updatedInput: {...input, answers: reply.answers}};
     } finally {
@@ -158,7 +163,11 @@ export class ClaudeSdkRunner {
     hooks.abortSignal?.addEventListener('abort', () => abortController.abort(), {once: true});
     try {
       const sdk = await loadAgentSdk();
-      const canUseTool = hooks.onQuestion ? buildCanUseTool(hooks, timer) : undefined;
+      const recordReply: ReplyHandler = (questions, reply) => {
+        appendQuestionRecord(state, formatQuestionRecord(questions, reply));
+        output.changed();
+      };
+      const canUseTool = hooks.onQuestion ? buildCanUseTool(hooks, timer, recordReply) : undefined;
       const options = buildOptions({prompt, workingDir, oauthToken, claudeCommand: this.settings.claudeCommand, abortController, state, canUseTool});
       timer.start();
       await consume(sdk.query({prompt: buildPromptText(prompt, workingDir), options}), state, output);

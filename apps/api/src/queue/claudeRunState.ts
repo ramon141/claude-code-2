@@ -5,6 +5,8 @@ import {detectRateLimit} from './rateLimitDetector';
 export type RunState = {
   stderr: string;
   currentOutput: string;
+  // Perguntas respondidas: o resultado final do SDK não as contém.
+  questionLog: string;
   sessionId: string | null;
   finalResult: string | null;
   isFinalError: boolean;
@@ -18,6 +20,7 @@ export type RunState = {
 const SECONDS_TO_MS = 1000;
 const ERROR_OUTPUT_PREVIEW_CHARS = 200;
 const ERRORS_SEPARATOR = '\n';
+const PARAGRAPH_BREAK = '\n\n';
 const AUTH_ASSISTANT_ERRORS: readonly string[] = ['authentication_failed', 'oauth_org_not_allowed'];
 const AUTH_ERROR_PATTERNS = [
   'invalid token',
@@ -43,6 +46,7 @@ export function createRunState(): RunState {
   return {
     stderr: '',
     currentOutput: '',
+    questionLog: '',
     sessionId: null,
     finalResult: null,
     isFinalError: false,
@@ -76,6 +80,15 @@ export function applyMessage(message: SDKMessage, state: RunState): void {
   if (message.type === 'result') applyResult(message, state);
 }
 
+export function appendQuestionRecord(state: RunState, record: string): void {
+  state.questionLog += record;
+  state.currentOutput += state.currentOutput ? `${PARAGRAPH_BREAK}${record}` : record;
+}
+
+function composeOutput(state: RunState): string {
+  return state.finalResult === null ? state.currentOutput : state.questionLog + state.finalResult;
+}
+
 function timedOutResult(timeoutSeconds: number, executionTime: number): ExecutionResult {
   return new ExecutionResult({success: false, output: '', error: `Execution timed out after ${timeoutSeconds}s`, executionTime});
 }
@@ -83,9 +96,10 @@ function timedOutResult(timeoutSeconds: number, executionTime: number): Executio
 export function buildRunResult(state: RunState, startTime: number, timeoutSeconds: number): ExecutionResult {
   const executionTime = (Date.now() - startTime) / SECONDS_TO_MS;
   if (state.timedOut) return timedOutResult(timeoutSeconds, executionTime);
-  const output = state.finalResult ?? state.currentOutput;
+  // A detecção de erro olha só o texto do Claude, sem as perguntas registradas
+  const claudeText = state.finalResult ?? state.currentOutput;
   const stderr = state.stderr || state.crashMessage || '';
-  const combined = output + stderr;
+  const combined = claudeText + stderr;
   // Só procura limite e erro de token em execuções com erro: uma resposta válida
   // pode citar "limit exceeded" ou "rejectUnauthorized"
   const hasError = state.isFinalError || state.crashMessage !== null;
@@ -93,11 +107,11 @@ export function buildRunResult(state: RunState, startTime: number, timeoutSecond
   const isAuthError = hasError && !rateLimitInfo?.isRateLimited && (state.authFailed || detectAuthError(combined));
   const success = !hasError && !isAuthError;
   if (!success) {
-    console.error(`✗ SDK isFinalError=${state.isFinalError} isAuthError=${isAuthError} stderr=${JSON.stringify(stderr.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))} output=${JSON.stringify(output.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))}`);
+    console.error(`✗ SDK isFinalError=${state.isFinalError} isAuthError=${isAuthError} stderr=${JSON.stringify(stderr.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))} output=${JSON.stringify(claudeText.substring(0, ERROR_OUTPUT_PREVIEW_CHARS))}`);
   }
   return new ExecutionResult({
     success,
-    output: isAuthError ? AUTH_ERROR_MSG : output,
+    output: isAuthError ? AUTH_ERROR_MSG : composeOutput(state),
     error: isAuthError ? AUTH_ERROR_MSG : stderr,
     rateLimitInfo,
     isAuthError,

@@ -5,10 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
   MutationFunction,
   QueryFunction,
@@ -16,8 +13,8 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
-} from '@tanstack/react-query';
+  UseQueryResult,
+} from "@tanstack/react-query";
 
 import type {
   AuthControllerGetClaudeToken200,
@@ -33,6 +30,8 @@ import type {
   ChatSessionsControllerUpdateSessionIdBody,
   ChatSessionsControllerVerifySession200,
   ChatSessionsControllerVerifySessionParams,
+  ClaudeCapabilities,
+  ClaudeCapabilitiesControllerCapabilitiesParams,
   ClaudeCodeApiKey,
   ClaudeCodeApiKeysControllerCreateBody,
   ClaudeCodeApiKeysControllerGetFailover200,
@@ -49,6 +48,7 @@ import type {
   NgrokControllerToggle200,
   NgrokControllerToggleBody,
   NgrokControllerUrl200,
+  PendingQuestion,
   PipelineControllerGenerate200,
   PipelineControllerGenerateBody,
   PipelineEditControllerApply200,
@@ -71,6 +71,8 @@ import type {
   PromptsControllerNext200,
   PromptsControllerUpdateById200,
   PromptsControllerUpdateByIdBody,
+  QuestionAnswerBody,
+  QuestionAnswerResult,
   QueueStartupControllerDecide200,
   QueueStartupControllerDecideBody,
   QueueStartupControllerPending200,
@@ -98,3939 +100,5095 @@ import type {
   SetupControllerTestNotificationBody,
   TerminalSyncControllerSyncTerminal200,
   WebhookControllerReceive200,
-  WebhookControllerReceiveBody
-} from './models';
+  WebhookControllerReceiveBody,
+} from "./models";
 
-import { mutator } from '../mutator';
+import { mutator } from "../mutator";
 
-
-
-
-export const authControllerGetClaudeToken = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<AuthControllerGetClaudeToken200>(
-      {url: `/auth/claude-token`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const authControllerGetClaudeToken = (signal?: AbortSignal) => {
+  return mutator<AuthControllerGetClaudeToken200>({
+    url: `/auth/claude-token`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getAuthControllerGetClaudeTokenQueryKey = () => {
-    return [
-    `/auth/claude-token`
-    ] as const;
-    }
+  return [`/auth/claude-token`] as const;
+};
 
-    
-export const getAuthControllerGetClaudeTokenQueryOptions = <TData = Awaited<ReturnType<typeof authControllerGetClaudeToken>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetClaudeToken>>, TError, TData>, }
-) => {
+export const getAuthControllerGetClaudeTokenQueryOptions = <
+  TData = Awaited<ReturnType<typeof authControllerGetClaudeToken>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof authControllerGetClaudeToken>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getAuthControllerGetClaudeTokenQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getAuthControllerGetClaudeTokenQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof authControllerGetClaudeToken>>
+  > = ({ signal }) => authControllerGetClaudeToken(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authControllerGetClaudeToken>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof authControllerGetClaudeToken>>> = ({ signal }) => authControllerGetClaudeToken(signal);
+export type AuthControllerGetClaudeTokenQueryResult = NonNullable<
+  Awaited<ReturnType<typeof authControllerGetClaudeToken>>
+>;
+export type AuthControllerGetClaudeTokenQueryError = unknown;
 
-      
+export function useAuthControllerGetClaudeToken<
+  TData = Awaited<ReturnType<typeof authControllerGetClaudeToken>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof authControllerGetClaudeToken>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getAuthControllerGetClaudeTokenQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof authControllerGetClaudeToken>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type AuthControllerGetClaudeTokenQueryResult = NonNullable<Awaited<ReturnType<typeof authControllerGetClaudeToken>>>
-export type AuthControllerGetClaudeTokenQueryError = unknown
-
-
-
-export function useAuthControllerGetClaudeToken<TData = Awaited<ReturnType<typeof authControllerGetClaudeToken>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof authControllerGetClaudeToken>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getAuthControllerGetClaudeTokenQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const chatSessionsControllerSearch = (
-    params?: ChatSessionsControllerSearchParams,
- signal?: AbortSignal
+  params?: ChatSessionsControllerSearchParams,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ChatSessionsControllerSearch200Item[]>(
-      {url: `/chat-sessions/search`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-  
+  return mutator<ChatSessionsControllerSearch200Item[]>({
+    url: `/chat-sessions/search`,
+    method: "GET",
+    params,
+    signal,
+  });
+};
 
-
-
-export const getChatSessionsControllerSearchQueryKey = (params?: ChatSessionsControllerSearchParams,) => {
-    return [
-    `/chat-sessions/search`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getChatSessionsControllerSearchQueryOptions = <TData = Awaited<ReturnType<typeof chatSessionsControllerSearch>>, TError = unknown>(params?: ChatSessionsControllerSearchParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerSearch>>, TError, TData>, }
+export const getChatSessionsControllerSearchQueryKey = (
+  params?: ChatSessionsControllerSearchParams,
 ) => {
+  return [`/chat-sessions/search`, ...(params ? [params] : [])] as const;
+};
 
-const {query: queryOptions} = options ?? {};
+export const getChatSessionsControllerSearchQueryOptions = <
+  TData = Awaited<ReturnType<typeof chatSessionsControllerSearch>>,
+  TError = unknown,
+>(
+  params?: ChatSessionsControllerSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerSearch>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getChatSessionsControllerSearchQueryKey(params);
+  const queryKey =
+    queryOptions?.queryKey ?? getChatSessionsControllerSearchQueryKey(params);
 
-  
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerSearch>>
+  > = ({ signal }) => chatSessionsControllerSearch(params, signal);
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatSessionsControllerSearch>>> = ({ signal }) => chatSessionsControllerSearch(params, signal);
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerSearch>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-      
+export type ChatSessionsControllerSearchQueryResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerSearch>>
+>;
+export type ChatSessionsControllerSearchQueryError = unknown;
 
-      
+export function useChatSessionsControllerSearch<
+  TData = Awaited<ReturnType<typeof chatSessionsControllerSearch>>,
+  TError = unknown,
+>(
+  params?: ChatSessionsControllerSearchParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerSearch>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getChatSessionsControllerSearchQueryOptions(
+    params,
+    options,
+  );
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerSearch>>, TError, TData> & { queryKey: QueryKey }
-}
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-export type ChatSessionsControllerSearchQueryResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerSearch>>>
-export type ChatSessionsControllerSearchQueryError = unknown
-
-
-
-export function useChatSessionsControllerSearch<TData = Awaited<ReturnType<typeof chatSessionsControllerSearch>>, TError = unknown>(
- params?: ChatSessionsControllerSearchParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerSearch>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getChatSessionsControllerSearchQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const chatSessionsControllerVerifySession = (
-    params?: ChatSessionsControllerVerifySessionParams,
- signal?: AbortSignal
+  params?: ChatSessionsControllerVerifySessionParams,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ChatSessionsControllerVerifySession200>(
-      {url: `/chat-sessions/verify-session`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-  
+  return mutator<ChatSessionsControllerVerifySession200>({
+    url: `/chat-sessions/verify-session`,
+    method: "GET",
+    params,
+    signal,
+  });
+};
 
-
-
-export const getChatSessionsControllerVerifySessionQueryKey = (params?: ChatSessionsControllerVerifySessionParams,) => {
-    return [
-    `/chat-sessions/verify-session`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getChatSessionsControllerVerifySessionQueryOptions = <TData = Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>, TError = unknown>(params?: ChatSessionsControllerVerifySessionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>, TError, TData>, }
+export const getChatSessionsControllerVerifySessionQueryKey = (
+  params?: ChatSessionsControllerVerifySessionParams,
 ) => {
+  return [
+    `/chat-sessions/verify-session`,
+    ...(params ? [params] : []),
+  ] as const;
+};
 
-const {query: queryOptions} = options ?? {};
+export const getChatSessionsControllerVerifySessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>,
+  TError = unknown,
+>(
+  params?: ChatSessionsControllerVerifySessionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getChatSessionsControllerVerifySessionQueryKey(params);
+  const queryKey =
+    queryOptions?.queryKey ??
+    getChatSessionsControllerVerifySessionQueryKey(params);
 
-  
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>
+  > = ({ signal }) => chatSessionsControllerVerifySession(params, signal);
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>> = ({ signal }) => chatSessionsControllerVerifySession(params, signal);
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-      
+export type ChatSessionsControllerVerifySessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>
+>;
+export type ChatSessionsControllerVerifySessionQueryError = unknown;
 
-      
+export function useChatSessionsControllerVerifySession<
+  TData = Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>,
+  TError = unknown,
+>(
+  params?: ChatSessionsControllerVerifySessionParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getChatSessionsControllerVerifySessionQueryOptions(
+    params,
+    options,
+  );
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>, TError, TData> & { queryKey: QueryKey }
-}
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-export type ChatSessionsControllerVerifySessionQueryResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>>
-export type ChatSessionsControllerVerifySessionQueryError = unknown
-
-
-
-export function useChatSessionsControllerVerifySession<TData = Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>, TError = unknown>(
- params?: ChatSessionsControllerVerifySessionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerVerifySession>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getChatSessionsControllerVerifySessionQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const chatSessionsControllerUpdateLastUsed = (chatName: string) => {
+  return mutator<ChatSessionsControllerUpdateLastUsed200>({
+    url: `/chat-sessions/${chatName}/last-used`,
+    method: "PATCH",
+  });
+};
 
+export const getChatSessionsControllerUpdateLastUsedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationKey = ["chatSessionsControllerUpdateLastUsed"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
+    { chatName: string }
+  > = (props) => {
+    const { chatName } = props ?? {};
 
-export const chatSessionsControllerUpdateLastUsed = (
-    chatName: string,
- ) => {
-      
-      
-      return mutator<ChatSessionsControllerUpdateLastUsed200>(
-      {url: `/chat-sessions/${chatName}/last-used`, method: 'PATCH'
-    },
-      );
-    }
-  
+    return chatSessionsControllerUpdateLastUsed(chatName);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getChatSessionsControllerUpdateLastUsedMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>, TError,{chatName: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>, TError,{chatName: string}, TContext> => {
+export type ChatSessionsControllerUpdateLastUsedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>
+>;
 
-const mutationKey = ['chatSessionsControllerUpdateLastUsed'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export type ChatSessionsControllerUpdateLastUsedMutationError = unknown;
 
-      
+export const useChatSessionsControllerUpdateLastUsed = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationOptions =
+    getChatSessionsControllerUpdateLastUsedMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>, {chatName: string}> = (props) => {
-          const {chatName} = props ?? {};
-
-          return  chatSessionsControllerUpdateLastUsed(chatName,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ChatSessionsControllerUpdateLastUsedMutationResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>>
-    
-    export type ChatSessionsControllerUpdateLastUsedMutationError = unknown
-
-    export const useChatSessionsControllerUpdateLastUsed = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>, TError,{chatName: string}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof chatSessionsControllerUpdateLastUsed>>,
-        TError,
-        {chatName: string},
-        TContext
-      > => {
-
-      const mutationOptions = getChatSessionsControllerUpdateLastUsedMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const chatSessionsControllerGetPrompts = (
-    chatName: string,
- signal?: AbortSignal
+  chatName: string,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ChatSessionsControllerGetPrompts200Item[]>(
-      {url: `/chat-sessions/${chatName}/prompts`, method: 'GET', signal
-    },
-      );
-    }
-  
+  return mutator<ChatSessionsControllerGetPrompts200Item[]>({
+    url: `/chat-sessions/${chatName}/prompts`,
+    method: "GET",
+    signal,
+  });
+};
 
-
-
-export const getChatSessionsControllerGetPromptsQueryKey = (chatName?: string,) => {
-    return [
-    `/chat-sessions/${chatName}/prompts`
-    ] as const;
-    }
-
-    
-export const getChatSessionsControllerGetPromptsQueryOptions = <TData = Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>, TError = unknown>(chatName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>, TError, TData>, }
+export const getChatSessionsControllerGetPromptsQueryKey = (
+  chatName?: string,
 ) => {
+  return [`/chat-sessions/${chatName}/prompts`] as const;
+};
 
-const {query: queryOptions} = options ?? {};
+export const getChatSessionsControllerGetPromptsQueryOptions = <
+  TData = Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>,
+  TError = unknown,
+>(
+  chatName: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getChatSessionsControllerGetPromptsQueryKey(chatName);
+  const queryKey =
+    queryOptions?.queryKey ??
+    getChatSessionsControllerGetPromptsQueryKey(chatName);
 
-  
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>
+  > = ({ signal }) => chatSessionsControllerGetPrompts(chatName, signal);
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>> = ({ signal }) => chatSessionsControllerGetPrompts(chatName, signal);
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!chatName,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-      
+export type ChatSessionsControllerGetPromptsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>
+>;
+export type ChatSessionsControllerGetPromptsQueryError = unknown;
 
-      
+export function useChatSessionsControllerGetPrompts<
+  TData = Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>,
+  TError = unknown,
+>(
+  chatName: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getChatSessionsControllerGetPromptsQueryOptions(
+    chatName,
+    options,
+  );
 
-   return  { queryKey, queryFn, enabled: !!(chatName), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>, TError, TData> & { queryKey: QueryKey }
-}
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-export type ChatSessionsControllerGetPromptsQueryResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>>
-export type ChatSessionsControllerGetPromptsQueryError = unknown
-
-
-
-export function useChatSessionsControllerGetPrompts<TData = Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>, TError = unknown>(
- chatName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerGetPrompts>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getChatSessionsControllerGetPromptsQueryOptions(chatName,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const chatSessionsControllerUpdateSessionId = (
-    chatName: string,
-    chatSessionsControllerUpdateSessionIdBody: ChatSessionsControllerUpdateSessionIdBody,
- ) => {
-      
-      
-      return mutator<ChatSessionsControllerUpdateSessionId200>(
-      {url: `/chat-sessions/${chatName}/session-id`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: chatSessionsControllerUpdateSessionIdBody
-    },
-      );
-    }
-  
+  chatName: string,
+  chatSessionsControllerUpdateSessionIdBody: ChatSessionsControllerUpdateSessionIdBody,
+) => {
+  return mutator<ChatSessionsControllerUpdateSessionId200>({
+    url: `/chat-sessions/${chatName}/session-id`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: chatSessionsControllerUpdateSessionIdBody,
+  });
+};
 
+export const getChatSessionsControllerUpdateSessionIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
+    TError,
+    { chatName: string; data: ChatSessionsControllerUpdateSessionIdBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
+  TError,
+  { chatName: string; data: ChatSessionsControllerUpdateSessionIdBody },
+  TContext
+> => {
+  const mutationKey = ["chatSessionsControllerUpdateSessionId"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getChatSessionsControllerUpdateSessionIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>, TError,{chatName: string;data: ChatSessionsControllerUpdateSessionIdBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>, TError,{chatName: string;data: ChatSessionsControllerUpdateSessionIdBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
+    { chatName: string; data: ChatSessionsControllerUpdateSessionIdBody }
+  > = (props) => {
+    const { chatName, data } = props ?? {};
 
-const mutationKey = ['chatSessionsControllerUpdateSessionId'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return chatSessionsControllerUpdateSessionId(chatName, data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ChatSessionsControllerUpdateSessionIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>
+>;
+export type ChatSessionsControllerUpdateSessionIdMutationBody =
+  ChatSessionsControllerUpdateSessionIdBody;
+export type ChatSessionsControllerUpdateSessionIdMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>, {chatName: string;data: ChatSessionsControllerUpdateSessionIdBody}> = (props) => {
-          const {chatName,data} = props ?? {};
+export const useChatSessionsControllerUpdateSessionId = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
+    TError,
+    { chatName: string; data: ChatSessionsControllerUpdateSessionIdBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
+  TError,
+  { chatName: string; data: ChatSessionsControllerUpdateSessionIdBody },
+  TContext
+> => {
+  const mutationOptions =
+    getChatSessionsControllerUpdateSessionIdMutationOptions(options);
 
-          return  chatSessionsControllerUpdateSessionId(chatName,data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ChatSessionsControllerUpdateSessionIdMutationResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>>
-    export type ChatSessionsControllerUpdateSessionIdMutationBody = ChatSessionsControllerUpdateSessionIdBody
-    export type ChatSessionsControllerUpdateSessionIdMutationError = unknown
-
-    export const useChatSessionsControllerUpdateSessionId = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>, TError,{chatName: string;data: ChatSessionsControllerUpdateSessionIdBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof chatSessionsControllerUpdateSessionId>>,
-        TError,
-        {chatName: string;data: ChatSessionsControllerUpdateSessionIdBody},
-        TContext
-      > => {
-
-      const mutationOptions = getChatSessionsControllerUpdateSessionIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const terminalSyncControllerSyncTerminal = (
-    chatName: string,
- signal?: AbortSignal
+  chatName: string,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<TerminalSyncControllerSyncTerminal200>(
-      {url: `/chat-sessions/${chatName}/terminal-sync`, method: 'POST', signal
-    },
-      );
-    }
-  
+  return mutator<TerminalSyncControllerSyncTerminal200>({
+    url: `/chat-sessions/${chatName}/terminal-sync`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getTerminalSyncControllerSyncTerminalMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationKey = ["terminalSyncControllerSyncTerminal"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getTerminalSyncControllerSyncTerminalMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+    { chatName: string }
+  > = (props) => {
+    const { chatName } = props ?? {};
 
-const mutationKey = ['terminalSyncControllerSyncTerminal'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return terminalSyncControllerSyncTerminal(chatName);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type TerminalSyncControllerSyncTerminalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>
+>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, {chatName: string}> = (props) => {
-          const {chatName} = props ?? {};
+export type TerminalSyncControllerSyncTerminalMutationError = unknown;
 
-          return  terminalSyncControllerSyncTerminal(chatName,)
-        }
+export const useTerminalSyncControllerSyncTerminal = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationOptions =
+    getTerminalSyncControllerSyncTerminalMutationOptions(options);
 
-        
+  return useMutation(mutationOptions);
+};
 
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type TerminalSyncControllerSyncTerminalMutationResult = NonNullable<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>>
-    
-    export type TerminalSyncControllerSyncTerminalMutationError = unknown
-
-    export const useTerminalSyncControllerSyncTerminal = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>, TError,{chatName: string}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof terminalSyncControllerSyncTerminal>>,
-        TError,
-        {chatName: string},
-        TContext
-      > => {
-
-      const mutationOptions = getTerminalSyncControllerSyncTerminalMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const chatSessionsControllerFindByChatName = (
-    chatName: string,
- signal?: AbortSignal
+  chatName: string,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ChatSessionsControllerFindByChatName200>(
-      {url: `/chat-sessions/${chatName}`, method: 'GET', signal
-    },
-      );
-    }
-  
+  return mutator<ChatSessionsControllerFindByChatName200>({
+    url: `/chat-sessions/${chatName}`,
+    method: "GET",
+    signal,
+  });
+};
 
-
-
-export const getChatSessionsControllerFindByChatNameQueryKey = (chatName?: string,) => {
-    return [
-    `/chat-sessions/${chatName}`
-    ] as const;
-    }
-
-    
-export const getChatSessionsControllerFindByChatNameQueryOptions = <TData = Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>, TError = unknown>(chatName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>, TError, TData>, }
+export const getChatSessionsControllerFindByChatNameQueryKey = (
+  chatName?: string,
 ) => {
+  return [`/chat-sessions/${chatName}`] as const;
+};
 
-const {query: queryOptions} = options ?? {};
+export const getChatSessionsControllerFindByChatNameQueryOptions = <
+  TData = Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>,
+  TError = unknown,
+>(
+  chatName: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getChatSessionsControllerFindByChatNameQueryKey(chatName);
+  const queryKey =
+    queryOptions?.queryKey ??
+    getChatSessionsControllerFindByChatNameQueryKey(chatName);
 
-  
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>
+  > = ({ signal }) => chatSessionsControllerFindByChatName(chatName, signal);
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>> = ({ signal }) => chatSessionsControllerFindByChatName(chatName, signal);
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!chatName,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-      
+export type ChatSessionsControllerFindByChatNameQueryResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>
+>;
+export type ChatSessionsControllerFindByChatNameQueryError = unknown;
 
-      
+export function useChatSessionsControllerFindByChatName<
+  TData = Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>,
+  TError = unknown,
+>(
+  chatName: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getChatSessionsControllerFindByChatNameQueryOptions(
+    chatName,
+    options,
+  );
 
-   return  { queryKey, queryFn, enabled: !!(chatName), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>, TError, TData> & { queryKey: QueryKey }
-}
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-export type ChatSessionsControllerFindByChatNameQueryResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>>
-export type ChatSessionsControllerFindByChatNameQueryError = unknown
-
-
-
-export function useChatSessionsControllerFindByChatName<TData = Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>, TError = unknown>(
- chatName: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFindByChatName>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getChatSessionsControllerFindByChatNameQueryOptions(chatName,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const chatSessionsControllerDeleteByChatName = (chatName: string) => {
+  return mutator<unknown>({
+    url: `/chat-sessions/${chatName}`,
+    method: "DELETE",
+  });
+};
 
+export const getChatSessionsControllerDeleteByChatNameMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationKey = ["chatSessionsControllerDeleteByChatName"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
+    { chatName: string }
+  > = (props) => {
+    const { chatName } = props ?? {};
 
-export const chatSessionsControllerDeleteByChatName = (
-    chatName: string,
- ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/chat-sessions/${chatName}`, method: 'DELETE'
-    },
-      );
-    }
-  
+    return chatSessionsControllerDeleteByChatName(chatName);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getChatSessionsControllerDeleteByChatNameMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>, TError,{chatName: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>, TError,{chatName: string}, TContext> => {
+export type ChatSessionsControllerDeleteByChatNameMutationResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>
+>;
 
-const mutationKey = ['chatSessionsControllerDeleteByChatName'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export type ChatSessionsControllerDeleteByChatNameMutationError = unknown;
 
-      
+export const useChatSessionsControllerDeleteByChatName = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
+    TError,
+    { chatName: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
+  TError,
+  { chatName: string },
+  TContext
+> => {
+  const mutationOptions =
+    getChatSessionsControllerDeleteByChatNameMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>, {chatName: string}> = (props) => {
-          const {chatName} = props ?? {};
-
-          return  chatSessionsControllerDeleteByChatName(chatName,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ChatSessionsControllerDeleteByChatNameMutationResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>>
-    
-    export type ChatSessionsControllerDeleteByChatNameMutationError = unknown
-
-    export const useChatSessionsControllerDeleteByChatName = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>, TError,{chatName: string}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof chatSessionsControllerDeleteByChatName>>,
-        TError,
-        {chatName: string},
-        TContext
-      > => {
-
-      const mutationOptions = getChatSessionsControllerDeleteByChatNameMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const chatSessionsControllerCreate = (
-    chatSessionsControllerCreateBody: ChatSessionsControllerCreateBody,
- signal?: AbortSignal
+  chatSessionsControllerCreateBody: ChatSessionsControllerCreateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ChatSessionsControllerCreate201>(
-      {url: `/chat-sessions`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: chatSessionsControllerCreateBody, signal
-    },
-      );
-    }
-  
+  return mutator<ChatSessionsControllerCreate201>({
+    url: `/chat-sessions`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: chatSessionsControllerCreateBody,
+    signal,
+  });
+};
 
+export const getChatSessionsControllerCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
+    TError,
+    { data: ChatSessionsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
+  TError,
+  { data: ChatSessionsControllerCreateBody },
+  TContext
+> => {
+  const mutationKey = ["chatSessionsControllerCreate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getChatSessionsControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerCreate>>, TError,{data: ChatSessionsControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerCreate>>, TError,{data: ChatSessionsControllerCreateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
+    { data: ChatSessionsControllerCreateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['chatSessionsControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return chatSessionsControllerCreate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ChatSessionsControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerCreate>>
+>;
+export type ChatSessionsControllerCreateMutationBody =
+  ChatSessionsControllerCreateBody;
+export type ChatSessionsControllerCreateMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof chatSessionsControllerCreate>>, {data: ChatSessionsControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
+export const useChatSessionsControllerCreate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
+    TError,
+    { data: ChatSessionsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
+  TError,
+  { data: ChatSessionsControllerCreateBody },
+  TContext
+> => {
+  const mutationOptions =
+    getChatSessionsControllerCreateMutationOptions(options);
 
-          return  chatSessionsControllerCreate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ChatSessionsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerCreate>>>
-    export type ChatSessionsControllerCreateMutationBody = ChatSessionsControllerCreateBody
-    export type ChatSessionsControllerCreateMutationError = unknown
-
-    export const useChatSessionsControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof chatSessionsControllerCreate>>, TError,{data: ChatSessionsControllerCreateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof chatSessionsControllerCreate>>,
-        TError,
-        {data: ChatSessionsControllerCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getChatSessionsControllerCreateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const chatSessionsControllerFind = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<ChatSessionsControllerFind200Item[]>(
-      {url: `/chat-sessions`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const chatSessionsControllerFind = (signal?: AbortSignal) => {
+  return mutator<ChatSessionsControllerFind200Item[]>({
+    url: `/chat-sessions`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getChatSessionsControllerFindQueryKey = () => {
-    return [
-    `/chat-sessions`
-    ] as const;
-    }
+  return [`/chat-sessions`] as const;
+};
 
-    
-export const getChatSessionsControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof chatSessionsControllerFind>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFind>>, TError, TData>, }
-) => {
+export const getChatSessionsControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof chatSessionsControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerFind>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getChatSessionsControllerFindQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getChatSessionsControllerFindQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof chatSessionsControllerFind>>
+  > = ({ signal }) => chatSessionsControllerFind(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof chatSessionsControllerFind>>> = ({ signal }) => chatSessionsControllerFind(signal);
+export type ChatSessionsControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof chatSessionsControllerFind>>
+>;
+export type ChatSessionsControllerFindQueryError = unknown;
 
-      
+export function useChatSessionsControllerFind<
+  TData = Awaited<ReturnType<typeof chatSessionsControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof chatSessionsControllerFind>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getChatSessionsControllerFindQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFind>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ChatSessionsControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof chatSessionsControllerFind>>>
-export type ChatSessionsControllerFindQueryError = unknown
-
-
-
-export function useChatSessionsControllerFind<TData = Awaited<ReturnType<typeof chatSessionsControllerFind>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof chatSessionsControllerFind>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getChatSessionsControllerFindQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const claudeCapabilitiesControllerCapabilities = (
+  params: ClaudeCapabilitiesControllerCapabilitiesParams,
+  signal?: AbortSignal,
+) => {
+  return mutator<ClaudeCapabilities>({
+    url: `/claude/capabilities`,
+    method: "GET",
+    params,
+    signal,
+  });
+};
 
+export const getClaudeCapabilitiesControllerCapabilitiesQueryKey = (
+  params?: ClaudeCapabilitiesControllerCapabilitiesParams,
+) => {
+  return [`/claude/capabilities`, ...(params ? [params] : [])] as const;
+};
 
+export const getClaudeCapabilitiesControllerCapabilitiesQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>,
+  TError = unknown,
+>(
+  params: ClaudeCapabilitiesControllerCapabilitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getClaudeCapabilitiesControllerCapabilitiesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>
+  > = ({ signal }) => claudeCapabilitiesControllerCapabilities(params, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ClaudeCapabilitiesControllerCapabilitiesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>
+>;
+export type ClaudeCapabilitiesControllerCapabilitiesQueryError = unknown;
+
+export function useClaudeCapabilitiesControllerCapabilities<
+  TData = Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>,
+  TError = unknown,
+>(
+  params: ClaudeCapabilitiesControllerCapabilitiesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof claudeCapabilitiesControllerCapabilities>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getClaudeCapabilitiesControllerCapabilitiesQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export const claudeCodeApiKeysControllerUpdateActiveLimits = (
-    claudeCodeApiKeysControllerUpdateActiveLimitsBody: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
- ) => {
-      
-      
-      return mutator<ClaudeCodeApiKey>(
-      {url: `/claude-code-api-keys/active/limits`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: claudeCodeApiKeysControllerUpdateActiveLimitsBody
-    },
-      );
-    }
-  
+  claudeCodeApiKeysControllerUpdateActiveLimitsBody: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody,
+) => {
+  return mutator<ClaudeCodeApiKey>({
+    url: `/claude-code-api-keys/active/limits`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: claudeCodeApiKeysControllerUpdateActiveLimitsBody,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerUpdateActiveLimitsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerUpdateActiveLimits"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerUpdateActiveLimitsMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>, TError,{data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>, TError,{data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
+    { data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerUpdateActiveLimits'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerUpdateActiveLimits(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>
+  >;
+export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationBody =
+  ClaudeCodeApiKeysControllerUpdateActiveLimitsBody;
+export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationError =
+  unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>, {data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody}> = (props) => {
-          const {data} = props ?? {};
+export const useClaudeCodeApiKeysControllerUpdateActiveLimits = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerUpdateActiveLimitsMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerUpdateActiveLimits(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>>
-    export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationBody = ClaudeCodeApiKeysControllerUpdateActiveLimitsBody
-    export type ClaudeCodeApiKeysControllerUpdateActiveLimitsMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerUpdateActiveLimits = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>, TError,{data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateActiveLimits>>,
-        TError,
-        {data: ClaudeCodeApiKeysControllerUpdateActiveLimitsBody},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerUpdateActiveLimitsMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerSetFailover = (
-    claudeCodeApiKeysControllerSetFailoverBody: ClaudeCodeApiKeysControllerSetFailoverBody,
- signal?: AbortSignal
+  claudeCodeApiKeysControllerSetFailoverBody: ClaudeCodeApiKeysControllerSetFailoverBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKeysControllerSetFailover200>(
-      {url: `/claude-code-api-keys/failover`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: claudeCodeApiKeysControllerSetFailoverBody, signal
-    },
-      );
-    }
-  
+  return mutator<ClaudeCodeApiKeysControllerSetFailover200>({
+    url: `/claude-code-api-keys/failover`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: claudeCodeApiKeysControllerSetFailoverBody,
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerSetFailoverMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerSetFailoverBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerSetFailoverBody },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerSetFailover"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerSetFailoverMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+    { data: ClaudeCodeApiKeysControllerSetFailoverBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerSetFailover'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerSetFailover(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerSetFailoverMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>
+>;
+export type ClaudeCodeApiKeysControllerSetFailoverMutationBody =
+  ClaudeCodeApiKeysControllerSetFailoverBody;
+export type ClaudeCodeApiKeysControllerSetFailoverMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, {data: ClaudeCodeApiKeysControllerSetFailoverBody}> = (props) => {
-          const {data} = props ?? {};
+export const useClaudeCodeApiKeysControllerSetFailover = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerSetFailoverBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerSetFailoverBody },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerSetFailoverMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerSetFailover(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerSetFailoverMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>>
-    export type ClaudeCodeApiKeysControllerSetFailoverMutationBody = ClaudeCodeApiKeysControllerSetFailoverBody
-    export type ClaudeCodeApiKeysControllerSetFailoverMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerSetFailover = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>, TError,{data: ClaudeCodeApiKeysControllerSetFailoverBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetFailover>>,
-        TError,
-        {data: ClaudeCodeApiKeysControllerSetFailoverBody},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerSetFailoverMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerGetFailover = (
-    
- signal?: AbortSignal
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKeysControllerGetFailover200>(
-      {url: `/claude-code-api-keys/failover`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+  return mutator<ClaudeCodeApiKeysControllerGetFailover200>({
+    url: `/claude-code-api-keys/failover`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getClaudeCodeApiKeysControllerGetFailoverQueryKey = () => {
-    return [
-    `/claude-code-api-keys/failover`
-    ] as const;
-    }
+  return [`/claude-code-api-keys/failover`] as const;
+};
 
-    
-export const getClaudeCodeApiKeysControllerGetFailoverQueryOptions = <TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData>, }
-) => {
+export const getClaudeCodeApiKeysControllerGetFailoverQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ??
+    getClaudeCodeApiKeysControllerGetFailoverQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerGetFailoverQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>
+  > = ({ signal }) => claudeCodeApiKeysControllerGetFailover(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>> = ({ signal }) => claudeCodeApiKeysControllerGetFailover(signal);
+export type ClaudeCodeApiKeysControllerGetFailoverQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>
+>;
+export type ClaudeCodeApiKeysControllerGetFailoverQueryError = unknown;
 
-      
+export function useClaudeCodeApiKeysControllerGetFailover<
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getClaudeCodeApiKeysControllerGetFailoverQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ClaudeCodeApiKeysControllerGetFailoverQueryResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>>
-export type ClaudeCodeApiKeysControllerGetFailoverQueryError = unknown
-
-
-
-export function useClaudeCodeApiKeysControllerGetFailover<TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetFailover>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getClaudeCodeApiKeysControllerGetFailoverQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const claudeCodeApiKeysControllerRefreshAllLimits = (
-    
- signal?: AbortSignal
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKey[]>(
-      {url: `/claude-code-api-keys/refresh-limits`, method: 'POST', signal
-    },
-      );
-    }
-  
+  return mutator<ClaudeCodeApiKey[]>({
+    url: `/claude-code-api-keys/refresh-limits`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerRefreshAllLimitsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerRefreshAllLimits"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerRefreshAllLimitsMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>, TError,void, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
+    void
+  > = () => {
+    return claudeCodeApiKeysControllerRefreshAllLimits();
+  };
 
-const mutationKey = ['claudeCodeApiKeysControllerRefreshAllLimits'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+  return { mutationFn, ...mutationOptions };
+};
 
-      
+export type ClaudeCodeApiKeysControllerRefreshAllLimitsMutationResult =
+  NonNullable<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>
+  >;
 
+export type ClaudeCodeApiKeysControllerRefreshAllLimitsMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>, void> = () => {
-          
+export const useClaudeCodeApiKeysControllerRefreshAllLimits = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerRefreshAllLimitsMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerRefreshAllLimits()
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerRefreshAllLimitsMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>>
-    
-    export type ClaudeCodeApiKeysControllerRefreshAllLimitsMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerRefreshAllLimits = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerRefreshAllLimits>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerRefreshAllLimitsMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerSetRotation = (
-    claudeCodeApiKeysControllerSetRotationBody: ClaudeCodeApiKeysControllerSetRotationBody,
- signal?: AbortSignal
+  claudeCodeApiKeysControllerSetRotationBody: ClaudeCodeApiKeysControllerSetRotationBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKeysControllerSetRotation200>(
-      {url: `/claude-code-api-keys/rotation`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: claudeCodeApiKeysControllerSetRotationBody, signal
-    },
-      );
-    }
-  
+  return mutator<ClaudeCodeApiKeysControllerSetRotation200>({
+    url: `/claude-code-api-keys/rotation`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: claudeCodeApiKeysControllerSetRotationBody,
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerSetRotationMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerSetRotationBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerSetRotationBody },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerSetRotation"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerSetRotationMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>, TError,{data: ClaudeCodeApiKeysControllerSetRotationBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>, TError,{data: ClaudeCodeApiKeysControllerSetRotationBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
+    { data: ClaudeCodeApiKeysControllerSetRotationBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerSetRotation'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerSetRotation(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerSetRotationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>
+>;
+export type ClaudeCodeApiKeysControllerSetRotationMutationBody =
+  ClaudeCodeApiKeysControllerSetRotationBody;
+export type ClaudeCodeApiKeysControllerSetRotationMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>, {data: ClaudeCodeApiKeysControllerSetRotationBody}> = (props) => {
-          const {data} = props ?? {};
+export const useClaudeCodeApiKeysControllerSetRotation = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerSetRotationBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerSetRotationBody },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerSetRotationMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerSetRotation(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerSetRotationMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>>
-    export type ClaudeCodeApiKeysControllerSetRotationMutationBody = ClaudeCodeApiKeysControllerSetRotationBody
-    export type ClaudeCodeApiKeysControllerSetRotationMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerSetRotation = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>, TError,{data: ClaudeCodeApiKeysControllerSetRotationBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerSetRotation>>,
-        TError,
-        {data: ClaudeCodeApiKeysControllerSetRotationBody},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerSetRotationMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerGetRotation = (
-    
- signal?: AbortSignal
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKeysControllerGetRotation200>(
-      {url: `/claude-code-api-keys/rotation`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+  return mutator<ClaudeCodeApiKeysControllerGetRotation200>({
+    url: `/claude-code-api-keys/rotation`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getClaudeCodeApiKeysControllerGetRotationQueryKey = () => {
-    return [
-    `/claude-code-api-keys/rotation`
-    ] as const;
-    }
+  return [`/claude-code-api-keys/rotation`] as const;
+};
 
-    
-export const getClaudeCodeApiKeysControllerGetRotationQueryOptions = <TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>, TError, TData>, }
-) => {
+export const getClaudeCodeApiKeysControllerGetRotationQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ??
+    getClaudeCodeApiKeysControllerGetRotationQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerGetRotationQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>
+  > = ({ signal }) => claudeCodeApiKeysControllerGetRotation(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>> = ({ signal }) => claudeCodeApiKeysControllerGetRotation(signal);
+export type ClaudeCodeApiKeysControllerGetRotationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>
+>;
+export type ClaudeCodeApiKeysControllerGetRotationQueryError = unknown;
 
-      
+export function useClaudeCodeApiKeysControllerGetRotation<
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions =
+    getClaudeCodeApiKeysControllerGetRotationQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ClaudeCodeApiKeysControllerGetRotationQueryResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>>
-export type ClaudeCodeApiKeysControllerGetRotationQueryError = unknown
-
-
-
-export function useClaudeCodeApiKeysControllerGetRotation<TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerGetRotation>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getClaudeCodeApiKeysControllerGetRotationQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const claudeCodeApiKeysControllerActivate = (
-    id: number,
- signal?: AbortSignal
+  id: number,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/claude-code-api-keys/${id}/activate`, method: 'POST', signal
-    },
-      );
-    }
-  
+  return mutator<unknown>({
+    url: `/claude-code-api-keys/${id}/activate`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerActivateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerActivate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerActivateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>, TError,{id: number}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerActivate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerActivate(id);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerActivateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>
+>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
+export type ClaudeCodeApiKeysControllerActivateMutationError = unknown;
 
-          return  claudeCodeApiKeysControllerActivate(id,)
-        }
+export const useClaudeCodeApiKeysControllerActivate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerActivateMutationOptions(options);
 
-        
+  return useMutation(mutationOptions);
+};
 
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerActivateMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>>
-    
-    export type ClaudeCodeApiKeysControllerActivateMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerActivate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerActivate>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerActivateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerUpdateById = (
-    id: number,
-    claudeCodeApiKeysControllerUpdateByIdBody: ClaudeCodeApiKeysControllerUpdateByIdBody,
- ) => {
-      
-      
-      return mutator<ClaudeCodeApiKey>(
-      {url: `/claude-code-api-keys/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: claudeCodeApiKeysControllerUpdateByIdBody
-    },
-      );
-    }
-  
+  id: number,
+  claudeCodeApiKeysControllerUpdateByIdBody: ClaudeCodeApiKeysControllerUpdateByIdBody,
+) => {
+  return mutator<ClaudeCodeApiKey>({
+    url: `/claude-code-api-keys/${id}`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: claudeCodeApiKeysControllerUpdateByIdBody,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerUpdateByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
+    TError,
+    { id: number; data: ClaudeCodeApiKeysControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
+  TError,
+  { id: number; data: ClaudeCodeApiKeysControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerUpdateById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerUpdateByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>, TError,{id: number;data: ClaudeCodeApiKeysControllerUpdateByIdBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>, TError,{id: number;data: ClaudeCodeApiKeysControllerUpdateByIdBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
+    { id: number; data: ClaudeCodeApiKeysControllerUpdateByIdBody }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerUpdateById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerUpdateById(id, data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerUpdateByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>
+>;
+export type ClaudeCodeApiKeysControllerUpdateByIdMutationBody =
+  ClaudeCodeApiKeysControllerUpdateByIdBody;
+export type ClaudeCodeApiKeysControllerUpdateByIdMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>, {id: number;data: ClaudeCodeApiKeysControllerUpdateByIdBody}> = (props) => {
-          const {id,data} = props ?? {};
+export const useClaudeCodeApiKeysControllerUpdateById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
+    TError,
+    { id: number; data: ClaudeCodeApiKeysControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
+  TError,
+  { id: number; data: ClaudeCodeApiKeysControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerUpdateByIdMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerUpdateById(id,data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerUpdateByIdMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>>
-    export type ClaudeCodeApiKeysControllerUpdateByIdMutationBody = ClaudeCodeApiKeysControllerUpdateByIdBody
-    export type ClaudeCodeApiKeysControllerUpdateByIdMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerUpdateById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>, TError,{id: number;data: ClaudeCodeApiKeysControllerUpdateByIdBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerUpdateById>>,
-        TError,
-        {id: number;data: ClaudeCodeApiKeysControllerUpdateByIdBody},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerUpdateByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerFindById = (
-    id: number,
- signal?: AbortSignal
+  id: number,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKey>(
-      {url: `/claude-code-api-keys/${id}`, method: 'GET', signal
-    },
-      );
-    }
-  
+  return mutator<ClaudeCodeApiKey>({
+    url: `/claude-code-api-keys/${id}`,
+    method: "GET",
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerFindByIdQueryKey = (id?: number) => {
+  return [`/claude-code-api-keys/${id}`] as const;
+};
 
-
-export const getClaudeCodeApiKeysControllerFindByIdQueryKey = (id?: number,) => {
-    return [
-    `/claude-code-api-keys/${id}`
-    ] as const;
-    }
-
-    
-export const getClaudeCodeApiKeysControllerFindByIdQueryOptions = <TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>, TError, TData>, }
+export const getClaudeCodeApiKeysControllerFindByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ??
+    getClaudeCodeApiKeysControllerFindByIdQueryKey(id);
 
-  const queryKey =  queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerFindByIdQueryKey(id);
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>
+  > = ({ signal }) => claudeCodeApiKeysControllerFindById(id, signal);
 
-  
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>> = ({ signal }) => claudeCodeApiKeysControllerFindById(id, signal);
+export type ClaudeCodeApiKeysControllerFindByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>
+>;
+export type ClaudeCodeApiKeysControllerFindByIdQueryError = unknown;
 
-      
+export function useClaudeCodeApiKeysControllerFindById<
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getClaudeCodeApiKeysControllerFindByIdQueryOptions(
+    id,
+    options,
+  );
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ClaudeCodeApiKeysControllerFindByIdQueryResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>>
-export type ClaudeCodeApiKeysControllerFindByIdQueryError = unknown
-
-
-
-export function useClaudeCodeApiKeysControllerFindById<TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>, TError = unknown>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFindById>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getClaudeCodeApiKeysControllerFindByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const claudeCodeApiKeysControllerDeleteById = (id: number) => {
+  return mutator<unknown>({
+    url: `/claude-code-api-keys/${id}`,
+    method: "DELETE",
+  });
+};
 
+export const getClaudeCodeApiKeysControllerDeleteByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerDeleteById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-export const claudeCodeApiKeysControllerDeleteById = (
-    id: number,
- ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/claude-code-api-keys/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
+    return claudeCodeApiKeysControllerDeleteById(id);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getClaudeCodeApiKeysControllerDeleteByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>, TError,{id: number}, TContext> => {
+export type ClaudeCodeApiKeysControllerDeleteByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>
+>;
 
-const mutationKey = ['claudeCodeApiKeysControllerDeleteById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export type ClaudeCodeApiKeysControllerDeleteByIdMutationError = unknown;
 
-      
+export const useClaudeCodeApiKeysControllerDeleteById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerDeleteByIdMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  claudeCodeApiKeysControllerDeleteById(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerDeleteByIdMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>>
-    
-    export type ClaudeCodeApiKeysControllerDeleteByIdMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerDeleteById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerDeleteById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerDeleteByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const claudeCodeApiKeysControllerCreate = (
-    claudeCodeApiKeysControllerCreateBody: ClaudeCodeApiKeysControllerCreateBody,
- signal?: AbortSignal
+  claudeCodeApiKeysControllerCreateBody: ClaudeCodeApiKeysControllerCreateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ClaudeCodeApiKey>(
-      {url: `/claude-code-api-keys`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: claudeCodeApiKeysControllerCreateBody, signal
-    },
-      );
-    }
-  
+  return mutator<ClaudeCodeApiKey>({
+    url: `/claude-code-api-keys`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: claudeCodeApiKeysControllerCreateBody,
+    signal,
+  });
+};
 
+export const getClaudeCodeApiKeysControllerCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerCreateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerCreateBody },
+  TContext
+> => {
+  const mutationKey = ["claudeCodeApiKeysControllerCreate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getClaudeCodeApiKeysControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>, TError,{data: ClaudeCodeApiKeysControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>, TError,{data: ClaudeCodeApiKeysControllerCreateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
+    { data: ClaudeCodeApiKeysControllerCreateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['claudeCodeApiKeysControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return claudeCodeApiKeysControllerCreate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ClaudeCodeApiKeysControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>
+>;
+export type ClaudeCodeApiKeysControllerCreateMutationBody =
+  ClaudeCodeApiKeysControllerCreateBody;
+export type ClaudeCodeApiKeysControllerCreateMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>, {data: ClaudeCodeApiKeysControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
+export const useClaudeCodeApiKeysControllerCreate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
+    TError,
+    { data: ClaudeCodeApiKeysControllerCreateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
+  TError,
+  { data: ClaudeCodeApiKeysControllerCreateBody },
+  TContext
+> => {
+  const mutationOptions =
+    getClaudeCodeApiKeysControllerCreateMutationOptions(options);
 
-          return  claudeCodeApiKeysControllerCreate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ClaudeCodeApiKeysControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>>
-    export type ClaudeCodeApiKeysControllerCreateMutationBody = ClaudeCodeApiKeysControllerCreateBody
-    export type ClaudeCodeApiKeysControllerCreateMutationError = unknown
-
-    export const useClaudeCodeApiKeysControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>, TError,{data: ClaudeCodeApiKeysControllerCreateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof claudeCodeApiKeysControllerCreate>>,
-        TError,
-        {data: ClaudeCodeApiKeysControllerCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getClaudeCodeApiKeysControllerCreateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const claudeCodeApiKeysControllerFind = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<ClaudeCodeApiKey[]>(
-      {url: `/claude-code-api-keys`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const claudeCodeApiKeysControllerFind = (signal?: AbortSignal) => {
+  return mutator<ClaudeCodeApiKey[]>({
+    url: `/claude-code-api-keys`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getClaudeCodeApiKeysControllerFindQueryKey = () => {
-    return [
-    `/claude-code-api-keys`
-    ] as const;
-    }
+  return [`/claude-code-api-keys`] as const;
+};
 
-    
-export const getClaudeCodeApiKeysControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>, TError, TData>, }
-) => {
+export const getClaudeCodeApiKeysControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerFindQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getClaudeCodeApiKeysControllerFindQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>
+  > = ({ signal }) => claudeCodeApiKeysControllerFind(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>> = ({ signal }) => claudeCodeApiKeysControllerFind(signal);
+export type ClaudeCodeApiKeysControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>
+>;
+export type ClaudeCodeApiKeysControllerFindQueryError = unknown;
 
-      
+export function useClaudeCodeApiKeysControllerFind<
+  TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getClaudeCodeApiKeysControllerFindQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ClaudeCodeApiKeysControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>>
-export type ClaudeCodeApiKeysControllerFindQueryError = unknown
-
-
-
-export function useClaudeCodeApiKeysControllerFind<TData = Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeCodeApiKeysControllerFind>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getClaudeCodeApiKeysControllerFindQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const claudeModelsControllerList = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<ClaudeModel[]>(
-      {url: `/claude-models`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const claudeModelsControllerList = (signal?: AbortSignal) => {
+  return mutator<ClaudeModel[]>({
+    url: `/claude-models`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getClaudeModelsControllerListQueryKey = () => {
-    return [
-    `/claude-models`
-    ] as const;
-    }
+  return [`/claude-models`] as const;
+};
 
-    
-export const getClaudeModelsControllerListQueryOptions = <TData = Awaited<ReturnType<typeof claudeModelsControllerList>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData>, }
-) => {
+export const getClaudeModelsControllerListQueryOptions = <
+  TData = Awaited<ReturnType<typeof claudeModelsControllerList>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeModelsControllerList>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getClaudeModelsControllerListQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getClaudeModelsControllerListQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof claudeModelsControllerList>>
+  > = ({ signal }) => claudeModelsControllerList(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof claudeModelsControllerList>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof claudeModelsControllerList>>> = ({ signal }) => claudeModelsControllerList(signal);
+export type ClaudeModelsControllerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof claudeModelsControllerList>>
+>;
+export type ClaudeModelsControllerListQueryError = unknown;
 
-      
+export function useClaudeModelsControllerList<
+  TData = Awaited<ReturnType<typeof claudeModelsControllerList>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof claudeModelsControllerList>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getClaudeModelsControllerListQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ClaudeModelsControllerListQueryResult = NonNullable<Awaited<ReturnType<typeof claudeModelsControllerList>>>
-export type ClaudeModelsControllerListQueryError = unknown
-
-
-
-export function useClaudeModelsControllerList<TData = Awaited<ReturnType<typeof claudeModelsControllerList>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof claudeModelsControllerList>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getClaudeModelsControllerListQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const projectCategoriesControllerUpdateById = (
-    id: number,
-    projectCategoriesControllerUpdateByIdBody: ProjectCategoriesControllerUpdateByIdBody,
- ) => {
-      
-      
-      return mutator<ProjectCategory>(
-      {url: `/project-categories/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: projectCategoriesControllerUpdateByIdBody
-    },
-      );
-    }
-  
+  id: number,
+  projectCategoriesControllerUpdateByIdBody: ProjectCategoriesControllerUpdateByIdBody,
+) => {
+  return mutator<ProjectCategory>({
+    url: `/project-categories/${id}`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: projectCategoriesControllerUpdateByIdBody,
+  });
+};
 
+export const getProjectCategoriesControllerUpdateByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+    TError,
+    { id: number; data: ProjectCategoriesControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+  TError,
+  { id: number; data: ProjectCategoriesControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationKey = ["projectCategoriesControllerUpdateById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getProjectCategoriesControllerUpdateByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+    { id: number; data: ProjectCategoriesControllerUpdateByIdBody }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-const mutationKey = ['projectCategoriesControllerUpdateById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return projectCategoriesControllerUpdateById(id, data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ProjectCategoriesControllerUpdateByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>
+>;
+export type ProjectCategoriesControllerUpdateByIdMutationBody =
+  ProjectCategoriesControllerUpdateByIdBody;
+export type ProjectCategoriesControllerUpdateByIdMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, {id: number;data: ProjectCategoriesControllerUpdateByIdBody}> = (props) => {
-          const {id,data} = props ?? {};
+export const useProjectCategoriesControllerUpdateById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+    TError,
+    { id: number; data: ProjectCategoriesControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
+  TError,
+  { id: number; data: ProjectCategoriesControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationOptions =
+    getProjectCategoriesControllerUpdateByIdMutationOptions(options);
 
-          return  projectCategoriesControllerUpdateById(id,data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
+export const projectCategoriesControllerDeleteById = (id: number) => {
+  return mutator<unknown>({
+    url: `/project-categories/${id}`,
+    method: "DELETE",
+  });
+};
 
+export const getProjectCategoriesControllerDeleteByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["projectCategoriesControllerDeleteById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-  return  { mutationFn, ...mutationOptions }}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-    export type ProjectCategoriesControllerUpdateByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>>
-    export type ProjectCategoriesControllerUpdateByIdMutationBody = ProjectCategoriesControllerUpdateByIdBody
-    export type ProjectCategoriesControllerUpdateByIdMutationError = unknown
+    return projectCategoriesControllerDeleteById(id);
+  };
 
-    export const useProjectCategoriesControllerUpdateById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>, TError,{id: number;data: ProjectCategoriesControllerUpdateByIdBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectCategoriesControllerUpdateById>>,
-        TError,
-        {id: number;data: ProjectCategoriesControllerUpdateByIdBody},
-        TContext
-      > => {
+  return { mutationFn, ...mutationOptions };
+};
 
-      const mutationOptions = getProjectCategoriesControllerUpdateByIdMutationOptions(options);
+export type ProjectCategoriesControllerDeleteByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>
+>;
 
-      return useMutation(mutationOptions);
-    }
-    
-export const projectCategoriesControllerDeleteById = (
-    id: number,
- ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/project-categories/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
+export type ProjectCategoriesControllerDeleteByIdMutationError = unknown;
 
+export const useProjectCategoriesControllerDeleteById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getProjectCategoriesControllerDeleteByIdMutationOptions(options);
 
-export const getProjectCategoriesControllerDeleteByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext> => {
+  return useMutation(mutationOptions);
+};
 
-const mutationKey = ['projectCategoriesControllerDeleteById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  projectCategoriesControllerDeleteById(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProjectCategoriesControllerDeleteByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>>
-    
-    export type ProjectCategoriesControllerDeleteByIdMutationError = unknown
-
-    export const useProjectCategoriesControllerDeleteById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectCategoriesControllerDeleteById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getProjectCategoriesControllerDeleteByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const projectCategoriesControllerCreate = (
-    projectCategoriesControllerCreateBody: ProjectCategoriesControllerCreateBody,
- signal?: AbortSignal
+  projectCategoriesControllerCreateBody: ProjectCategoriesControllerCreateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<ProjectCategory>(
-      {url: `/project-categories`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: projectCategoriesControllerCreateBody, signal
-    },
-      );
-    }
-  
+  return mutator<ProjectCategory>({
+    url: `/project-categories`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: projectCategoriesControllerCreateBody,
+    signal,
+  });
+};
 
+export const getProjectCategoriesControllerCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+    TError,
+    { data: ProjectCategoriesControllerCreateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+  TError,
+  { data: ProjectCategoriesControllerCreateBody },
+  TContext
+> => {
+  const mutationKey = ["projectCategoriesControllerCreate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getProjectCategoriesControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+    { data: ProjectCategoriesControllerCreateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['projectCategoriesControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return projectCategoriesControllerCreate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ProjectCategoriesControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectCategoriesControllerCreate>>
+>;
+export type ProjectCategoriesControllerCreateMutationBody =
+  ProjectCategoriesControllerCreateBody;
+export type ProjectCategoriesControllerCreateMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, {data: ProjectCategoriesControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
+export const useProjectCategoriesControllerCreate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+    TError,
+    { data: ProjectCategoriesControllerCreateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
+  TError,
+  { data: ProjectCategoriesControllerCreateBody },
+  TContext
+> => {
+  const mutationOptions =
+    getProjectCategoriesControllerCreateMutationOptions(options);
 
-          return  projectCategoriesControllerCreate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProjectCategoriesControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>>
-    export type ProjectCategoriesControllerCreateMutationBody = ProjectCategoriesControllerCreateBody
-    export type ProjectCategoriesControllerCreateMutationError = unknown
-
-    export const useProjectCategoriesControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectCategoriesControllerCreate>>, TError,{data: ProjectCategoriesControllerCreateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectCategoriesControllerCreate>>,
-        TError,
-        {data: ProjectCategoriesControllerCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getProjectCategoriesControllerCreateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const projectCategoriesControllerFind = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<ProjectCategory[]>(
-      {url: `/project-categories`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const projectCategoriesControllerFind = (signal?: AbortSignal) => {
+  return mutator<ProjectCategory[]>({
+    url: `/project-categories`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getProjectCategoriesControllerFindQueryKey = () => {
-    return [
-    `/project-categories`
-    ] as const;
-    }
+  return [`/project-categories`] as const;
+};
 
-    
-export const getProjectCategoriesControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData>, }
-) => {
+export const getProjectCategoriesControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerFind>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getProjectCategoriesControllerFindQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getProjectCategoriesControllerFindQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof projectCategoriesControllerFind>>
+  > = ({ signal }) => projectCategoriesControllerFind(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof projectCategoriesControllerFind>>> = ({ signal }) => projectCategoriesControllerFind(signal);
+export type ProjectCategoriesControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof projectCategoriesControllerFind>>
+>;
+export type ProjectCategoriesControllerFindQueryError = unknown;
 
-      
+export function useProjectCategoriesControllerFind<
+  TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof projectCategoriesControllerFind>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getProjectCategoriesControllerFindQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ProjectCategoriesControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof projectCategoriesControllerFind>>>
-export type ProjectCategoriesControllerFindQueryError = unknown
-
-
-
-export function useProjectCategoriesControllerFind<TData = Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectCategoriesControllerFind>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getProjectCategoriesControllerFindQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const projectsControllerUpdateById = (
-    id: number,
-    projectsControllerUpdateByIdBody: ProjectsControllerUpdateByIdBody,
- ) => {
-      
-      
-      return mutator<Project>(
-      {url: `/projects/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: projectsControllerUpdateByIdBody
-    },
-      );
-    }
-  
+  id: number,
+  projectsControllerUpdateByIdBody: ProjectsControllerUpdateByIdBody,
+) => {
+  return mutator<Project>({
+    url: `/projects/${id}`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: projectsControllerUpdateByIdBody,
+  });
+};
 
+export const getProjectsControllerUpdateByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerUpdateById>>,
+    TError,
+    { id: number; data: ProjectsControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectsControllerUpdateById>>,
+  TError,
+  { id: number; data: ProjectsControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationKey = ["projectsControllerUpdateById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getProjectsControllerUpdateByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerUpdateById>>, TError,{id: number;data: ProjectsControllerUpdateByIdBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectsControllerUpdateById>>, TError,{id: number;data: ProjectsControllerUpdateByIdBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectsControllerUpdateById>>,
+    { id: number; data: ProjectsControllerUpdateByIdBody }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-const mutationKey = ['projectsControllerUpdateById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return projectsControllerUpdateById(id, data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ProjectsControllerUpdateByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectsControllerUpdateById>>
+>;
+export type ProjectsControllerUpdateByIdMutationBody =
+  ProjectsControllerUpdateByIdBody;
+export type ProjectsControllerUpdateByIdMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectsControllerUpdateById>>, {id: number;data: ProjectsControllerUpdateByIdBody}> = (props) => {
-          const {id,data} = props ?? {};
+export const useProjectsControllerUpdateById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerUpdateById>>,
+    TError,
+    { id: number; data: ProjectsControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectsControllerUpdateById>>,
+  TError,
+  { id: number; data: ProjectsControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationOptions =
+    getProjectsControllerUpdateByIdMutationOptions(options);
 
-          return  projectsControllerUpdateById(id,data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProjectsControllerUpdateByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectsControllerUpdateById>>>
-    export type ProjectsControllerUpdateByIdMutationBody = ProjectsControllerUpdateByIdBody
-    export type ProjectsControllerUpdateByIdMutationError = unknown
-
-    export const useProjectsControllerUpdateById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerUpdateById>>, TError,{id: number;data: ProjectsControllerUpdateByIdBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectsControllerUpdateById>>,
-        TError,
-        {id: number;data: ProjectsControllerUpdateByIdBody},
-        TContext
-      > => {
-
-      const mutationOptions = getProjectsControllerUpdateByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const projectsControllerFindById = (
-    id: number,
- signal?: AbortSignal
+  id: number,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<Project>(
-      {url: `/projects/${id}`, method: 'GET', signal
-    },
-      );
-    }
-  
+  return mutator<Project>({ url: `/projects/${id}`, method: "GET", signal });
+};
 
+export const getProjectsControllerFindByIdQueryKey = (id?: number) => {
+  return [`/projects/${id}`] as const;
+};
 
-
-export const getProjectsControllerFindByIdQueryKey = (id?: number,) => {
-    return [
-    `/projects/${id}`
-    ] as const;
-    }
-
-    
-export const getProjectsControllerFindByIdQueryOptions = <TData = Awaited<ReturnType<typeof projectsControllerFindById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFindById>>, TError, TData>, }
+export const getProjectsControllerFindByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof projectsControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof projectsControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getProjectsControllerFindByIdQueryKey(id);
 
-  const queryKey =  queryOptions?.queryKey ?? getProjectsControllerFindByIdQueryKey(id);
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof projectsControllerFindById>>
+  > = ({ signal }) => projectsControllerFindById(id, signal);
 
-  
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof projectsControllerFindById>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof projectsControllerFindById>>> = ({ signal }) => projectsControllerFindById(id, signal);
+export type ProjectsControllerFindByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof projectsControllerFindById>>
+>;
+export type ProjectsControllerFindByIdQueryError = unknown;
 
-      
+export function useProjectsControllerFindById<
+  TData = Awaited<ReturnType<typeof projectsControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof projectsControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getProjectsControllerFindByIdQueryOptions(id, options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFindById>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ProjectsControllerFindByIdQueryResult = NonNullable<Awaited<ReturnType<typeof projectsControllerFindById>>>
-export type ProjectsControllerFindByIdQueryError = unknown
-
-
-
-export function useProjectsControllerFindById<TData = Awaited<ReturnType<typeof projectsControllerFindById>>, TError = unknown>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFindById>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getProjectsControllerFindByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const projectsControllerDeleteById = (id: number) => {
+  return mutator<unknown>({ url: `/projects/${id}`, method: "DELETE" });
+};
 
+export const getProjectsControllerDeleteByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectsControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["projectsControllerDeleteById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectsControllerDeleteById>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-export const projectsControllerDeleteById = (
-    id: number,
- ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/projects/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
+    return projectsControllerDeleteById(id);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getProjectsControllerDeleteByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerDeleteById>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectsControllerDeleteById>>, TError,{id: number}, TContext> => {
+export type ProjectsControllerDeleteByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectsControllerDeleteById>>
+>;
 
-const mutationKey = ['projectsControllerDeleteById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export type ProjectsControllerDeleteByIdMutationError = unknown;
 
-      
+export const useProjectsControllerDeleteById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectsControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getProjectsControllerDeleteByIdMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectsControllerDeleteById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  projectsControllerDeleteById(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProjectsControllerDeleteByIdMutationResult = NonNullable<Awaited<ReturnType<typeof projectsControllerDeleteById>>>
-    
-    export type ProjectsControllerDeleteByIdMutationError = unknown
-
-    export const useProjectsControllerDeleteById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerDeleteById>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectsControllerDeleteById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getProjectsControllerDeleteByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const projectsControllerCreate = (
-    projectsControllerCreateBody: ProjectsControllerCreateBody,
- signal?: AbortSignal
+  projectsControllerCreateBody: ProjectsControllerCreateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<Project>(
-      {url: `/projects`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: projectsControllerCreateBody, signal
-    },
-      );
-    }
-  
+  return mutator<Project>({
+    url: `/projects`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: projectsControllerCreateBody,
+    signal,
+  });
+};
 
+export const getProjectsControllerCreateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerCreate>>,
+    TError,
+    { data: ProjectsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof projectsControllerCreate>>,
+  TError,
+  { data: ProjectsControllerCreateBody },
+  TContext
+> => {
+  const mutationKey = ["projectsControllerCreate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getProjectsControllerCreateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerCreate>>, TError,{data: ProjectsControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof projectsControllerCreate>>, TError,{data: ProjectsControllerCreateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof projectsControllerCreate>>,
+    { data: ProjectsControllerCreateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['projectsControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return projectsControllerCreate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ProjectsControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof projectsControllerCreate>>
+>;
+export type ProjectsControllerCreateMutationBody = ProjectsControllerCreateBody;
+export type ProjectsControllerCreateMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof projectsControllerCreate>>, {data: ProjectsControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
+export const useProjectsControllerCreate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof projectsControllerCreate>>,
+    TError,
+    { data: ProjectsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof projectsControllerCreate>>,
+  TError,
+  { data: ProjectsControllerCreateBody },
+  TContext
+> => {
+  const mutationOptions = getProjectsControllerCreateMutationOptions(options);
 
-          return  projectsControllerCreate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ProjectsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof projectsControllerCreate>>>
-    export type ProjectsControllerCreateMutationBody = ProjectsControllerCreateBody
-    export type ProjectsControllerCreateMutationError = unknown
-
-    export const useProjectsControllerCreate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof projectsControllerCreate>>, TError,{data: ProjectsControllerCreateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof projectsControllerCreate>>,
-        TError,
-        {data: ProjectsControllerCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getProjectsControllerCreateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const projectsControllerFind = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<Project[]>(
-      {url: `/projects`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const projectsControllerFind = (signal?: AbortSignal) => {
+  return mutator<Project[]>({ url: `/projects`, method: "GET", signal });
+};
 
 export const getProjectsControllerFindQueryKey = () => {
-    return [
-    `/projects`
-    ] as const;
-    }
+  return [`/projects`] as const;
+};
 
-    
-export const getProjectsControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof projectsControllerFind>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFind>>, TError, TData>, }
-) => {
+export const getProjectsControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof projectsControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof projectsControllerFind>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getProjectsControllerFindQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getProjectsControllerFindQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof projectsControllerFind>>
+  > = ({ signal }) => projectsControllerFind(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof projectsControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof projectsControllerFind>>> = ({ signal }) => projectsControllerFind(signal);
+export type ProjectsControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof projectsControllerFind>>
+>;
+export type ProjectsControllerFindQueryError = unknown;
 
-      
+export function useProjectsControllerFind<
+  TData = Awaited<ReturnType<typeof projectsControllerFind>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof projectsControllerFind>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getProjectsControllerFindQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFind>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type ProjectsControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof projectsControllerFind>>>
-export type ProjectsControllerFindQueryError = unknown
-
-
-
-export function useProjectsControllerFind<TData = Awaited<ReturnType<typeof projectsControllerFind>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof projectsControllerFind>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getProjectsControllerFindQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const pipelineEditControllerApply = (
-    pipelineEditControllerApplyBody: PipelineEditControllerApplyBody,
- signal?: AbortSignal
+  pipelineEditControllerApplyBody: PipelineEditControllerApplyBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<PipelineEditControllerApply200>(
-      {url: `/prompts/apply-edit`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: pipelineEditControllerApplyBody, signal
-    },
-      );
-    }
-  
+  return mutator<PipelineEditControllerApply200>({
+    url: `/prompts/apply-edit`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: pipelineEditControllerApplyBody,
+    signal,
+  });
+};
 
+export const getPipelineEditControllerApplyMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+    TError,
+    { data: PipelineEditControllerApplyBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+  TError,
+  { data: PipelineEditControllerApplyBody },
+  TContext
+> => {
+  const mutationKey = ["pipelineEditControllerApply"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getPipelineEditControllerApplyMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+    { data: PipelineEditControllerApplyBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['pipelineEditControllerApply'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return pipelineEditControllerApply(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PipelineEditControllerApplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pipelineEditControllerApply>>
+>;
+export type PipelineEditControllerApplyMutationBody =
+  PipelineEditControllerApplyBody;
+export type PipelineEditControllerApplyMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineEditControllerApply>>, {data: PipelineEditControllerApplyBody}> = (props) => {
-          const {data} = props ?? {};
+export const usePipelineEditControllerApply = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+    TError,
+    { data: PipelineEditControllerApplyBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof pipelineEditControllerApply>>,
+  TError,
+  { data: PipelineEditControllerApplyBody },
+  TContext
+> => {
+  const mutationOptions =
+    getPipelineEditControllerApplyMutationOptions(options);
 
-          return  pipelineEditControllerApply(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
+export const promptsControllerExecuteDrafts = (signal?: AbortSignal) => {
+  return mutator<PromptsControllerExecuteDrafts200>({
+    url: `/prompts/execute-drafts`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getPromptsControllerExecuteDraftsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["promptsControllerExecuteDrafts"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-  return  { mutationFn, ...mutationOptions }}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
+    void
+  > = () => {
+    return promptsControllerExecuteDrafts();
+  };
 
-    export type PipelineEditControllerApplyMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineEditControllerApply>>>
-    export type PipelineEditControllerApplyMutationBody = PipelineEditControllerApplyBody
-    export type PipelineEditControllerApplyMutationError = unknown
+  return { mutationFn, ...mutationOptions };
+};
 
-    export const usePipelineEditControllerApply = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerApply>>, TError,{data: PipelineEditControllerApplyBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof pipelineEditControllerApply>>,
-        TError,
-        {data: PipelineEditControllerApplyBody},
-        TContext
-      > => {
+export type PromptsControllerExecuteDraftsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>
+>;
 
-      const mutationOptions = getPipelineEditControllerApplyMutationOptions(options);
+export type PromptsControllerExecuteDraftsMutationError = unknown;
 
-      return useMutation(mutationOptions);
-    }
-    
-export const promptsControllerExecuteDrafts = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<PromptsControllerExecuteDrafts200>(
-      {url: `/prompts/execute-drafts`, method: 'POST', signal
-    },
-      );
-    }
-  
+export const usePromptsControllerExecuteDrafts = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions =
+    getPromptsControllerExecuteDraftsMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-export const getPromptsControllerExecuteDraftsMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>, TError,void, TContext> => {
-
-const mutationKey = ['promptsControllerExecuteDrafts'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>, void> = () => {
-          
-
-          return  promptsControllerExecuteDrafts()
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PromptsControllerExecuteDraftsMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>>
-    
-    export type PromptsControllerExecuteDraftsMutationError = unknown
-
-    export const usePromptsControllerExecuteDrafts = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof promptsControllerExecuteDrafts>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getPromptsControllerExecuteDraftsMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const pipelineControllerGenerate = (
-    pipelineControllerGenerateBody: PipelineControllerGenerateBody,
- signal?: AbortSignal
+  pipelineControllerGenerateBody: PipelineControllerGenerateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<PipelineControllerGenerate200>(
-      {url: `/prompts/generate-pipeline`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: pipelineControllerGenerateBody, signal
-    },
-      );
-    }
-  
+  return mutator<PipelineControllerGenerate200>({
+    url: `/prompts/generate-pipeline`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: pipelineControllerGenerateBody,
+    signal,
+  });
+};
 
+export const getPipelineControllerGenerateMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+    TError,
+    { data: PipelineControllerGenerateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+  TError,
+  { data: PipelineControllerGenerateBody },
+  TContext
+> => {
+  const mutationKey = ["pipelineControllerGenerate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getPipelineControllerGenerateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+    { data: PipelineControllerGenerateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['pipelineControllerGenerate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return pipelineControllerGenerate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PipelineControllerGenerateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pipelineControllerGenerate>>
+>;
+export type PipelineControllerGenerateMutationBody =
+  PipelineControllerGenerateBody;
+export type PipelineControllerGenerateMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineControllerGenerate>>, {data: PipelineControllerGenerateBody}> = (props) => {
-          const {data} = props ?? {};
+export const usePipelineControllerGenerate = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+    TError,
+    { data: PipelineControllerGenerateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof pipelineControllerGenerate>>,
+  TError,
+  { data: PipelineControllerGenerateBody },
+  TContext
+> => {
+  const mutationOptions = getPipelineControllerGenerateMutationOptions(options);
 
-          return  pipelineControllerGenerate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PipelineControllerGenerateMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineControllerGenerate>>>
-    export type PipelineControllerGenerateMutationBody = PipelineControllerGenerateBody
-    export type PipelineControllerGenerateMutationError = unknown
-
-    export const usePipelineControllerGenerate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineControllerGenerate>>, TError,{data: PipelineControllerGenerateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof pipelineControllerGenerate>>,
-        TError,
-        {data: PipelineControllerGenerateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getPipelineControllerGenerateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const promptsControllerNext = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<PromptsControllerNext200>(
-      {url: `/prompts/next`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const promptsControllerNext = (signal?: AbortSignal) => {
+  return mutator<PromptsControllerNext200>({
+    url: `/prompts/next`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getPromptsControllerNextQueryKey = () => {
-    return [
-    `/prompts/next`
-    ] as const;
-    }
+  return [`/prompts/next`] as const;
+};
 
-    
-export const getPromptsControllerNextQueryOptions = <TData = Awaited<ReturnType<typeof promptsControllerNext>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerNext>>, TError, TData>, }
-) => {
+export const getPromptsControllerNextQueryOptions = <
+  TData = Awaited<ReturnType<typeof promptsControllerNext>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof promptsControllerNext>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getPromptsControllerNextQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getPromptsControllerNextQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof promptsControllerNext>>
+  > = ({ signal }) => promptsControllerNext(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof promptsControllerNext>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof promptsControllerNext>>> = ({ signal }) => promptsControllerNext(signal);
+export type PromptsControllerNextQueryResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerNext>>
+>;
+export type PromptsControllerNextQueryError = unknown;
 
-      
+export function usePromptsControllerNext<
+  TData = Awaited<ReturnType<typeof promptsControllerNext>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof promptsControllerNext>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getPromptsControllerNextQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promptsControllerNext>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type PromptsControllerNextQueryResult = NonNullable<Awaited<ReturnType<typeof promptsControllerNext>>>
-export type PromptsControllerNextQueryError = unknown
-
-
-
-export function usePromptsControllerNext<TData = Awaited<ReturnType<typeof promptsControllerNext>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerNext>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getPromptsControllerNextQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const pipelineEditControllerPlan = (
-    pipelineEditControllerPlanBody: PipelineEditControllerPlanBody,
- signal?: AbortSignal
+  pipelineEditControllerPlanBody: PipelineEditControllerPlanBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<PipelineEditControllerPlan200>(
-      {url: `/prompts/plan-edit`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: pipelineEditControllerPlanBody, signal
-    },
-      );
-    }
-  
+  return mutator<PipelineEditControllerPlan200>({
+    url: `/prompts/plan-edit`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: pipelineEditControllerPlanBody,
+    signal,
+  });
+};
 
+export const getPipelineEditControllerPlanMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+    TError,
+    { data: PipelineEditControllerPlanBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+  TError,
+  { data: PipelineEditControllerPlanBody },
+  TContext
+> => {
+  const mutationKey = ["pipelineEditControllerPlan"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getPipelineEditControllerPlanMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+    { data: PipelineEditControllerPlanBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['pipelineEditControllerPlan'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return pipelineEditControllerPlan(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PipelineEditControllerPlanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pipelineEditControllerPlan>>
+>;
+export type PipelineEditControllerPlanMutationBody =
+  PipelineEditControllerPlanBody;
+export type PipelineEditControllerPlanMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, {data: PipelineEditControllerPlanBody}> = (props) => {
-          const {data} = props ?? {};
+export const usePipelineEditControllerPlan = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+    TError,
+    { data: PipelineEditControllerPlanBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
+  TError,
+  { data: PipelineEditControllerPlanBody },
+  TContext
+> => {
+  const mutationOptions = getPipelineEditControllerPlanMutationOptions(options);
 
-          return  pipelineEditControllerPlan(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PipelineEditControllerPlanMutationResult = NonNullable<Awaited<ReturnType<typeof pipelineEditControllerPlan>>>
-    export type PipelineEditControllerPlanMutationBody = PipelineEditControllerPlanBody
-    export type PipelineEditControllerPlanMutationError = unknown
-
-    export const usePipelineEditControllerPlan = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof pipelineEditControllerPlan>>, TError,{data: PipelineEditControllerPlanBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof pipelineEditControllerPlan>>,
-        TError,
-        {data: PipelineEditControllerPlanBody},
-        TContext
-      > => {
-
-      const mutationOptions = getPipelineEditControllerPlanMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const promptsControllerRestorePrompt = (
-    id: number,
- signal?: AbortSignal
+  id: number,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/prompts/${id}/restore`, method: 'POST', signal
-    },
-      );
-    }
-  
+  return mutator<unknown>({
+    url: `/prompts/${id}/restore`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getPromptsControllerRestorePromptMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["promptsControllerRestorePrompt"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getPromptsControllerRestorePromptMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerRestorePrompt>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerRestorePrompt>>, TError,{id: number}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-const mutationKey = ['promptsControllerRestorePrompt'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return promptsControllerRestorePrompt(id);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PromptsControllerRestorePromptMutationResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerRestorePrompt>>
+>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promptsControllerRestorePrompt>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
+export type PromptsControllerRestorePromptMutationError = unknown;
 
-          return  promptsControllerRestorePrompt(id,)
-        }
+export const usePromptsControllerRestorePrompt = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getPromptsControllerRestorePromptMutationOptions(options);
 
-        
+  return useMutation(mutationOptions);
+};
 
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PromptsControllerRestorePromptMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerRestorePrompt>>>
-    
-    export type PromptsControllerRestorePromptMutationError = unknown
-
-    export const usePromptsControllerRestorePrompt = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerRestorePrompt>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof promptsControllerRestorePrompt>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getPromptsControllerRestorePromptMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const promptsControllerUpdateById = (
-    id: number,
-    promptsControllerUpdateByIdBody: PromptsControllerUpdateByIdBody,
- ) => {
-      
-      
-      return mutator<PromptsControllerUpdateById200>(
-      {url: `/prompts/${id}`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: promptsControllerUpdateByIdBody
-    },
-      );
-    }
-  
-
-
-export const getPromptsControllerUpdateByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerUpdateById>>, TError,{id: number;data: PromptsControllerUpdateByIdBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerUpdateById>>, TError,{id: number;data: PromptsControllerUpdateByIdBody}, TContext> => {
-
-const mutationKey = ['promptsControllerUpdateById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promptsControllerUpdateById>>, {id: number;data: PromptsControllerUpdateByIdBody}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  promptsControllerUpdateById(id,data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PromptsControllerUpdateByIdMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerUpdateById>>>
-    export type PromptsControllerUpdateByIdMutationBody = PromptsControllerUpdateByIdBody
-    export type PromptsControllerUpdateByIdMutationError = unknown
-
-    export const usePromptsControllerUpdateById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerUpdateById>>, TError,{id: number;data: PromptsControllerUpdateByIdBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof promptsControllerUpdateById>>,
-        TError,
-        {id: number;data: PromptsControllerUpdateByIdBody},
-        TContext
-      > => {
-
-      const mutationOptions = getPromptsControllerUpdateByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const promptsControllerFindById = (
-    id: number,
- signal?: AbortSignal
+  id: number,
+  promptsControllerUpdateByIdBody: PromptsControllerUpdateByIdBody,
 ) => {
-      
-      
-      return mutator<PromptsControllerFindById200>(
-      {url: `/prompts/${id}`, method: 'GET', signal
-    },
-      );
-    }
-  
+  return mutator<PromptsControllerUpdateById200>({
+    url: `/prompts/${id}`,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    data: promptsControllerUpdateByIdBody,
+  });
+};
 
+export const getPromptsControllerUpdateByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerUpdateById>>,
+    TError,
+    { id: number; data: PromptsControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof promptsControllerUpdateById>>,
+  TError,
+  { id: number; data: PromptsControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationKey = ["promptsControllerUpdateById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof promptsControllerUpdateById>>,
+    { id: number; data: PromptsControllerUpdateByIdBody }
+  > = (props) => {
+    const { id, data } = props ?? {};
 
-export const getPromptsControllerFindByIdQueryKey = (id?: number,) => {
-    return [
-    `/prompts/${id}`
-    ] as const;
-    }
+    return promptsControllerUpdateById(id, data);
+  };
 
-    
-export const getPromptsControllerFindByIdQueryOptions = <TData = Awaited<ReturnType<typeof promptsControllerFindById>>, TError = unknown>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFindById>>, TError, TData>, }
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PromptsControllerUpdateByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerUpdateById>>
+>;
+export type PromptsControllerUpdateByIdMutationBody =
+  PromptsControllerUpdateByIdBody;
+export type PromptsControllerUpdateByIdMutationError = unknown;
+
+export const usePromptsControllerUpdateById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerUpdateById>>,
+    TError,
+    { id: number; data: PromptsControllerUpdateByIdBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof promptsControllerUpdateById>>,
+  TError,
+  { id: number; data: PromptsControllerUpdateByIdBody },
+  TContext
+> => {
+  const mutationOptions =
+    getPromptsControllerUpdateByIdMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+export const promptsControllerFindById = (id: number, signal?: AbortSignal) => {
+  return mutator<PromptsControllerFindById200>({
+    url: `/prompts/${id}`,
+    method: "GET",
+    signal,
+  });
+};
+
+export const getPromptsControllerFindByIdQueryKey = (id?: number) => {
+  return [`/prompts/${id}`] as const;
+};
+
+export const getPromptsControllerFindByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof promptsControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof promptsControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
 ) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getPromptsControllerFindByIdQueryKey(id);
 
-  const queryKey =  queryOptions?.queryKey ?? getPromptsControllerFindByIdQueryKey(id);
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof promptsControllerFindById>>
+  > = ({ signal }) => promptsControllerFindById(id, signal);
 
-  
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof promptsControllerFindById>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof promptsControllerFindById>>> = ({ signal }) => promptsControllerFindById(id, signal);
+export type PromptsControllerFindByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerFindById>>
+>;
+export type PromptsControllerFindByIdQueryError = unknown;
 
-      
+export function usePromptsControllerFindById<
+  TData = Awaited<ReturnType<typeof promptsControllerFindById>>,
+  TError = unknown,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof promptsControllerFindById>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getPromptsControllerFindByIdQueryOptions(id, options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFindById>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type PromptsControllerFindByIdQueryResult = NonNullable<Awaited<ReturnType<typeof promptsControllerFindById>>>
-export type PromptsControllerFindByIdQueryError = unknown
-
-
-
-export function usePromptsControllerFindById<TData = Awaited<ReturnType<typeof promptsControllerFindById>>, TError = unknown>(
- id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFindById>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getPromptsControllerFindByIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const promptsControllerDeleteById = (id: number) => {
+  return mutator<unknown>({ url: `/prompts/${id}`, method: "DELETE" });
+};
 
+export const getPromptsControllerDeleteByIdMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof promptsControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["promptsControllerDeleteById"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof promptsControllerDeleteById>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
 
-export const promptsControllerDeleteById = (
-    id: number,
- ) => {
-      
-      
-      return mutator<unknown>(
-      {url: `/prompts/${id}`, method: 'DELETE'
-    },
-      );
-    }
-  
+    return promptsControllerDeleteById(id);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getPromptsControllerDeleteByIdMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerDeleteById>>, TError,{id: number}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerDeleteById>>, TError,{id: number}, TContext> => {
+export type PromptsControllerDeleteByIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerDeleteById>>
+>;
 
-const mutationKey = ['promptsControllerDeleteById'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export type PromptsControllerDeleteByIdMutationError = unknown;
 
-      
+export const usePromptsControllerDeleteById = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerDeleteById>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof promptsControllerDeleteById>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationOptions =
+    getPromptsControllerDeleteByIdMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promptsControllerDeleteById>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
-
-          return  promptsControllerDeleteById(id,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PromptsControllerDeleteByIdMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerDeleteById>>>
-    
-    export type PromptsControllerDeleteByIdMutationError = unknown
-
-    export const usePromptsControllerDeleteById = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerDeleteById>>, TError,{id: number}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof promptsControllerDeleteById>>,
-        TError,
-        {id: number},
-        TContext
-      > => {
-
-      const mutationOptions = getPromptsControllerDeleteByIdMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const promptsControllerCreate = (
-    promptsControllerCreateBody: PromptsControllerCreateBody,
- signal?: AbortSignal
+  promptsControllerCreateBody: PromptsControllerCreateBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<PromptsControllerCreate201>(
-      {url: `/prompts`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: promptsControllerCreateBody, signal
-    },
-      );
-    }
-  
+  return mutator<PromptsControllerCreate201>({
+    url: `/prompts`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: promptsControllerCreateBody,
+    signal,
+  });
+};
 
+export const getPromptsControllerCreateMutationOptions = <
+  TError = PromptsControllerCreate422,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerCreate>>,
+    TError,
+    { data: PromptsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof promptsControllerCreate>>,
+  TError,
+  { data: PromptsControllerCreateBody },
+  TContext
+> => {
+  const mutationKey = ["promptsControllerCreate"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getPromptsControllerCreateMutationOptions = <TError = PromptsControllerCreate422,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof promptsControllerCreate>>,
+    { data: PromptsControllerCreateBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['promptsControllerCreate'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return promptsControllerCreate(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type PromptsControllerCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerCreate>>
+>;
+export type PromptsControllerCreateMutationBody = PromptsControllerCreateBody;
+export type PromptsControllerCreateMutationError = PromptsControllerCreate422;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof promptsControllerCreate>>, {data: PromptsControllerCreateBody}> = (props) => {
-          const {data} = props ?? {};
+export const usePromptsControllerCreate = <
+  TError = PromptsControllerCreate422,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof promptsControllerCreate>>,
+    TError,
+    { data: PromptsControllerCreateBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof promptsControllerCreate>>,
+  TError,
+  { data: PromptsControllerCreateBody },
+  TContext
+> => {
+  const mutationOptions = getPromptsControllerCreateMutationOptions(options);
 
-          return  promptsControllerCreate(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PromptsControllerCreateMutationResult = NonNullable<Awaited<ReturnType<typeof promptsControllerCreate>>>
-    export type PromptsControllerCreateMutationBody = PromptsControllerCreateBody
-    export type PromptsControllerCreateMutationError = PromptsControllerCreate422
-
-    export const usePromptsControllerCreate = <TError = PromptsControllerCreate422,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof promptsControllerCreate>>, TError,{data: PromptsControllerCreateBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof promptsControllerCreate>>,
-        TError,
-        {data: PromptsControllerCreateBody},
-        TContext
-      > => {
-
-      const mutationOptions = getPromptsControllerCreateMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const promptsControllerFind = (
-    params?: PromptsControllerFindParams,
- signal?: AbortSignal
+  params?: PromptsControllerFindParams,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<Prompt[]>(
-      {url: `/prompts`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-  
+  return mutator<Prompt[]>({ url: `/prompts`, method: "GET", params, signal });
+};
 
-
-
-export const getPromptsControllerFindQueryKey = (params?: PromptsControllerFindParams,) => {
-    return [
-    `/prompts`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getPromptsControllerFindQueryOptions = <TData = Awaited<ReturnType<typeof promptsControllerFind>>, TError = unknown>(params?: PromptsControllerFindParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFind>>, TError, TData>, }
+export const getPromptsControllerFindQueryKey = (
+  params?: PromptsControllerFindParams,
 ) => {
+  return [`/prompts`, ...(params ? [params] : [])] as const;
+};
 
-const {query: queryOptions} = options ?? {};
+export const getPromptsControllerFindQueryOptions = <
+  TData = Awaited<ReturnType<typeof promptsControllerFind>>,
+  TError = unknown,
+>(
+  params?: PromptsControllerFindParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof promptsControllerFind>>,
+      TError,
+      TData
+    >;
+  },
+) => {
+  const { query: queryOptions } = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getPromptsControllerFindQueryKey(params);
+  const queryKey =
+    queryOptions?.queryKey ?? getPromptsControllerFindQueryKey(params);
 
-  
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof promptsControllerFind>>
+  > = ({ signal }) => promptsControllerFind(params, signal);
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof promptsControllerFind>>> = ({ signal }) => promptsControllerFind(params, signal);
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof promptsControllerFind>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-      
+export type PromptsControllerFindQueryResult = NonNullable<
+  Awaited<ReturnType<typeof promptsControllerFind>>
+>;
+export type PromptsControllerFindQueryError = unknown;
 
-      
+export function usePromptsControllerFind<
+  TData = Awaited<ReturnType<typeof promptsControllerFind>>,
+  TError = unknown,
+>(
+  params?: PromptsControllerFindParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof promptsControllerFind>>,
+      TError,
+      TData
+    >;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getPromptsControllerFindQueryOptions(params, options);
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFind>>, TError, TData> & { queryKey: QueryKey }
-}
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-export type PromptsControllerFindQueryResult = NonNullable<Awaited<ReturnType<typeof promptsControllerFind>>>
-export type PromptsControllerFindQueryError = unknown
-
-
-
-export function usePromptsControllerFind<TData = Awaited<ReturnType<typeof promptsControllerFind>>, TError = unknown>(
- params?: PromptsControllerFindParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof promptsControllerFind>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getPromptsControllerFindQueryOptions(params,options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const queueQuestionsControllerAnswer = (
+  promptId: string,
+  questionAnswerBody: QuestionAnswerBody,
+  signal?: AbortSignal,
+) => {
+  return mutator<QuestionAnswerResult>({
+    url: `/queue/questions/${promptId}/answer`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: questionAnswerBody,
+    signal,
+  });
+};
 
+export const getQueueQuestionsControllerAnswerMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>,
+    TError,
+    { promptId: string; data: QuestionAnswerBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>,
+  TError,
+  { promptId: string; data: QuestionAnswerBody },
+  TContext
+> => {
+  const mutationKey = ["queueQuestionsControllerAnswer"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>,
+    { promptId: string; data: QuestionAnswerBody }
+  > = (props) => {
+    const { promptId, data } = props ?? {};
+
+    return queueQuestionsControllerAnswer(promptId, data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type QueueQuestionsControllerAnswerMutationResult = NonNullable<
+  Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>
+>;
+export type QueueQuestionsControllerAnswerMutationBody = QuestionAnswerBody;
+export type QueueQuestionsControllerAnswerMutationError = unknown;
+
+export const useQueueQuestionsControllerAnswer = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>,
+    TError,
+    { promptId: string; data: QuestionAnswerBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof queueQuestionsControllerAnswer>>,
+  TError,
+  { promptId: string; data: QuestionAnswerBody },
+  TContext
+> => {
+  const mutationOptions =
+    getQueueQuestionsControllerAnswerMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+export const queueQuestionsControllerList = (signal?: AbortSignal) => {
+  return mutator<PendingQuestion[]>({
+    url: `/queue/questions`,
+    method: "GET",
+    signal,
+  });
+};
+
+export const getQueueQuestionsControllerListQueryKey = () => {
+  return [`/queue/questions`] as const;
+};
+
+export const getQueueQuestionsControllerListQueryOptions = <
+  TData = Awaited<ReturnType<typeof queueQuestionsControllerList>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueQuestionsControllerList>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getQueueQuestionsControllerListQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof queueQuestionsControllerList>>
+  > = ({ signal }) => queueQuestionsControllerList(signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof queueQuestionsControllerList>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type QueueQuestionsControllerListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof queueQuestionsControllerList>>
+>;
+export type QueueQuestionsControllerListQueryError = unknown;
+
+export function useQueueQuestionsControllerList<
+  TData = Awaited<ReturnType<typeof queueQuestionsControllerList>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueQuestionsControllerList>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getQueueQuestionsControllerListQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
 
 export const queueStartupControllerDecide = (
-    queueStartupControllerDecideBody: QueueStartupControllerDecideBody,
- signal?: AbortSignal
+  queueStartupControllerDecideBody: QueueStartupControllerDecideBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<QueueStartupControllerDecide200>(
-      {url: `/queue/startup-decision`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: queueStartupControllerDecideBody, signal
-    },
-      );
-    }
-  
+  return mutator<QueueStartupControllerDecide200>({
+    url: `/queue/startup-decision`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: queueStartupControllerDecideBody,
+    signal,
+  });
+};
 
+export const getQueueStartupControllerDecideMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+    TError,
+    { data: QueueStartupControllerDecideBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+  TError,
+  { data: QueueStartupControllerDecideBody },
+  TContext
+> => {
+  const mutationKey = ["queueStartupControllerDecide"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getQueueStartupControllerDecideMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+    { data: QueueStartupControllerDecideBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['queueStartupControllerDecide'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return queueStartupControllerDecide(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type QueueStartupControllerDecideMutationResult = NonNullable<
+  Awaited<ReturnType<typeof queueStartupControllerDecide>>
+>;
+export type QueueStartupControllerDecideMutationBody =
+  QueueStartupControllerDecideBody;
+export type QueueStartupControllerDecideMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof queueStartupControllerDecide>>, {data: QueueStartupControllerDecideBody}> = (props) => {
-          const {data} = props ?? {};
+export const useQueueStartupControllerDecide = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+    TError,
+    { data: QueueStartupControllerDecideBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof queueStartupControllerDecide>>,
+  TError,
+  { data: QueueStartupControllerDecideBody },
+  TContext
+> => {
+  const mutationOptions =
+    getQueueStartupControllerDecideMutationOptions(options);
 
-          return  queueStartupControllerDecide(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type QueueStartupControllerDecideMutationResult = NonNullable<Awaited<ReturnType<typeof queueStartupControllerDecide>>>
-    export type QueueStartupControllerDecideMutationBody = QueueStartupControllerDecideBody
-    export type QueueStartupControllerDecideMutationError = unknown
-
-    export const useQueueStartupControllerDecide = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStartupControllerDecide>>, TError,{data: QueueStartupControllerDecideBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof queueStartupControllerDecide>>,
-        TError,
-        {data: QueueStartupControllerDecideBody},
-        TContext
-      > => {
-
-      const mutationOptions = getQueueStartupControllerDecideMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const queueStartupControllerPending = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<QueueStartupControllerPending200>(
-      {url: `/queue/startup-pending`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const queueStartupControllerPending = (signal?: AbortSignal) => {
+  return mutator<QueueStartupControllerPending200>({
+    url: `/queue/startup-pending`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getQueueStartupControllerPendingQueryKey = () => {
-    return [
-    `/queue/startup-pending`
-    ] as const;
-    }
+  return [`/queue/startup-pending`] as const;
+};
 
-    
-export const getQueueStartupControllerPendingQueryOptions = <TData = Awaited<ReturnType<typeof queueStartupControllerPending>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData>, }
-) => {
+export const getQueueStartupControllerPendingQueryOptions = <
+  TData = Awaited<ReturnType<typeof queueStartupControllerPending>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueStartupControllerPending>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getQueueStartupControllerPendingQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getQueueStartupControllerPendingQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof queueStartupControllerPending>>
+  > = ({ signal }) => queueStartupControllerPending(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof queueStartupControllerPending>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof queueStartupControllerPending>>> = ({ signal }) => queueStartupControllerPending(signal);
+export type QueueStartupControllerPendingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof queueStartupControllerPending>>
+>;
+export type QueueStartupControllerPendingQueryError = unknown;
 
-      
+export function useQueueStartupControllerPending<
+  TData = Awaited<ReturnType<typeof queueStartupControllerPending>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueStartupControllerPending>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getQueueStartupControllerPendingQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type QueueStartupControllerPendingQueryResult = NonNullable<Awaited<ReturnType<typeof queueStartupControllerPending>>>
-export type QueueStartupControllerPendingQueryError = unknown
-
-
-
-export function useQueueStartupControllerPending<TData = Awaited<ReturnType<typeof queueStartupControllerPending>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStartupControllerPending>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getQueueStartupControllerPendingQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const queueStateControllerIncrement = (
-    queueStateControllerIncrementBody: QueueStateControllerIncrementBody,
- signal?: AbortSignal
+  queueStateControllerIncrementBody: QueueStateControllerIncrementBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<QueueState>(
-      {url: `/queue/state/increment`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: queueStateControllerIncrementBody, signal
-    },
-      );
-    }
-  
+  return mutator<QueueState>({
+    url: `/queue/state/increment`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: queueStateControllerIncrementBody,
+    signal,
+  });
+};
 
+export const getQueueStateControllerIncrementMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStateControllerIncrement>>,
+    TError,
+    { data: QueueStateControllerIncrementBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queueStateControllerIncrement>>,
+  TError,
+  { data: QueueStateControllerIncrementBody },
+  TContext
+> => {
+  const mutationKey = ["queueStateControllerIncrement"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getQueueStateControllerIncrementMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerIncrement>>, TError,{data: QueueStateControllerIncrementBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerIncrement>>, TError,{data: QueueStateControllerIncrementBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queueStateControllerIncrement>>,
+    { data: QueueStateControllerIncrementBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['queueStateControllerIncrement'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return queueStateControllerIncrement(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type QueueStateControllerIncrementMutationResult = NonNullable<
+  Awaited<ReturnType<typeof queueStateControllerIncrement>>
+>;
+export type QueueStateControllerIncrementMutationBody =
+  QueueStateControllerIncrementBody;
+export type QueueStateControllerIncrementMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof queueStateControllerIncrement>>, {data: QueueStateControllerIncrementBody}> = (props) => {
-          const {data} = props ?? {};
+export const useQueueStateControllerIncrement = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStateControllerIncrement>>,
+    TError,
+    { data: QueueStateControllerIncrementBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof queueStateControllerIncrement>>,
+  TError,
+  { data: QueueStateControllerIncrementBody },
+  TContext
+> => {
+  const mutationOptions =
+    getQueueStateControllerIncrementMutationOptions(options);
 
-          return  queueStateControllerIncrement(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
+export const queueStateControllerUpdateLastProcessed = () => {
+  return mutator<QueueState>({
+    url: `/queue/state/last-processed`,
+    method: "PATCH",
+  });
+};
 
+export const getQueueStateControllerUpdateLastProcessedMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["queueStateControllerUpdateLastProcessed"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-  return  { mutationFn, ...mutationOptions }}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
+    void
+  > = () => {
+    return queueStateControllerUpdateLastProcessed();
+  };
 
-    export type QueueStateControllerIncrementMutationResult = NonNullable<Awaited<ReturnType<typeof queueStateControllerIncrement>>>
-    export type QueueStateControllerIncrementMutationBody = QueueStateControllerIncrementBody
-    export type QueueStateControllerIncrementMutationError = unknown
+  return { mutationFn, ...mutationOptions };
+};
 
-    export const useQueueStateControllerIncrement = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerIncrement>>, TError,{data: QueueStateControllerIncrementBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof queueStateControllerIncrement>>,
-        TError,
-        {data: QueueStateControllerIncrementBody},
-        TContext
-      > => {
+export type QueueStateControllerUpdateLastProcessedMutationResult = NonNullable<
+  Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>
+>;
 
-      const mutationOptions = getQueueStateControllerIncrementMutationOptions(options);
+export type QueueStateControllerUpdateLastProcessedMutationError = unknown;
 
-      return useMutation(mutationOptions);
-    }
-    
-export const queueStateControllerUpdateLastProcessed = (
-    
- ) => {
-      
-      
-      return mutator<QueueState>(
-      {url: `/queue/state/last-processed`, method: 'PATCH'
-    },
-      );
-    }
-  
+export const useQueueStateControllerUpdateLastProcessed = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions =
+    getQueueStateControllerUpdateLastProcessedMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-export const getQueueStateControllerUpdateLastProcessedMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>, TError,void, TContext> => {
-
-const mutationKey = ['queueStateControllerUpdateLastProcessed'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>, void> = () => {
-          
-
-          return  queueStateControllerUpdateLastProcessed()
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type QueueStateControllerUpdateLastProcessedMutationResult = NonNullable<Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>>
-    
-    export type QueueStateControllerUpdateLastProcessedMutationError = unknown
-
-    export const useQueueStateControllerUpdateLastProcessed = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof queueStateControllerUpdateLastProcessed>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getQueueStateControllerUpdateLastProcessedMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const queueStateControllerGetState = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<QueueState>(
-      {url: `/queue/state`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const queueStateControllerGetState = (signal?: AbortSignal) => {
+  return mutator<QueueState>({ url: `/queue/state`, method: "GET", signal });
+};
 
 export const getQueueStateControllerGetStateQueryKey = () => {
-    return [
-    `/queue/state`
-    ] as const;
-    }
+  return [`/queue/state`] as const;
+};
 
-    
-export const getQueueStateControllerGetStateQueryOptions = <TData = Awaited<ReturnType<typeof queueStateControllerGetState>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStateControllerGetState>>, TError, TData>, }
-) => {
+export const getQueueStateControllerGetStateQueryOptions = <
+  TData = Awaited<ReturnType<typeof queueStateControllerGetState>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueStateControllerGetState>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getQueueStateControllerGetStateQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getQueueStateControllerGetStateQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof queueStateControllerGetState>>
+  > = ({ signal }) => queueStateControllerGetState(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof queueStateControllerGetState>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof queueStateControllerGetState>>> = ({ signal }) => queueStateControllerGetState(signal);
+export type QueueStateControllerGetStateQueryResult = NonNullable<
+  Awaited<ReturnType<typeof queueStateControllerGetState>>
+>;
+export type QueueStateControllerGetStateQueryError = unknown;
 
-      
+export function useQueueStateControllerGetState<
+  TData = Awaited<ReturnType<typeof queueStateControllerGetState>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof queueStateControllerGetState>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getQueueStateControllerGetStateQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof queueStateControllerGetState>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type QueueStateControllerGetStateQueryResult = NonNullable<Awaited<ReturnType<typeof queueStateControllerGetState>>>
-export type QueueStateControllerGetStateQueryError = unknown
-
-
-
-export function useQueueStateControllerGetState<TData = Awaited<ReturnType<typeof queueStateControllerGetState>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof queueStateControllerGetState>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getQueueStateControllerGetStateQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const setupControllerConfigureAuth = (
-    setupControllerConfigureAuthBody: SetupControllerConfigureAuthBody,
- signal?: AbortSignal
+  setupControllerConfigureAuthBody: SetupControllerConfigureAuthBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigureAuth200>(
-      {url: `/setup/auth`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigureAuthBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigureAuth200>({
+    url: `/setup/auth`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigureAuthBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureAuthMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
+    TError,
+    { data: SetupControllerConfigureAuthBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
+  TError,
+  { data: SetupControllerConfigureAuthBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureAuth"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigureAuthMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureAuth>>, TError,{data: SetupControllerConfigureAuthBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureAuth>>, TError,{data: SetupControllerConfigureAuthBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
+    { data: SetupControllerConfigureAuthBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigureAuth'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigureAuth(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureAuthMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureAuth>>
+>;
+export type SetupControllerConfigureAuthMutationBody =
+  SetupControllerConfigureAuthBody;
+export type SetupControllerConfigureAuthMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureAuth>>, {data: SetupControllerConfigureAuthBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigureAuth = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
+    TError,
+    { data: SetupControllerConfigureAuthBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
+  TError,
+  { data: SetupControllerConfigureAuthBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureAuthMutationOptions(options);
 
-          return  setupControllerConfigureAuth(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerConfigureAuthMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureAuth>>>
-    export type SetupControllerConfigureAuthMutationBody = SetupControllerConfigureAuthBody
-    export type SetupControllerConfigureAuthMutationError = unknown
-
-    export const useSetupControllerConfigureAuth = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureAuth>>, TError,{data: SetupControllerConfigureAuthBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureAuth>>,
-        TError,
-        {data: SetupControllerConfigureAuthBody},
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerConfigureAuthMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const setupControllerConfigureClaude = (
-    setupControllerConfigureClaudeBody: SetupControllerConfigureClaudeBody,
- signal?: AbortSignal
+  setupControllerConfigureClaudeBody: SetupControllerConfigureClaudeBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigureClaude200>(
-      {url: `/setup/claude`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigureClaudeBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigureClaude200>({
+    url: `/setup/claude`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigureClaudeBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureClaudeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
+    TError,
+    { data: SetupControllerConfigureClaudeBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
+  TError,
+  { data: SetupControllerConfigureClaudeBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureClaude"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigureClaudeMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureClaude>>, TError,{data: SetupControllerConfigureClaudeBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureClaude>>, TError,{data: SetupControllerConfigureClaudeBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
+    { data: SetupControllerConfigureClaudeBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigureClaude'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigureClaude(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureClaudeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureClaude>>
+>;
+export type SetupControllerConfigureClaudeMutationBody =
+  SetupControllerConfigureClaudeBody;
+export type SetupControllerConfigureClaudeMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureClaude>>, {data: SetupControllerConfigureClaudeBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigureClaude = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
+    TError,
+    { data: SetupControllerConfigureClaudeBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
+  TError,
+  { data: SetupControllerConfigureClaudeBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureClaudeMutationOptions(options);
 
-          return  setupControllerConfigureClaude(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
+export const setupControllerComplete = (signal?: AbortSignal) => {
+  return mutator<SetupControllerComplete200>({
+    url: `/setup/complete`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getSetupControllerCompleteMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerComplete>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerComplete>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["setupControllerComplete"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-  return  { mutationFn, ...mutationOptions }}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerComplete>>,
+    void
+  > = () => {
+    return setupControllerComplete();
+  };
 
-    export type SetupControllerConfigureClaudeMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureClaude>>>
-    export type SetupControllerConfigureClaudeMutationBody = SetupControllerConfigureClaudeBody
-    export type SetupControllerConfigureClaudeMutationError = unknown
+  return { mutationFn, ...mutationOptions };
+};
 
-    export const useSetupControllerConfigureClaude = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureClaude>>, TError,{data: SetupControllerConfigureClaudeBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureClaude>>,
-        TError,
-        {data: SetupControllerConfigureClaudeBody},
-        TContext
-      > => {
+export type SetupControllerCompleteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerComplete>>
+>;
 
-      const mutationOptions = getSetupControllerConfigureClaudeMutationOptions(options);
+export type SetupControllerCompleteMutationError = unknown;
 
-      return useMutation(mutationOptions);
-    }
-    
-export const setupControllerComplete = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerComplete200>(
-      {url: `/setup/complete`, method: 'POST', signal
-    },
-      );
-    }
-  
+export const useSetupControllerComplete = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerComplete>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerComplete>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getSetupControllerCompleteMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-export const getSetupControllerCompleteMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerComplete>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerComplete>>, TError,void, TContext> => {
-
-const mutationKey = ['setupControllerComplete'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerComplete>>, void> = () => {
-          
-
-          return  setupControllerComplete()
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerCompleteMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerComplete>>>
-    
-    export type SetupControllerCompleteMutationError = unknown
-
-    export const useSetupControllerComplete = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerComplete>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerComplete>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerCompleteMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const setupControllerConfig = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerConfig200>(
-      {url: `/setup/config`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const setupControllerConfig = (signal?: AbortSignal) => {
+  return mutator<SetupControllerConfig200>({
+    url: `/setup/config`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getSetupControllerConfigQueryKey = () => {
-    return [
-    `/setup/config`
-    ] as const;
-    }
+  return [`/setup/config`] as const;
+};
 
-    
-export const getSetupControllerConfigQueryOptions = <TData = Awaited<ReturnType<typeof setupControllerConfig>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerConfig>>, TError, TData>, }
-) => {
+export const getSetupControllerConfigQueryOptions = <
+  TData = Awaited<ReturnType<typeof setupControllerConfig>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerConfig>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getSetupControllerConfigQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getSetupControllerConfigQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof setupControllerConfig>>
+  > = ({ signal }) => setupControllerConfig(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerConfig>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof setupControllerConfig>>> = ({ signal }) => setupControllerConfig(signal);
+export type SetupControllerConfigQueryResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfig>>
+>;
+export type SetupControllerConfigQueryError = unknown;
 
-      
+export function useSetupControllerConfig<
+  TData = Awaited<ReturnType<typeof setupControllerConfig>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerConfig>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSetupControllerConfigQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof setupControllerConfig>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type SetupControllerConfigQueryResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfig>>>
-export type SetupControllerConfigQueryError = unknown
-
-
-
-export function useSetupControllerConfig<TData = Awaited<ReturnType<typeof setupControllerConfig>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerConfig>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getSetupControllerConfigQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const setupControllerConfigureDatabase = (signal?: AbortSignal) => {
+  return mutator<SetupControllerConfigureDatabase200>({
+    url: `/setup/database`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureDatabaseMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureDatabase"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
+    void
+  > = () => {
+    return setupControllerConfigureDatabase();
+  };
 
-export const setupControllerConfigureDatabase = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerConfigureDatabase200>(
-      {url: `/setup/database`, method: 'POST', signal
-    },
-      );
-    }
-  
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureDatabaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureDatabase>>
+>;
 
-export const getSetupControllerConfigureDatabaseMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureDatabase>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureDatabase>>, TError,void, TContext> => {
+export type SetupControllerConfigureDatabaseMutationError = unknown;
 
-const mutationKey = ['setupControllerConfigureDatabase'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+export const useSetupControllerConfigureDatabase = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureDatabaseMutationOptions(options);
 
-      
+  return useMutation(mutationOptions);
+};
 
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureDatabase>>, void> = () => {
-          
-
-          return  setupControllerConfigureDatabase()
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerConfigureDatabaseMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureDatabase>>>
-    
-    export type SetupControllerConfigureDatabaseMutationError = unknown
-
-    export const useSetupControllerConfigureDatabase = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureDatabase>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureDatabase>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerConfigureDatabaseMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const setupControllerEvolutionStatus = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerEvolutionStatus200>(
-      {url: `/setup/evolution/status`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const setupControllerEvolutionStatus = (signal?: AbortSignal) => {
+  return mutator<SetupControllerEvolutionStatus200>({
+    url: `/setup/evolution/status`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getSetupControllerEvolutionStatusQueryKey = () => {
-    return [
-    `/setup/evolution/status`
-    ] as const;
-    }
+  return [`/setup/evolution/status`] as const;
+};
 
-    
-export const getSetupControllerEvolutionStatusQueryOptions = <TData = Awaited<ReturnType<typeof setupControllerEvolutionStatus>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerEvolutionStatus>>, TError, TData>, }
-) => {
+export const getSetupControllerEvolutionStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof setupControllerEvolutionStatus>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerEvolutionStatus>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey =
+    queryOptions?.queryKey ?? getSetupControllerEvolutionStatusQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getSetupControllerEvolutionStatusQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof setupControllerEvolutionStatus>>
+  > = ({ signal }) => setupControllerEvolutionStatus(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerEvolutionStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof setupControllerEvolutionStatus>>> = ({ signal }) => setupControllerEvolutionStatus(signal);
+export type SetupControllerEvolutionStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerEvolutionStatus>>
+>;
+export type SetupControllerEvolutionStatusQueryError = unknown;
 
-      
+export function useSetupControllerEvolutionStatus<
+  TData = Awaited<ReturnType<typeof setupControllerEvolutionStatus>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerEvolutionStatus>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSetupControllerEvolutionStatusQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof setupControllerEvolutionStatus>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type SetupControllerEvolutionStatusQueryResult = NonNullable<Awaited<ReturnType<typeof setupControllerEvolutionStatus>>>
-export type SetupControllerEvolutionStatusQueryError = unknown
-
-
-
-export function useSetupControllerEvolutionStatus<TData = Awaited<ReturnType<typeof setupControllerEvolutionStatus>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerEvolutionStatus>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getSetupControllerEvolutionStatusQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const setupControllerConfigureEvolution = (
-    setupControllerConfigureEvolutionBody: SetupControllerConfigureEvolutionBody,
- signal?: AbortSignal
+  setupControllerConfigureEvolutionBody: SetupControllerConfigureEvolutionBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigureEvolution200>(
-      {url: `/setup/evolution`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigureEvolutionBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigureEvolution200>({
+    url: `/setup/evolution`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigureEvolutionBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureEvolutionMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
+    TError,
+    { data: SetupControllerConfigureEvolutionBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
+  TError,
+  { data: SetupControllerConfigureEvolutionBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureEvolution"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigureEvolutionMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureEvolution>>, TError,{data: SetupControllerConfigureEvolutionBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureEvolution>>, TError,{data: SetupControllerConfigureEvolutionBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
+    { data: SetupControllerConfigureEvolutionBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigureEvolution'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigureEvolution(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureEvolutionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureEvolution>>
+>;
+export type SetupControllerConfigureEvolutionMutationBody =
+  SetupControllerConfigureEvolutionBody;
+export type SetupControllerConfigureEvolutionMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureEvolution>>, {data: SetupControllerConfigureEvolutionBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigureEvolution = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
+    TError,
+    { data: SetupControllerConfigureEvolutionBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
+  TError,
+  { data: SetupControllerConfigureEvolutionBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureEvolutionMutationOptions(options);
 
-          return  setupControllerConfigureEvolution(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerConfigureEvolutionMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureEvolution>>>
-    export type SetupControllerConfigureEvolutionMutationBody = SetupControllerConfigureEvolutionBody
-    export type SetupControllerConfigureEvolutionMutationError = unknown
-
-    export const useSetupControllerConfigureEvolution = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureEvolution>>, TError,{data: SetupControllerConfigureEvolutionBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureEvolution>>,
-        TError,
-        {data: SetupControllerConfigureEvolutionBody},
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerConfigureEvolutionMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const ngrokControllerUrl = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<NgrokControllerUrl200>(
-      {url: `/setup/ngrok/url`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const ngrokControllerUrl = (signal?: AbortSignal) => {
+  return mutator<NgrokControllerUrl200>({
+    url: `/setup/ngrok/url`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getNgrokControllerUrlQueryKey = () => {
-    return [
-    `/setup/ngrok/url`
-    ] as const;
-    }
+  return [`/setup/ngrok/url`] as const;
+};
 
-    
-export const getNgrokControllerUrlQueryOptions = <TData = Awaited<ReturnType<typeof ngrokControllerUrl>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData>, }
-) => {
+export const getNgrokControllerUrlQueryOptions = <
+  TData = Awaited<ReturnType<typeof ngrokControllerUrl>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ngrokControllerUrl>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getNgrokControllerUrlQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getNgrokControllerUrlQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof ngrokControllerUrl>>
+  > = ({ signal }) => ngrokControllerUrl(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ngrokControllerUrl>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof ngrokControllerUrl>>> = ({ signal }) => ngrokControllerUrl(signal);
+export type NgrokControllerUrlQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ngrokControllerUrl>>
+>;
+export type NgrokControllerUrlQueryError = unknown;
 
-      
+export function useNgrokControllerUrl<
+  TData = Awaited<ReturnType<typeof ngrokControllerUrl>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof ngrokControllerUrl>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getNgrokControllerUrlQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type NgrokControllerUrlQueryResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerUrl>>>
-export type NgrokControllerUrlQueryError = unknown
-
-
-
-export function useNgrokControllerUrl<TData = Awaited<ReturnType<typeof ngrokControllerUrl>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof ngrokControllerUrl>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getNgrokControllerUrlQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const ngrokControllerToggle = (
-    ngrokControllerToggleBody: NgrokControllerToggleBody,
- signal?: AbortSignal
+  ngrokControllerToggleBody: NgrokControllerToggleBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<NgrokControllerToggle200>(
-      {url: `/setup/ngrok`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: ngrokControllerToggleBody, signal
-    },
-      );
-    }
-  
+  return mutator<NgrokControllerToggle200>({
+    url: `/setup/ngrok`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: ngrokControllerToggleBody,
+    signal,
+  });
+};
 
+export const getNgrokControllerToggleMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ngrokControllerToggle>>,
+    TError,
+    { data: NgrokControllerToggleBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ngrokControllerToggle>>,
+  TError,
+  { data: NgrokControllerToggleBody },
+  TContext
+> => {
+  const mutationKey = ["ngrokControllerToggle"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getNgrokControllerToggleMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ngrokControllerToggle>>,
+    { data: NgrokControllerToggleBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['ngrokControllerToggle'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return ngrokControllerToggle(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type NgrokControllerToggleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof ngrokControllerToggle>>
+>;
+export type NgrokControllerToggleMutationBody = NgrokControllerToggleBody;
+export type NgrokControllerToggleMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ngrokControllerToggle>>, {data: NgrokControllerToggleBody}> = (props) => {
-          const {data} = props ?? {};
+export const useNgrokControllerToggle = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ngrokControllerToggle>>,
+    TError,
+    { data: NgrokControllerToggleBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof ngrokControllerToggle>>,
+  TError,
+  { data: NgrokControllerToggleBody },
+  TContext
+> => {
+  const mutationOptions = getNgrokControllerToggleMutationOptions(options);
 
-          return  ngrokControllerToggle(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type NgrokControllerToggleMutationResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerToggle>>>
-    export type NgrokControllerToggleMutationBody = NgrokControllerToggleBody
-    export type NgrokControllerToggleMutationError = unknown
-
-    export const useNgrokControllerToggle = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerToggle>>, TError,{data: NgrokControllerToggleBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof ngrokControllerToggle>>,
-        TError,
-        {data: NgrokControllerToggleBody},
-        TContext
-      > => {
-
-      const mutationOptions = getNgrokControllerToggleMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const setupControllerTestNotification = (
-    setupControllerTestNotificationBody: SetupControllerTestNotificationBody,
- signal?: AbortSignal
+  setupControllerTestNotificationBody: SetupControllerTestNotificationBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerTestNotification200>(
-      {url: `/setup/notifications/test`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerTestNotificationBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerTestNotification200>({
+    url: `/setup/notifications/test`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerTestNotificationBody,
+    signal,
+  });
+};
 
+export const getSetupControllerTestNotificationMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerTestNotification>>,
+    TError,
+    { data: SetupControllerTestNotificationBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerTestNotification>>,
+  TError,
+  { data: SetupControllerTestNotificationBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerTestNotification"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerTestNotificationMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerTestNotification>>, TError,{data: SetupControllerTestNotificationBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerTestNotification>>, TError,{data: SetupControllerTestNotificationBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerTestNotification>>,
+    { data: SetupControllerTestNotificationBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerTestNotification'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerTestNotification(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerTestNotificationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerTestNotification>>
+>;
+export type SetupControllerTestNotificationMutationBody =
+  SetupControllerTestNotificationBody;
+export type SetupControllerTestNotificationMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerTestNotification>>, {data: SetupControllerTestNotificationBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerTestNotification = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerTestNotification>>,
+    TError,
+    { data: SetupControllerTestNotificationBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerTestNotification>>,
+  TError,
+  { data: SetupControllerTestNotificationBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerTestNotificationMutationOptions(options);
 
-          return  setupControllerTestNotification(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerTestNotificationMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerTestNotification>>>
-    export type SetupControllerTestNotificationMutationBody = SetupControllerTestNotificationBody
-    export type SetupControllerTestNotificationMutationError = unknown
-
-    export const useSetupControllerTestNotification = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerTestNotification>>, TError,{data: SetupControllerTestNotificationBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerTestNotification>>,
-        TError,
-        {data: SetupControllerTestNotificationBody},
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerTestNotificationMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const setupControllerConfigureNotifications = (
-    setupControllerConfigureNotificationsBody: SetupControllerConfigureNotificationsBody,
- signal?: AbortSignal
+  setupControllerConfigureNotificationsBody: SetupControllerConfigureNotificationsBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigureNotifications200>(
-      {url: `/setup/notifications`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigureNotificationsBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigureNotifications200>({
+    url: `/setup/notifications`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigureNotificationsBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureNotificationsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
+    TError,
+    { data: SetupControllerConfigureNotificationsBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
+  TError,
+  { data: SetupControllerConfigureNotificationsBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureNotifications"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigureNotificationsMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureNotifications>>, TError,{data: SetupControllerConfigureNotificationsBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureNotifications>>, TError,{data: SetupControllerConfigureNotificationsBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
+    { data: SetupControllerConfigureNotificationsBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigureNotifications'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigureNotifications(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureNotificationsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureNotifications>>
+>;
+export type SetupControllerConfigureNotificationsMutationBody =
+  SetupControllerConfigureNotificationsBody;
+export type SetupControllerConfigureNotificationsMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureNotifications>>, {data: SetupControllerConfigureNotificationsBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigureNotifications = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
+    TError,
+    { data: SetupControllerConfigureNotificationsBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
+  TError,
+  { data: SetupControllerConfigureNotificationsBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureNotificationsMutationOptions(options);
 
-          return  setupControllerConfigureNotifications(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerConfigureNotificationsMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureNotifications>>>
-    export type SetupControllerConfigureNotificationsMutationBody = SetupControllerConfigureNotificationsBody
-    export type SetupControllerConfigureNotificationsMutationError = unknown
-
-    export const useSetupControllerConfigureNotifications = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureNotifications>>, TError,{data: SetupControllerConfigureNotificationsBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureNotifications>>,
-        TError,
-        {data: SetupControllerConfigureNotificationsBody},
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerConfigureNotificationsMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const setupControllerConfigurePhones = (
-    setupControllerConfigurePhonesBody: SetupControllerConfigurePhonesBody,
- signal?: AbortSignal
+  setupControllerConfigurePhonesBody: SetupControllerConfigurePhonesBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigurePhones200>(
-      {url: `/setup/phones`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigurePhonesBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigurePhones200>({
+    url: `/setup/phones`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigurePhonesBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigurePhonesMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
+    TError,
+    { data: SetupControllerConfigurePhonesBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
+  TError,
+  { data: SetupControllerConfigurePhonesBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigurePhones"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigurePhonesMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigurePhones>>, TError,{data: SetupControllerConfigurePhonesBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigurePhones>>, TError,{data: SetupControllerConfigurePhonesBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
+    { data: SetupControllerConfigurePhonesBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigurePhones'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigurePhones(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigurePhonesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigurePhones>>
+>;
+export type SetupControllerConfigurePhonesMutationBody =
+  SetupControllerConfigurePhonesBody;
+export type SetupControllerConfigurePhonesMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigurePhones>>, {data: SetupControllerConfigurePhonesBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigurePhones = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
+    TError,
+    { data: SetupControllerConfigurePhonesBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
+  TError,
+  { data: SetupControllerConfigurePhonesBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigurePhonesMutationOptions(options);
 
-          return  setupControllerConfigurePhones(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
+export const setupControllerRestart = (signal?: AbortSignal) => {
+  return mutator<SetupControllerRestart200>({
+    url: `/setup/restart`,
+    method: "POST",
+    signal,
+  });
+};
 
+export const getSetupControllerRestartMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerRestart>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerRestart>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["setupControllerRestart"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-  return  { mutationFn, ...mutationOptions }}
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerRestart>>,
+    void
+  > = () => {
+    return setupControllerRestart();
+  };
 
-    export type SetupControllerConfigurePhonesMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigurePhones>>>
-    export type SetupControllerConfigurePhonesMutationBody = SetupControllerConfigurePhonesBody
-    export type SetupControllerConfigurePhonesMutationError = unknown
+  return { mutationFn, ...mutationOptions };
+};
 
-    export const useSetupControllerConfigurePhones = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigurePhones>>, TError,{data: SetupControllerConfigurePhonesBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigurePhones>>,
-        TError,
-        {data: SetupControllerConfigurePhonesBody},
-        TContext
-      > => {
+export type SetupControllerRestartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerRestart>>
+>;
 
-      const mutationOptions = getSetupControllerConfigurePhonesMutationOptions(options);
+export type SetupControllerRestartMutationError = unknown;
 
-      return useMutation(mutationOptions);
-    }
-    
-export const setupControllerRestart = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerRestart200>(
-      {url: `/setup/restart`, method: 'POST', signal
-    },
-      );
-    }
-  
+export const useSetupControllerRestart = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerRestart>>,
+    TError,
+    void,
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerRestart>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationOptions = getSetupControllerRestartMutationOptions(options);
 
+  return useMutation(mutationOptions);
+};
 
-export const getSetupControllerRestartMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerRestart>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerRestart>>, TError,void, TContext> => {
-
-const mutationKey = ['setupControllerRestart'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerRestart>>, void> = () => {
-          
-
-          return  setupControllerRestart()
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerRestartMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerRestart>>>
-    
-    export type SetupControllerRestartMutationError = unknown
-
-    export const useSetupControllerRestart = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerRestart>>, TError,void, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerRestart>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerRestartMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
-export const setupControllerStatus = (
-    
- signal?: AbortSignal
-) => {
-      
-      
-      return mutator<SetupControllerStatus200>(
-      {url: `/setup/status`, method: 'GET', signal
-    },
-      );
-    }
-  
-
-
+export const setupControllerStatus = (signal?: AbortSignal) => {
+  return mutator<SetupControllerStatus200>({
+    url: `/setup/status`,
+    method: "GET",
+    signal,
+  });
+};
 
 export const getSetupControllerStatusQueryKey = () => {
-    return [
-    `/setup/status`
-    ] as const;
-    }
+  return [`/setup/status`] as const;
+};
 
-    
-export const getSetupControllerStatusQueryOptions = <TData = Awaited<ReturnType<typeof setupControllerStatus>>, TError = unknown>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerStatus>>, TError, TData>, }
-) => {
+export const getSetupControllerStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof setupControllerStatus>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerStatus>>,
+    TError,
+    TData
+  >;
+}) => {
+  const { query: queryOptions } = options ?? {};
 
-const {query: queryOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getSetupControllerStatusQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getSetupControllerStatusQueryKey();
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof setupControllerStatus>>
+  > = ({ signal }) => setupControllerStatus(signal);
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof setupControllerStatus>>> = ({ signal }) => setupControllerStatus(signal);
+export type SetupControllerStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerStatus>>
+>;
+export type SetupControllerStatusQueryError = unknown;
 
-      
+export function useSetupControllerStatus<
+  TData = Awaited<ReturnType<typeof setupControllerStatus>>,
+  TError = unknown,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof setupControllerStatus>>,
+    TError,
+    TData
+  >;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSetupControllerStatusQueryOptions(options);
 
-      
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof setupControllerStatus>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type SetupControllerStatusQueryResult = NonNullable<Awaited<ReturnType<typeof setupControllerStatus>>>
-export type SetupControllerStatusQueryError = unknown
-
-
-
-export function useSetupControllerStatus<TData = Awaited<ReturnType<typeof setupControllerStatus>>, TError = unknown>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof setupControllerStatus>>, TError, TData>, }
-  
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getSetupControllerStatusQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
 export const ngrokControllerGenerateWebhook = (
-    ngrokControllerGenerateWebhookBody: NgrokControllerGenerateWebhookBody,
- signal?: AbortSignal
+  ngrokControllerGenerateWebhookBody: NgrokControllerGenerateWebhookBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<NgrokControllerGenerateWebhook200>(
-      {url: `/setup/webhook/ngrok`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: ngrokControllerGenerateWebhookBody, signal
-    },
-      );
-    }
-  
+  return mutator<NgrokControllerGenerateWebhook200>({
+    url: `/setup/webhook/ngrok`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: ngrokControllerGenerateWebhookBody,
+    signal,
+  });
+};
 
+export const getNgrokControllerGenerateWebhookMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
+    TError,
+    { data: NgrokControllerGenerateWebhookBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
+  TError,
+  { data: NgrokControllerGenerateWebhookBody },
+  TContext
+> => {
+  const mutationKey = ["ngrokControllerGenerateWebhook"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getNgrokControllerGenerateWebhookMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
+    { data: NgrokControllerGenerateWebhookBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['ngrokControllerGenerateWebhook'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return ngrokControllerGenerateWebhook(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type NgrokControllerGenerateWebhookMutationResult = NonNullable<
+  Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>
+>;
+export type NgrokControllerGenerateWebhookMutationBody =
+  NgrokControllerGenerateWebhookBody;
+export type NgrokControllerGenerateWebhookMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, {data: NgrokControllerGenerateWebhookBody}> = (props) => {
-          const {data} = props ?? {};
+export const useNgrokControllerGenerateWebhook = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
+    TError,
+    { data: NgrokControllerGenerateWebhookBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
+  TError,
+  { data: NgrokControllerGenerateWebhookBody },
+  TContext
+> => {
+  const mutationOptions =
+    getNgrokControllerGenerateWebhookMutationOptions(options);
 
-          return  ngrokControllerGenerateWebhook(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type NgrokControllerGenerateWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>>
-    export type NgrokControllerGenerateWebhookMutationBody = NgrokControllerGenerateWebhookBody
-    export type NgrokControllerGenerateWebhookMutationError = unknown
-
-    export const useNgrokControllerGenerateWebhook = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>, TError,{data: NgrokControllerGenerateWebhookBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof ngrokControllerGenerateWebhook>>,
-        TError,
-        {data: NgrokControllerGenerateWebhookBody},
-        TContext
-      > => {
-
-      const mutationOptions = getNgrokControllerGenerateWebhookMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const setupControllerConfigureWebsocket = (
-    setupControllerConfigureWebsocketBody: SetupControllerConfigureWebsocketBody,
- signal?: AbortSignal
+  setupControllerConfigureWebsocketBody: SetupControllerConfigureWebsocketBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<SetupControllerConfigureWebsocket200>(
-      {url: `/setup/websocket`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: setupControllerConfigureWebsocketBody, signal
-    },
-      );
-    }
-  
+  return mutator<SetupControllerConfigureWebsocket200>({
+    url: `/setup/websocket`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: setupControllerConfigureWebsocketBody,
+    signal,
+  });
+};
 
+export const getSetupControllerConfigureWebsocketMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
+    TError,
+    { data: SetupControllerConfigureWebsocketBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
+  TError,
+  { data: SetupControllerConfigureWebsocketBody },
+  TContext
+> => {
+  const mutationKey = ["setupControllerConfigureWebsocket"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getSetupControllerConfigureWebsocketMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>, TError,{data: SetupControllerConfigureWebsocketBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>, TError,{data: SetupControllerConfigureWebsocketBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
+    { data: SetupControllerConfigureWebsocketBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['setupControllerConfigureWebsocket'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return setupControllerConfigureWebsocket(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SetupControllerConfigureWebsocketMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>
+>;
+export type SetupControllerConfigureWebsocketMutationBody =
+  SetupControllerConfigureWebsocketBody;
+export type SetupControllerConfigureWebsocketMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>, {data: SetupControllerConfigureWebsocketBody}> = (props) => {
-          const {data} = props ?? {};
+export const useSetupControllerConfigureWebsocket = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
+    TError,
+    { data: SetupControllerConfigureWebsocketBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
+  TError,
+  { data: SetupControllerConfigureWebsocketBody },
+  TContext
+> => {
+  const mutationOptions =
+    getSetupControllerConfigureWebsocketMutationOptions(options);
 
-          return  setupControllerConfigureWebsocket(data,)
-        }
+  return useMutation(mutationOptions);
+};
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SetupControllerConfigureWebsocketMutationResult = NonNullable<Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>>
-    export type SetupControllerConfigureWebsocketMutationBody = SetupControllerConfigureWebsocketBody
-    export type SetupControllerConfigureWebsocketMutationError = unknown
-
-    export const useSetupControllerConfigureWebsocket = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>, TError,{data: SetupControllerConfigureWebsocketBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof setupControllerConfigureWebsocket>>,
-        TError,
-        {data: SetupControllerConfigureWebsocketBody},
-        TContext
-      > => {
-
-      const mutationOptions = getSetupControllerConfigureWebsocketMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
 export const webhookControllerReceive = (
-    webhookControllerReceiveBody: WebhookControllerReceiveBody,
- signal?: AbortSignal
+  webhookControllerReceiveBody: WebhookControllerReceiveBody,
+  signal?: AbortSignal,
 ) => {
-      
-      
-      return mutator<WebhookControllerReceive200>(
-      {url: `/webhook/evolution`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: webhookControllerReceiveBody, signal
-    },
-      );
-    }
-  
+  return mutator<WebhookControllerReceive200>({
+    url: `/webhook/evolution`,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: webhookControllerReceiveBody,
+    signal,
+  });
+};
 
+export const getWebhookControllerReceiveMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof webhookControllerReceive>>,
+    TError,
+    { data: WebhookControllerReceiveBody },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof webhookControllerReceive>>,
+  TError,
+  { data: WebhookControllerReceiveBody },
+  TContext
+> => {
+  const mutationKey = ["webhookControllerReceive"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
 
-export const getWebhookControllerReceiveMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof webhookControllerReceive>>, TError,{data: WebhookControllerReceiveBody}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof webhookControllerReceive>>, TError,{data: WebhookControllerReceiveBody}, TContext> => {
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof webhookControllerReceive>>,
+    { data: WebhookControllerReceiveBody }
+  > = (props) => {
+    const { data } = props ?? {};
 
-const mutationKey = ['webhookControllerReceive'];
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
+    return webhookControllerReceive(data);
+  };
 
-      
+  return { mutationFn, ...mutationOptions };
+};
 
+export type WebhookControllerReceiveMutationResult = NonNullable<
+  Awaited<ReturnType<typeof webhookControllerReceive>>
+>;
+export type WebhookControllerReceiveMutationBody = WebhookControllerReceiveBody;
+export type WebhookControllerReceiveMutationError = unknown;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof webhookControllerReceive>>, {data: WebhookControllerReceiveBody}> = (props) => {
-          const {data} = props ?? {};
+export const useWebhookControllerReceive = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof webhookControllerReceive>>,
+    TError,
+    { data: WebhookControllerReceiveBody },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof webhookControllerReceive>>,
+  TError,
+  { data: WebhookControllerReceiveBody },
+  TContext
+> => {
+  const mutationOptions = getWebhookControllerReceiveMutationOptions(options);
 
-          return  webhookControllerReceive(data,)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type WebhookControllerReceiveMutationResult = NonNullable<Awaited<ReturnType<typeof webhookControllerReceive>>>
-    export type WebhookControllerReceiveMutationBody = WebhookControllerReceiveBody
-    export type WebhookControllerReceiveMutationError = unknown
-
-    export const useWebhookControllerReceive = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof webhookControllerReceive>>, TError,{data: WebhookControllerReceiveBody}, TContext>, }
- ): UseMutationResult<
-        Awaited<ReturnType<typeof webhookControllerReceive>>,
-        TError,
-        {data: WebhookControllerReceiveBody},
-        TContext
-      > => {
-
-      const mutationOptions = getWebhookControllerReceiveMutationOptions(options);
-
-      return useMutation(mutationOptions);
-    }
-    
+  return useMutation(mutationOptions);
+};

@@ -15,11 +15,7 @@ import {
   chatPromptSummarySchema,
   chatSearchResultSchema,
 } from './chat-sessions.schemas';
-
-const MIN_SEARCH_LENGTH = 2;
-// Janela do snippet: recorta o texto ao redor da 1ª ocorrência (não do início)
-const SNIPPET_LEAD = 70;
-const SNIPPET_WINDOW = 400;
+import {searchChats} from './chat-search';
 
 function detectGit(workDir: string): boolean {
   try {
@@ -80,108 +76,10 @@ export class ChatSessionsController {
   @response(200, {description: 'Busca global em chats e prompts', content: {'application/json': {schema: {type: 'array', items: chatSearchResultSchema}}}})
   async search(
     @param.query.string('q') q: string,
-    @param.query.string('projectIds') projectIdsParam?: string,
+    @param.query.string('projectIds') projectIds?: string,
   ): Promise<ChatSearchResult[]> {
-    if (!q || q.trim().length < MIN_SEARCH_LENGTH) return [];
-    const query = q.trim();
-    const pattern = `%${query}%`;
-    const scope = await this.resolveSearchScope(projectIdsParam);
-    if (scope && scope.names.length === 0) return [];
-    const nameFilter = scope ? ` AND chat_name IN (${scope.names.map(() => '?').join(',')})` : '';
-    const scopeParams = scope ? scope.names : [];
-
-    // SQLite: LIKE já é case-insensitive para ASCII; MAX(expr) sobre um booleano
-    // 1/0 equivale ao bool_or do Postgres. Placeholders posicionais `?` — o
-    // pattern é repetido por ocorrência.
-    type AggRow = {chat_name: string; matches_content: number; matches_output: number};
-    type SessionRow = {chat_name: string};
-    type SnippetRow = {chat_name: string; text: string};
-
-    const [aggRows, sessionRows] = await Promise.all([
-      this.db.execute(
-        `SELECT chat_name,
-           MAX(content LIKE ?) AS matches_content,
-           MAX(execution_log LIKE ?) AS matches_output
-         FROM prompts
-         WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)${nameFilter}
-         GROUP BY chat_name`,
-        [pattern, pattern, pattern, pattern, ...scopeParams],
-      ),
-      this.db.execute(
-        `SELECT chat_name FROM chat_sessions WHERE chat_name LIKE ?${nameFilter}`,
-        [pattern, ...scopeParams],
-      ),
-    ]);
-
-    const typedAgg = aggRows as AggRow[];
-    const typedSessions = sessionRows as SessionRow[];
-
-    console.log('[search] aggRows:', JSON.stringify(typedAgg));
-
-    const nameMatchSet = new Set(typedSessions.map(r => r.chat_name));
-    const aggMap = new Map<string, AggRow>(typedAgg.map(r => [r.chat_name, r]));
-
-    const allNames = [...new Set([...nameMatchSet, ...aggMap.keys()])];
-    if (allNames.length === 0) return [];
-
-    // SQLite não tem DISTINCT ON: agrupa por chat_name e usa MIN(id) — com uma
-    // função agregada, as colunas "livres" vêm da linha do MIN (menor id).
-    const snippetRows = await this.db.execute(
-      `SELECT chat_name, MIN(id) AS id,
-         substr(src, MAX(1, instr(lower(src), lower(?)) - ${SNIPPET_LEAD}), ${SNIPPET_WINDOW}) AS text
-       FROM (
-         SELECT chat_name, id,
-           CASE WHEN content LIKE ? THEN content ELSE execution_log END AS src
-         FROM prompts
-         WHERE chat_name IS NOT NULL AND (content LIKE ? OR execution_log LIKE ?)${nameFilter}
-       )
-       GROUP BY chat_name`,
-      [query, pattern, pattern, pattern, ...scopeParams],
-    );
-
-    const typedSnippets = snippetRows as SnippetRow[];
-    console.log('[search] snippetRows:', JSON.stringify(typedSnippets));
-
-    const snippetMap = new Map<string, string>(
-      typedSnippets.map(r => [r.chat_name, this.extractSnippet(r.text ?? '', query)]),
-    );
-
-    const sessions = await this.chatSessionRepo.find({where: {chatName: {inq: allNames}}, order: ['lastUsed DESC']});
-    const projectIds = [...new Set(sessions.map(s => s.projectId))];
-    const projects = await this.projectRepo.find({where: {id: {inq: projectIds}}});
-    const projectMap = new Map(projects.map(p => [p.id, p]));
-
-    const result = sessions.map(session => {
-      const matchedIn: ('chatName' | 'content' | 'output')[] = [];
-      if (nameMatchSet.has(session.chatName)) matchedIn.push('chatName');
-      const agg = aggMap.get(session.chatName);
-      if (agg?.matches_content) matchedIn.push('content');
-      if (agg?.matches_output) matchedIn.push('output');
-      const project = projectMap.get(session.projectId);
-      const snippet = snippetMap.get(session.chatName) ?? '';
-      return {chatName: session.chatName, sessionId: session.sessionId, projectId: session.projectId, projectName: project?.name ?? '', workingDirectory: project?.workDir ?? '', totalPrompts: session.totalPrompts, lastUsed: session.lastUsed, createdAt: session.createdAt, matchedIn, snippet};
-    });
-
-    console.log('[search] result:', JSON.stringify(result));
-    return result;
-  }
-
-  // projectIds (CSV) restringe a busca aos chats desses projetos; ausente = todos.
-  private async resolveSearchScope(projectIds?: string): Promise<{names: string[]} | null> {
-    if (projectIds === undefined) return null;
-    const ids = projectIds.split(',').map(Number).filter(n => Number.isInteger(n));
-    if (ids.length === 0) return {names: []};
-    const sessions = await this.chatSessionRepo.find({where: {projectId: {inq: ids}}});
-    return {names: sessions.map(s => s.chatName)};
-  }
-
-  private extractSnippet(text: string, query: string): string {
-    const CONTEXT_LEN = 70
-    const pos = text.toLowerCase().indexOf(query.toLowerCase())
-    if (pos === -1) return text.slice(0, CONTEXT_LEN * 2)
-    const start = Math.max(0, pos - CONTEXT_LEN)
-    const end = Math.min(text.length, pos + query.length + CONTEXT_LEN)
-    return (start > 0 ? '...' : '') + text.slice(start, end) + (end < text.length ? '...' : '')
+    const deps = {db: this.db, chatSessionRepo: this.chatSessionRepo, projectRepo: this.projectRepo};
+    return searchChats(deps, q, projectIds);
   }
 
   @patch('/chat-sessions/{chatName}/session-id')

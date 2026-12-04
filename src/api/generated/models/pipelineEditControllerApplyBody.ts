@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PipelineEditControllerApplyBodyStepsItem } from './pipelineEditControllerApplyBodyStepsItem';
+import type { PipelineEditControllerApplyBodyStepsItem } from "./pipelineEditControllerApplyBodyStepsItem";
 
 export type PipelineEditControllerApplyBody = {
   draftIds: number[];

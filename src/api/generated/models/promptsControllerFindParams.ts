@@ -7,9 +7,9 @@
  */
 
 export type PromptsControllerFindParams = {
-status?: string;
-sessionId?: string;
-limit?: number;
-offset?: number;
-orderBy?: string;
+  status?: string;
+  sessionId?: string;
+  limit?: number;
+  offset?: number;
+  orderBy?: string;
 };

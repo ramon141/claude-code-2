@@ -4,6 +4,9 @@ import { Button } from '../../../../components/ui/Button'
 import { Switch } from '../../../../components/ui/Switch'
 import { extractErrorMessage, type ApiError } from '../../../Setup/errorMessage'
 import SectionCard from './SectionCard'
+import PhoneTextarea from './PhoneTextarea'
+import Feedback from './Feedback'
+import { PHONE_SEPARATOR, parsePhoneList } from './phoneList'
 import {
   useSetupControllerConfigureNotifications,
   useSetupControllerTestNotification,
@@ -14,51 +17,55 @@ interface NotificationSectionProps {
   notificationPhones: string[]
 }
 
-const PHONE_SEPARATOR = '\n'
+const NO_PHONE_MESSAGE = 'Informe ao menos um número para testar.'
 
-const NotificationSection: React.FC<NotificationSectionProps> = ({
-  notificationsEnabled,
-  notificationPhones,
-}) => {
-  const [enabled, setEnabled] = useState(notificationsEnabled)
-  const [phones, setPhones] = useState(notificationPhones.join(PHONE_SEPARATOR))
-  const [apiError, setApiError] = useState('')
+function useSaveNotifications() {
+  const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
-  const [testError, setTestError] = useState('')
-  const [testSuccess, setTestSuccess] = useState(false)
   const { mutateAsync, isPending } = useSetupControllerConfigureNotifications()
-  const { mutateAsync: testMutateAsync, isPending: isTesting } = useSetupControllerTestNotification()
 
-  const firstPhone = (): string =>
-    phones.split(PHONE_SEPARATOR).map((p) => p.trim()).filter((p) => p.length > 0)[0] ?? ''
-
-  const onSave = async () => {
-    setApiError('')
+  const save = async (enabled: boolean, phones: string[]) => {
+    setError('')
     setSaved(false)
-    const list = phones.split(PHONE_SEPARATOR).map((p) => p.trim()).filter((p) => p.length > 0)
     try {
-      await mutateAsync({ data: { enabled, phones: list } })
+      await mutateAsync({ data: { enabled, phones } })
       setSaved(true)
-    } catch (error) {
-      setApiError(extractErrorMessage(error as ApiError))
+    } catch (e) {
+      setError(extractErrorMessage(e as ApiError))
     }
   }
 
-  const onTest = async () => {
-    setTestError('')
-    setTestSuccess(false)
-    const phone = firstPhone()
+  return { save, error, saved, isPending }
+}
+
+function useTestNotification() {
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+  const { mutateAsync, isPending } = useSetupControllerTestNotification()
+
+  const test = async (phone: string | undefined) => {
+    setError('')
+    setSent(false)
     if (!phone) {
-      setTestError('Informe ao menos um número para testar.')
+      setError(NO_PHONE_MESSAGE)
       return
     }
     try {
-      await testMutateAsync({ data: { phone } })
-      setTestSuccess(true)
-    } catch (error) {
-      setTestError(extractErrorMessage(error as ApiError))
+      await mutateAsync({ data: { phone } })
+      setSent(true)
+    } catch (e) {
+      setError(extractErrorMessage(e as ApiError))
     }
   }
+
+  return { test, error, sent, isPending }
+}
+
+const NotificationSection: React.FC<NotificationSectionProps> = ({ notificationsEnabled, notificationPhones }) => {
+  const [enabled, setEnabled] = useState(notificationsEnabled)
+  const [phones, setPhones] = useState(notificationPhones.join(PHONE_SEPARATOR))
+  const saving = useSaveNotifications()
+  const testing = useTestNotification()
 
   return (
     <SectionCard
@@ -70,37 +77,17 @@ const NotificationSection: React.FC<NotificationSectionProps> = ({
         <span className="text-claude-text text-sm">Ativar notificações ao finalizar prompt</span>
         <Switch checked={enabled} onChange={setEnabled} />
       </div>
-
-      <textarea
-        value={phones}
-        onChange={(e) => setPhones(e.target.value)}
-        rows={4}
-        spellCheck={false}
-        placeholder="11999998888"
-        disabled={!enabled}
-        className="bg-claude-surface border border-claude-border rounded-lg px-3 py-2 text-claude-text text-sm font-mono outline-none focus:border-claude-primary transition-colors placeholder:text-claude-muted resize-y disabled:opacity-40"
-      />
-
+      <PhoneTextarea value={phones} onChange={setPhones} rows={4} disabled={!enabled} />
       <p className="text-claude-muted text-xs">
         Mensagem enviada: <span className="font-mono text-claude-primary">O Chat *nome* finalizou o prompt: texto…</span>
       </p>
-
-      {apiError && <p className="text-red-400 text-sm">{apiError}</p>}
-      {saved && <p className="text-green-400 text-sm">Configuração salva.</p>}
-      {testError && <p className="text-red-400 text-sm">{testError}</p>}
-      {testSuccess && <p className="text-green-400 text-sm">Mensagem de teste enviada.</p>}
-
+      <Feedback error={saving.error} success={saving.saved ? 'Configuração salva.' : ''} />
+      <Feedback error={testing.error} success={testing.sent ? 'Mensagem de teste enviada.' : ''} />
       <div className="flex items-center justify-end gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={onTest}
-          loading={isTesting}
-          disabled={!enabled}
-        >
+        <Button type="button" variant="secondary" onClick={() => void testing.test(parsePhoneList(phones)[0])} loading={testing.isPending} disabled={!enabled}>
           Testar conexão
         </Button>
-        <Button type="button" onClick={onSave} loading={isPending}>
+        <Button type="button" onClick={() => void saving.save(enabled, parsePhoneList(phones))} loading={saving.isPending}>
           Salvar
         </Button>
       </div>

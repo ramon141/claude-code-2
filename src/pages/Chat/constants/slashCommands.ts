@@ -16,7 +16,10 @@ export const SLASH_COMMANDS: SlashCommand[] = [
 
 export const SLASH_TRIGGER = '/'
 
-export function filterSlashCommands(query: string): SlashCommand[] {
+// Comandos fixos primeiro; skills/comandos do projeto entram depois, sem duplicar.
+export function filterSlashCommands(query: string, extra: SlashCommand[] = []): SlashCommand[] {
   const normalized = query.toLowerCase()
-  return SLASH_COMMANDS.filter((item) => item.command.startsWith(normalized))
+  const known = new Set(SLASH_COMMANDS.map((item) => item.command))
+  const merged = [...SLASH_COMMANDS, ...extra.filter((item) => !known.has(item.command))]
+  return merged.filter((item) => item.command.toLowerCase().startsWith(normalized))
 }

@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PipelineEditControllerPlan200ChangesItemKind } from './pipelineEditControllerPlan200ChangesItemKind';
+import type { PipelineEditControllerPlan200ChangesItemKind } from "./pipelineEditControllerPlan200ChangesItemKind";
 
 export type PipelineEditControllerPlan200ChangesItem = {
   kind: PipelineEditControllerPlan200ChangesItemKind;

@@ -13,3 +13,5 @@ export * from './ngrok.controller';
 export * from './terminal-sync.controller';
 export * from './claude-models.controller';
 export * from './queue-startup.controller';
+export * from './queue-questions.controller';
+export * from './claude-capabilities.controller';

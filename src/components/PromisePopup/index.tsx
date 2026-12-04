@@ -1,30 +1,37 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { createPortal } from 'react-dom'
 import { CheckCircle, X } from 'lucide-react'
 import Spinner from '../ui/Spinner'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 import { useLoading } from '../../contexts/LoadingContext'
 
 const PRIMARY = '#003D68'
 
-const LoadingPopup: React.FC = () => {
-  const { isOpen, handleClose, type, message } = useLoading()
+const LOADING_BG = '#ffa000'
+const ERROR_BG = '#ed2626'
+const LOADING_LABEL = 'Carregando'
 
-  useEffect(() => {
-    if (!isOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') handleClose() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [isOpen, handleClose])
+interface PopupConfig {
+  icon: React.ReactNode
+  bg: string
+  label: string
+}
 
-  if (!isOpen) return null
+function getConfig(type: string, message: string): PopupConfig {
+  if (type === 'loading') return { icon: <Spinner size="lg" />, bg: LOADING_BG, label: LOADING_LABEL }
+  if (type === 'success') return { icon: <CheckCircle className="w-16 h-16 text-white" />, bg: PRIMARY, label: message }
+  return { icon: <X className="w-16 h-16 text-white" />, bg: ERROR_BG, label: message }
+}
 
-  const config = {
-    loading: { icon: <Spinner size="lg" />, bg: '#ffa000', label: 'Carregando' },
-    success: { icon: <CheckCircle className="w-16 h-16 text-white" />, bg: PRIMARY, label: message as string },
-    error: { icon: <X className="w-16 h-16 text-white" />, bg: '#ed2626', label: message as string },
-  }
+interface PopupProps {
+  type: string
+  message: string
+  onClose: () => void
+}
 
-  const current = config[type as keyof typeof config] ?? config.error
+function PopupContent({ type, message, onClose }: PopupProps) {
+  useEscapeKey(onClose)
+  const current = getConfig(type, message)
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in">
@@ -35,12 +42,10 @@ const LoadingPopup: React.FC = () => {
         <div key={type} className="animate-pop rounded-full p-4 flex items-center justify-center mb-5" style={{ backgroundColor: current.bg }}>
           {current.icon}
         </div>
-
         <p className="font-bold text-xl my-5">{current.label}</p>
-
         <button
           type="button"
-          onClick={handleClose}
+          onClick={onClose}
           className="text-black font-medium hover:bg-gray-100 px-4 py-2 rounded-lg transition-colors"
         >
           Ok
@@ -49,6 +54,12 @@ const LoadingPopup: React.FC = () => {
     </div>,
     document.body
   )
+}
+
+const LoadingPopup: React.FC = () => {
+  const { isOpen, handleClose, type, message } = useLoading()
+  if (!isOpen) return null
+  return <PopupContent type={type} message={message} onClose={handleClose} />
 }
 
 export default LoadingPopup

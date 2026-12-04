@@ -14,7 +14,7 @@ interface ClaudeSectionProps {
   onNeedRestart: () => void
 }
 
-const ClaudeSection: React.FC<ClaudeSectionProps> = ({ claudeCommand, timeout, onNeedRestart }) => {
+function useClaudeSettings({ claudeCommand, timeout, onNeedRestart }: ClaudeSectionProps) {
   const { register, handleSubmit } = useForm<SetupControllerConfigureClaudeBody>({
     defaultValues: { claudeCommand, timeout },
   })
@@ -31,6 +31,12 @@ const ClaudeSection: React.FC<ClaudeSectionProps> = ({ claudeCommand, timeout, o
     }
   })
 
+  return { register, onSubmit, apiError, isPending }
+}
+
+const ClaudeSection: React.FC<ClaudeSectionProps> = (props) => {
+  const { register, onSubmit, apiError, isPending } = useClaudeSettings(props)
+
   return (
     <SectionCard
       title="Claude"
@@ -38,11 +44,7 @@ const ClaudeSection: React.FC<ClaudeSectionProps> = ({ claudeCommand, timeout, o
       icon={<Terminal className="w-5 h-5" />}
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
-        <Field
-          label="CLAUDE_COMMAND"
-          placeholder="claude"
-          registration={register('claudeCommand', { required: true })}
-        />
+        <Field label="CLAUDE_COMMAND" placeholder="claude" registration={register('claudeCommand', { required: true })} />
         <Field
           label="TIMEOUT (segundos)"
           type="number"
@@ -50,9 +52,7 @@ const ClaudeSection: React.FC<ClaudeSectionProps> = ({ claudeCommand, timeout, o
           registration={register('timeout', { required: true, valueAsNumber: true })}
         />
         {apiError && <p className="text-red-400 text-sm">{apiError}</p>}
-        <Button type="submit" loading={isPending} className="self-end">
-          Salvar e reiniciar
-        </Button>
+        <Button type="submit" loading={isPending} className="self-end">Salvar e reiniciar</Button>
       </form>
     </SectionCard>
   )

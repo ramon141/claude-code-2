@@ -14,12 +14,12 @@ interface Options {
   onDeleted: () => void
 }
 
-export function usePipelineContextMenu({ onNewPrompt, onGenerate, onEdit, onDeleted }: Options) {
-  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
+const EDIT_NODE_LABEL = 'Editar'
+const DELETE_NODE_LABEL = 'Deletar'
+
+function useNodeClick(setContextMenu: (menu: ContextMenuState | null) => void) {
   const [editPrompt, setEditPrompt] = useState<Prompt | null>(null)
   const lastClickTime = useRef(0)
-  const { mutateAsync: deletePrompt } = usePromptsControllerDeleteById()
-  const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
   const handleNodeClick = useCallback((prompt: Prompt) => {
     setContextMenu(null)
@@ -27,7 +27,16 @@ export function usePipelineContextMenu({ onNewPrompt, onGenerate, onEdit, onDele
     if (now - lastClickTime.current < DOUBLE_CLICK_GUARD_MS) return
     lastClickTime.current = now
     setEditPrompt(prompt)
-  }, [])
+  }, [setContextMenu])
+
+  return { editPrompt, setEditPrompt, handleNodeClick }
+}
+
+export function usePipelineContextMenu({ onNewPrompt, onGenerate, onEdit, onDeleted }: Options) {
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
+  const { editPrompt, setEditPrompt, handleNodeClick } = useNodeClick(setContextMenu)
+  const { mutateAsync: deletePrompt } = usePromptsControllerDeleteById()
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
   const handleNodeContextMenu = (prompt: Prompt, x: number, y: number) => {
     const remove = async () => {
@@ -36,8 +45,8 @@ export function usePipelineContextMenu({ onNewPrompt, onGenerate, onEdit, onDele
       onDeleted()
     }
     setContextMenu({ x, y, actions: [
-      { label: 'Editar', icon: Pencil, onClick: () => setEditPrompt(prompt) },
-      { label: 'Deletar', icon: Trash2, danger: true, onClick: () => void remove() },
+      { label: EDIT_NODE_LABEL, icon: Pencil, onClick: () => setEditPrompt(prompt) },
+      { label: DELETE_NODE_LABEL, icon: Trash2, danger: true, onClick: () => void remove() },
     ] })
   }
 

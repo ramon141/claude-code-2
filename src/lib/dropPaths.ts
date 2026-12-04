@@ -20,10 +20,12 @@ function fileUriToPath(uri: string): string | null {
   }
 }
 
+type JsonScalar = string | number | boolean | null
+
 function parseStringArray(raw: string): string[] {
   if (!raw) return []
   try {
-    const parsed: unknown = JSON.parse(raw)
+    const parsed = JSON.parse(raw) as JsonScalar[] | JsonScalar
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
   } catch {
     return []

@@ -36,6 +36,14 @@ const CONFIG_FILE_NAME = 'app-config.json';
 const SQLITE_FILE_NAME = 'app.sqlite';
 const WEBHOOK_SECRET_BYTES = 16;
 
+// Origens do próprio app (Tauri em produção e em `tauri dev`/Vite na porta 1420):
+// sempre permitidas, mesmo que a configuração salva do usuário não as liste.
+export const APP_ORIGINS: string[] = [
+  'tauri://localhost',
+  'http://localhost:1420',
+  'http://127.0.0.1:1420',
+];
+
 export const DEFAULT_ALLOWED_ORIGINS: string[] = [
   'tauri://localhost',
   'http://localhost:5173',

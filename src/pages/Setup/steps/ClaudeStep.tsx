@@ -15,14 +15,14 @@ interface ClaudeStepProps {
 const DEFAULT_COMMAND = 'claude'
 const DEFAULT_TIMEOUT = 3600
 
-const ClaudeStep: React.FC<ClaudeStepProps> = ({ onNext, onBack }) => {
-  const { register, handleSubmit } = useForm<SetupControllerConfigureClaudeBody>({
+function useClaudeStep(onNext: () => void) {
+  const form = useForm<SetupControllerConfigureClaudeBody>({
     defaultValues: { claudeCommand: DEFAULT_COMMAND, timeout: DEFAULT_TIMEOUT },
   })
   const [apiError, setApiError] = useState('')
   const { mutateAsync, isPending } = useSetupControllerConfigureClaude()
 
-  const onSubmit = handleSubmit(async (data) => {
+  const onSubmit = form.handleSubmit(async (data) => {
     setApiError('')
     try {
       await mutateAsync({ data: { ...data, timeout: Number(data.timeout) } })
@@ -32,16 +32,27 @@ const ClaudeStep: React.FC<ClaudeStepProps> = ({ onNext, onBack }) => {
     }
   })
 
+  return { register: form.register, onSubmit, apiError, isPending }
+}
+
+function StepHeader() {
+  return (
+    <header className="flex items-center gap-3">
+      <Terminal className="w-5 h-5 text-claude-primary" />
+      <div>
+        <h2 className="text-claude-text font-semibold">Claude</h2>
+        <p className="text-claude-muted text-sm">Comando do CLI e tempo limite de execução.</p>
+      </div>
+    </header>
+  )
+}
+
+const ClaudeStep: React.FC<ClaudeStepProps> = ({ onNext, onBack }) => {
+  const { register, onSubmit, apiError, isPending } = useClaudeStep(onNext)
+
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
-      <header className="flex items-center gap-3">
-        <Terminal className="w-5 h-5 text-claude-primary" />
-        <div>
-          <h2 className="text-claude-text font-semibold">Claude</h2>
-          <p className="text-claude-muted text-sm">Comando do CLI e tempo limite de execução.</p>
-        </div>
-      </header>
-
+      <StepHeader />
       <Field
         label="CLAUDE_COMMAND"
         placeholder="claude"
@@ -55,15 +66,9 @@ const ClaudeStep: React.FC<ClaudeStepProps> = ({ onNext, onBack }) => {
         hint="Tempo máximo de cada execução."
         registration={register('timeout', { required: true, valueAsNumber: true })}
       />
-
       {apiError && <p className="text-red-400 text-sm">{apiError}</p>}
-
       <div className="flex justify-between">
-        {onBack ? (
-          <Button type="button" variant="ghost" onClick={onBack}>Voltar</Button>
-        ) : (
-          <span />
-        )}
+        {onBack ? <Button type="button" variant="ghost" onClick={onBack}>Voltar</Button> : <span />}
         <Button type="submit" loading={isPending}>Avançar</Button>
       </div>
     </form>

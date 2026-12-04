@@ -5,6 +5,7 @@ import PromptForm from './PromptForm'
 import type { PromptFormValues } from './PromptForm'
 import { useFocusedSessions } from '../Chat/hooks/useFocusedSessions'
 import { useWorkingDirectoryRecovery } from '../../hooks/useWorkingDirectoryRecovery'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 const DRAFT_STATUS = 'draft' as PromptsControllerCreateBodyStatus
 
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function CreatePromptModal({ onClose, onCreated }: Props) {
+  useEscapeKey(onClose)
   const { sessions } = useFocusedSessions()
   const { mutateAsync: createPrompt, isLoading } = usePromptsControllerCreate()
 

@@ -3,6 +3,7 @@ import type { ProjectCategory } from '../../../api/generated/models'
 import { useCategoriesModal } from '../hooks/useCategoriesModal'
 import CategoryForm from './CategoryForm'
 import CategoryBadge from './CategoryBadge'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface RowProps {
   category: ProjectCategory
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export default function CategoriesModal({ onClose }: Props) {
+  useEscapeKey(onClose)
   const { categories, editing, setEditing, handleSubmit, handleDelete, isSaving, isDeleting } = useCategoriesModal()
 
   return (

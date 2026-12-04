@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { QueueStateControllerIncrementBodyField } from './queueStateControllerIncrementBodyField';
+import type { QueueStateControllerIncrementBodyField } from "./queueStateControllerIncrementBodyField";
 
 export type QueueStateControllerIncrementBody = {
   field: QueueStateControllerIncrementBodyField;

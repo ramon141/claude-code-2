@@ -6,12 +6,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type ChatSessionsControllerSearch200ItemMatchedInItem = typeof ChatSessionsControllerSearch200ItemMatchedInItem[keyof typeof ChatSessionsControllerSearch200ItemMatchedInItem];
-
+export type ChatSessionsControllerSearch200ItemMatchedInItem =
+  (typeof ChatSessionsControllerSearch200ItemMatchedInItem)[keyof typeof ChatSessionsControllerSearch200ItemMatchedInItem];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ChatSessionsControllerSearch200ItemMatchedInItem = {
-  chatName: 'chatName',
-  content: 'content',
-  output: 'output',
+  chatName: "chatName",
+  content: "content",
+  output: "output",
 } as const;

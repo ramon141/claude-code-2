@@ -9,44 +9,20 @@ import type { ChatSessionsControllerCreateBody } from '../../../api/generated/mo
 
 export function useSessions() {
   const queryClient = useQueryClient()
-
-  const { data: sessions = [], isLoading } = useChatSessionsControllerFind({
-    query: {
-      refetchInterval: (data) => (data ?? []).some(s => s.hasPendingPrompts) ? 2000 : 10000,
-    },
-  })
-
-  const { mutateAsync: createSession, isLoading: isCreating } = useChatSessionsControllerCreate({
-    mutation: {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getChatSessionsControllerFindQueryKey() })
-      },
-    },
-  })
-
-  const { mutateAsync: deleteSessionMutation, isLoading: isDeleting } =
-    useChatSessionsControllerDeleteByChatName({
-      mutation: {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getChatSessionsControllerFindQueryKey() })
-        },
-      },
-    })
-
-  const handleCreate = async (data: ChatSessionsControllerCreateBody) => {
-    return createSession({ data })
+  const refreshSessions = () => {
+    void queryClient.invalidateQueries({ queryKey: getChatSessionsControllerFindQueryKey() })
   }
 
-  const handleDelete = async (chatName: string) => {
-    await deleteSessionMutation({ chatName })
-  }
+  const { data: sessions = [], isLoading } = useChatSessionsControllerFind()
+  const { mutateAsync: createSession, isLoading: isCreating } = useChatSessionsControllerCreate({ mutation: { onSuccess: refreshSessions } })
+  const { mutateAsync: deleteSessionMutation, isLoading: isDeleting } = useChatSessionsControllerDeleteByChatName({ mutation: { onSuccess: refreshSessions } })
 
   return {
     sessions,
     isLoading,
-    createSession: handleCreate,
+    createSession: (data: ChatSessionsControllerCreateBody) => createSession({ data }),
     isCreating,
-    deleteSession: handleDelete,
+    deleteSession: async (chatName: string): Promise<void> => { await deleteSessionMutation({ chatName }) },
     isDeleting,
   }
 }

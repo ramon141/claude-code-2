@@ -6,6 +6,7 @@ import { extractErrorMessage } from '../../Setup/errorMessage'
 import { CATEGORY_MESSAGES } from '../constants/categories'
 import CategoryForm from './CategoryForm'
 import type { CategoryFormValues } from './CategoryForm'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface Props {
   onCreated: (category: ProjectCategory) => void
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function CreateCategoryModal({ onCreated, onClose }: Props) {
+  useEscapeKey(onClose)
   const { createCategory, isCreating } = useProjectCategories()
   const { toastPromise } = useLoading()
 

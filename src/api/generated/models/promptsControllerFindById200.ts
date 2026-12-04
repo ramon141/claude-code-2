@@ -5,7 +5,8 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PromptExcludingContextFiles } from './promptExcludingContextFiles';
-import type { PromptsControllerFindById200AllOf } from './promptsControllerFindById200AllOf';
+import type { PromptExcludingContextFiles } from "./promptExcludingContextFiles";
+import type { PromptsControllerFindById200AllOf } from "./promptsControllerFindById200AllOf";
 
-export type PromptsControllerFindById200 = PromptExcludingContextFiles & PromptsControllerFindById200AllOf;
+export type PromptsControllerFindById200 = PromptExcludingContextFiles &
+  PromptsControllerFindById200AllOf;

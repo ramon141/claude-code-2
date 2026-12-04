@@ -6,12 +6,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type QueueStateControllerIncrementBodyField = typeof QueueStateControllerIncrementBodyField[keyof typeof QueueStateControllerIncrementBodyField];
-
+export type QueueStateControllerIncrementBodyField =
+  (typeof QueueStateControllerIncrementBodyField)[keyof typeof QueueStateControllerIncrementBodyField];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const QueueStateControllerIncrementBodyField = {
-  totalProcessed: 'totalProcessed',
-  failedCount: 'failedCount',
-  rateLimitedCount: 'rateLimitedCount',
+  totalProcessed: "totalProcessed",
+  failedCount: "failedCount",
+  rateLimitedCount: "rateLimitedCount",
 } as const;

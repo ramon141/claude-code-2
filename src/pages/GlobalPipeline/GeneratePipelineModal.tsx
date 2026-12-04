@@ -7,6 +7,7 @@ import { extractErrorMessage } from '../Setup/errorMessage'
 import { GENERATE_LABEL, GENERATE_MESSAGES } from './constants'
 import GeneratePipelineForm from './GeneratePipelineForm'
 import type { GenerateFormValues } from './GeneratePipelineForm'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 interface Props {
   onClose: () => void
@@ -19,6 +20,7 @@ function successMessage({ createdChats }: PipelineControllerGenerate200): string
 }
 
 export default function GeneratePipelineModal({ onClose, onCreated }: Props) {
+  useEscapeKey(onClose)
   const queryClient = useQueryClient()
   const { mutateAsync: generate, isLoading } = usePipelineControllerGenerate()
   const { toastPromise } = useLoading()

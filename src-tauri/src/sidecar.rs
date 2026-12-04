@@ -4,7 +4,7 @@ use std::process::Stdio;
 use tauri::AppHandle;
 use tauri::Emitter;
 use tauri::Manager;
-use tokio::process::Command;
+use tokio::process::{Child, Command};
 use tokio::time::{sleep, Duration};
 
 const API_STARTUP_WAIT_SECS: u64 = 3;
@@ -14,6 +14,11 @@ const API_HEALTH_RETRY_INTERVAL_SECS: u64 = 2;
 const API_RESTART_DELAY_SECS: u64 = 1;
 const ENCRYPTION_KEY_BYTES: usize = 32;
 const CONFIG_FILE_NAME: &str = "app-config.json";
+const PORT_RETRY_INTERVAL_SECS: u64 = 2;
+const PARENT_PIPE_ENV_VAR: &str = "API_PARENT_PIPE";
+const PARENT_PIPE_ENABLED: &str = "true";
+const STARTUP_ERROR_EVENT: &str = "startup-error";
+const STARTUP_RECOVERED_EVENT: &str = "startup-recovered";
 
 struct ApiCommand {
     executable: PathBuf,
@@ -120,8 +125,27 @@ fn is_port_available(port: u16) -> bool {
 }
 
 fn emit_fatal_error(app: &AppHandle, message: &str) {
-    let _ = app.emit("startup-error", message);
+    let _ = app.emit(STARTUP_ERROR_EVENT, message);
     eprintln!("[sidecar] FATAL: {}", message);
+}
+
+// Porta ocupada não é definitivo (ex: API anterior ainda encerrando): espera liberar.
+// O aviso é reemitido a cada tentativa porque a tela pode ainda não estar escutando.
+async fn wait_for_free_port(app: &AppHandle) {
+    if is_port_available(API_PORT) {
+        return;
+    }
+    let message = format!(
+        "Porta {} já está em uso. Outra instância do app pode estar rodando, ou outro processo está usando essa porta. O app continua tentando.",
+        API_PORT
+    );
+    eprintln!("[sidecar] {}", message);
+    while !is_port_available(API_PORT) {
+        let _ = app.emit(STARTUP_ERROR_EVENT, &message);
+        sleep(Duration::from_secs(PORT_RETRY_INTERVAL_SECS)).await;
+    }
+    let _ = app.emit(STARTUP_RECOVERED_EVENT, "");
+    println!("[sidecar] Port {} released", API_PORT);
 }
 
 fn generate_encryption_key() -> String {
@@ -166,24 +190,45 @@ pub async fn start_services(app: &AppHandle) {
     }
     ensure_encryption_key(&env_file);
 
-    if !is_port_available(API_PORT) {
-        emit_fatal_error(app, &format!(
-            "Porta {} já está em uso. Outra instância do app pode estar rodando, ou outro processo está usando essa porta.",
-            API_PORT
-        ));
-        return;
-    }
-
     // ngrok agora é gerenciado inteiramente pela API (apps/api/src/index.ts +
     // services/ngrok-process.ts), não pelo sidecar Rust — assim o mesmo código
     // sobe o túnel e emite avisos (via WebSocket) tanto no desktop quanto num
     // deploy web puro Node, sem esse processo Rust.
 
     loop {
+        wait_for_free_port(app).await;
         run_api_once(&api_cmd, &api_dir, &env_file, &config_path).await;
         eprintln!("[sidecar] API process exited — restarting");
         sleep(Duration::from_secs(API_RESTART_DELAY_SECS)).await;
     }
+}
+
+fn build_command(api_cmd: &ApiCommand, api_dir: &PathBuf, env_file: &PathBuf, config_path: &PathBuf) -> Command {
+    let mut cmd = Command::new(&api_cmd.executable);
+    if let Some(ref script) = api_cmd.script_arg {
+        cmd.arg(script);
+    }
+    cmd.current_dir(api_dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::inherit())
+        .stderr(Stdio::inherit())
+        .env("APP_CONFIG_PATH", config_path)
+        .envs(load_env_file(env_file))
+        .env(PARENT_PIPE_ENV_VAR, PARENT_PIPE_ENABLED);
+    cmd
+}
+
+async fn supervise(mut child: Child) {
+    println!("[sidecar] API started (pid={})", child.id().unwrap_or(0));
+    // Fica aberto enquanto o app viver (child.wait() fecharia o stdin)
+    let _parent_pipe = child.stdin.take();
+    sleep(Duration::from_secs(API_STARTUP_WAIT_SECS)).await;
+    if wait_for_api().await {
+        println!("[sidecar] API healthy on port {}", API_PORT);
+    } else {
+        eprintln!("[sidecar] API did not respond after startup");
+    }
+    let _ = child.wait().await;
 }
 
 async fn run_api_once(
@@ -198,30 +243,8 @@ async fn run_api_once(
         return;
     }
 
-    let env_vars = load_env_file(env_file);
-    let mut cmd = Command::new(&api_cmd.executable);
-
-    if let Some(ref script) = api_cmd.script_arg {
-        cmd.arg(script);
-    }
-
-    cmd.current_dir(api_dir)
-        .stdout(Stdio::inherit())
-        .stderr(Stdio::inherit())
-        .env("APP_CONFIG_PATH", config_path)
-        .envs(env_vars);
-
-    match cmd.spawn() {
-        Ok(mut child) => {
-            println!("[sidecar] API started (pid={})", child.id().unwrap_or(0));
-            sleep(Duration::from_secs(API_STARTUP_WAIT_SECS)).await;
-            if wait_for_api().await {
-                println!("[sidecar] API healthy on port {}", API_PORT);
-            } else {
-                eprintln!("[sidecar] API did not respond after startup");
-            }
-            let _ = child.wait().await;
-        }
+    match build_command(api_cmd, api_dir, env_file, config_path).spawn() {
+        Ok(child) => supervise(child).await,
         Err(e) => {
             eprintln!("[sidecar] Failed to start API: {}", e);
             sleep(Duration::from_secs(API_RESTART_DELAY_SECS)).await;

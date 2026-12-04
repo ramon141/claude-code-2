@@ -10,7 +10,7 @@ interface LoginProps {
   onAuthenticated: () => void
 }
 
-const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
+function useLogin(onAuthenticated: () => void) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -33,22 +33,33 @@ const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
     }
   }
 
+  return { password, setPassword, error, loading, submit }
+}
+
+function LoginHeader() {
+  return (
+    <div className="flex flex-col items-center gap-3 text-center">
+      <div className="w-12 h-12 rounded-xl bg-claude-primary/10 border border-claude-primary/20 flex items-center justify-center">
+        <Lock className="w-6 h-6 text-claude-primary" />
+      </div>
+      <div>
+        <h1 className="text-claude-text font-semibold">Acesso restrito</h1>
+        <p className="text-xs text-claude-muted mt-1">Informe a senha para acessar remotamente.</p>
+      </div>
+    </div>
+  )
+}
+
+const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
+  const { password, setPassword, error, loading, submit } = useLogin(onAuthenticated)
+
   return (
     <div className="min-h-screen bg-claude-bg flex items-center justify-center px-4">
       <form
         onSubmit={submit}
         className="w-full max-w-sm bg-claude-surface rounded-2xl border border-claude-border p-6 flex flex-col gap-5"
       >
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-12 h-12 rounded-xl bg-claude-primary/10 border border-claude-primary/20 flex items-center justify-center">
-            <Lock className="w-6 h-6 text-claude-primary" />
-          </div>
-          <div>
-            <h1 className="text-claude-text font-semibold">Acesso restrito</h1>
-            <p className="text-xs text-claude-muted mt-1">Informe a senha para acessar remotamente.</p>
-          </div>
-        </div>
-
+        <LoginHeader />
         <input
           type="password"
           autoFocus
@@ -57,9 +68,7 @@ const Login: React.FC<LoginProps> = ({ onAuthenticated }) => {
           placeholder="Senha"
           className="w-full px-3 py-2.5 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none focus:border-claude-primary transition-colors"
         />
-
         {error && <p className="text-red-400 text-sm">{error}</p>}
-
         <button
           type="submit"
           disabled={loading || password.length === 0}

@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import axios from 'axios'
 import { toast } from 'react-toastify'
 import {
@@ -17,6 +17,14 @@ interface RecoveryParams {
   send: (workingDirectory: string) => Promise<void>
 }
 
+function refreshProjectQueries(queryClient: QueryClient, projectId: number): Promise<void[]> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: getProjectsControllerFindByIdQueryKey(projectId) }),
+    queryClient.invalidateQueries({ queryKey: getProjectsControllerFindQueryKey() }),
+    queryClient.invalidateQueries({ queryKey: getChatSessionsControllerFindQueryKey() }),
+  ])
+}
+
 export function useWorkingDirectoryRecovery() {
   const queryClient = useQueryClient()
   const requestFolder = useFolderModal()
@@ -29,11 +37,7 @@ export function useWorkingDirectoryRecovery() {
       toast.error(FOLDER_RECOVERY_MESSAGES.updateFailed)
       throw error
     }
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: getProjectsControllerFindByIdQueryKey(projectId) }),
-      queryClient.invalidateQueries({ queryKey: getProjectsControllerFindQueryKey() }),
-      queryClient.invalidateQueries({ queryKey: getChatSessionsControllerFindQueryKey() }),
-    ])
+    await refreshProjectQueries(queryClient, projectId)
     toast.success(FOLDER_RECOVERY_MESSAGES.updated)
   }
 

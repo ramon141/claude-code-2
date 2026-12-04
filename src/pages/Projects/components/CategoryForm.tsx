@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Control } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { Check } from 'lucide-react'
@@ -27,25 +27,55 @@ interface Props {
   onCancelEdit: () => void
 }
 
-export default function CategoryForm({ editing, isLoading, onSubmit, onCancelEdit }: Props) {
-  const { register, control, handleSubmit, reset, formState: { errors } } = useForm<CategoryFormValues>({
-    resolver: yupResolver(schema),
-    mode: 'onChange',
-    defaultValues: EMPTY_VALUES,
-  })
+const SWATCH_CLASS = 'w-6 h-6 rounded-full flex items-center justify-center transition-transform'
+const SWATCH_SELECTED_CLASS = 'ring-2 ring-offset-2 ring-offset-claude-surface ring-white/60 scale-110'
+
+function ColorPicker({ control }: { control: Control<CategoryFormValues> }) {
+  return (
+    <Controller
+      name="color"
+      control={control}
+      render={({ field }) => (
+        <div className="flex gap-2">
+          {CATEGORY_COLORS.map((color) => (
+            <button
+              key={color}
+              type="button"
+              title={color}
+              onClick={() => field.onChange(color)}
+              style={{ backgroundColor: color }}
+              className={cn(SWATCH_CLASS, field.value === color && SWATCH_SELECTED_CLASS)}
+            >
+              {field.value === color && <Check className="w-3.5 h-3.5 text-white" />}
+            </button>
+          ))}
+        </div>
+      )}
+    />
+  )
+}
+
+function useCategoryForm({ editing, onSubmit }: Pick<Props, 'editing' | 'onSubmit'>) {
+  const form = useForm<CategoryFormValues>({ resolver: yupResolver(schema), mode: 'onChange', defaultValues: EMPTY_VALUES })
+  const { reset } = form
 
   useEffect(() => {
     reset(editing ? { name: editing.name, color: editing.color } : EMPTY_VALUES)
   }, [editing, reset])
 
-  const submit = (data: CategoryFormValues) => {
-    onSubmit(data, () => reset(EMPTY_VALUES))
-  }
+  const submit = form.handleSubmit((data) => onSubmit(data, () => reset(EMPTY_VALUES)))
+
+  return { form, submit }
+}
+
+export default function CategoryForm({ editing, isLoading, onSubmit, onCancelEdit }: Props) {
+  const { form, submit } = useCategoryForm({ editing, onSubmit })
+  const nameError = form.formState.errors.name
 
   return (
-    <form onSubmit={handleSubmit(submit)} className="space-y-3">
+    <form onSubmit={submit} className="space-y-3">
       <div className="flex gap-2">
-        <input type="text" placeholder="ex: Trabalho" {...register('name')} className={INPUT_CLASS} />
+        <input type="text" placeholder="ex: Trabalho" {...form.register('name')} className={INPUT_CLASS} />
         <button
           type="submit"
           disabled={isLoading}
@@ -59,27 +89,8 @@ export default function CategoryForm({ editing, isLoading, onSubmit, onCancelEdi
           </button>
         )}
       </div>
-      {errors.name && <p className="text-xs text-red-400">{errors.name.message}</p>}
-      <Controller
-        name="color"
-        control={control}
-        render={({ field }) => (
-          <div className="flex gap-2">
-            {CATEGORY_COLORS.map((color) => (
-              <button
-                key={color}
-                type="button"
-                title={color}
-                onClick={() => field.onChange(color)}
-                style={{ backgroundColor: color }}
-                className={cn('w-6 h-6 rounded-full flex items-center justify-center transition-transform', field.value === color && 'ring-2 ring-offset-2 ring-offset-claude-surface ring-white/60 scale-110')}
-              >
-                {field.value === color && <Check className="w-3.5 h-3.5 text-white" />}
-              </button>
-            ))}
-          </div>
-        )}
-      />
+      {nameError && <p className="text-xs text-red-400">{nameError.message}</p>}
+      <ColorPicker control={form.control} />
     </form>
   )
 }

@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import {ClaudeCodeApiApplication} from '../application';
 import {NOTIFICATION_SERVICE, NotificationService} from './notification.service';
-import {DEFAULT_ALLOWED_ORIGINS, readConfig} from '../config/app-config';
+import {APP_ORIGINS, DEFAULT_ALLOWED_ORIGINS, readConfig} from '../config/app-config';
 import WebSocket, {WebSocketServer} from 'ws';
 import http from 'http';
 
@@ -33,9 +33,9 @@ const ORIGIN_SEPARATOR = ',';
 
 function getAllowedOrigins(): string[] {
   const fromEnv = process.env.WEBSOCKET_ALLOWED_ORIGINS;
-  if (!fromEnv) return DEFAULT_ALLOWED_ORIGINS;
-  const list = fromEnv.split(ORIGIN_SEPARATOR).map(o => o.trim()).filter(o => o.length > 0);
-  return list.length > 0 ? list : DEFAULT_ALLOWED_ORIGINS;
+  const configured = fromEnv ? fromEnv.split(ORIGIN_SEPARATOR).map(o => o.trim()).filter(o => o.length > 0) : [];
+  const base = configured.length > 0 ? configured : DEFAULT_ALLOWED_ORIGINS;
+  return [...new Set([...APP_ORIGINS, ...base])];
 }
 
 // Same-origin: o Origin do WebSocket bate com o host por onde a requisição

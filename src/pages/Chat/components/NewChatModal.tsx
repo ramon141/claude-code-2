@@ -1,26 +1,10 @@
-import { useForm } from 'react-hook-form'
-import { yupResolver } from '@hookform/resolvers/yup'
-import * as yup from 'yup'
-import { X, CheckCircle, XCircle, Loader } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { X } from 'lucide-react'
 import type { ChatSessionsControllerCreateBody } from '../../../api/generated/models'
-import {
-  useProjectsControllerFind,
-  useChatSessionsControllerVerifySession,
-} from '../../../api/generated/api'
 import ProjectSelectField from './ProjectSelectField'
-
-const schema = yup.object({
-  chatName: yup.string().min(2, 'Mínimo 2 caracteres').required('Nome obrigatório'),
-  projectId: yup.number().required('Projeto obrigatório').positive('Selecione um projeto'),
-  sessionId: yup.string().trim().nullable().optional(),
-})
-
-type FormValues = {
-  chatName: string
-  projectId: number
-  sessionId?: string | null
-}
+import ExistingSessionField from './ExistingSessionField'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
+import { useNewChatForm } from '../hooks/useNewChatForm'
+import { NEW_CHAT_INPUT_CLASS } from '../constants/newChatForm'
 
 interface Props {
   defaultProjectId?: number
@@ -29,66 +13,26 @@ interface Props {
   isLoading: boolean
 }
 
-const inputClass =
-  'w-full h-10 px-3 bg-claude-bg border border-claude-border rounded-lg text-claude-text text-sm outline-none ' +
-  'focus:border-claude-primary focus:ring-2 focus:ring-claude-primary/20 placeholder:text-claude-muted transition-all'
+function ModalActions({ isLoading, onClose }: { isLoading: boolean; onClose: () => void }) {
+  return (
+    <div className="flex gap-3 pt-2">
+      <button type="button" onClick={onClose}
+        className="flex-1 h-10 border border-claude-border text-claude-muted hover:text-claude-text hover:border-claude-text/30 rounded-xl text-sm font-medium transition-colors">
+        Cancelar
+      </button>
+      <button type="submit" disabled={isLoading}
+        className="flex-1 h-10 bg-claude-primary hover:bg-claude-primary-hover text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+        {isLoading && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+        Criar
+      </button>
+    </div>
+  )
+}
 
 export default function NewChatModal({ defaultProjectId, onConfirm, onClose, isLoading }: Props) {
-  const [useExistingSession, setUseExistingSession] = useState(false)
-  const [sessionIdError, setSessionIdError] = useState('')
-  const [verifyParams, setVerifyParams] = useState<{sessionId: string; workDir: string} | undefined>()
-
-  const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm<FormValues>({
-    resolver: yupResolver(schema),
-    mode: 'onChange',
-    defaultValues: { projectId: defaultProjectId },
-  })
-
-  const { data: projects = [] } = useProjectsControllerFind()
-  const sessionIdValue = watch('sessionId')
-  const projectIdValue = watch('projectId')
-
-  const selectedProject = projects.find(p => p.id === Number(projectIdValue))
-
-  const { data: verifyData, isFetching: isVerifying } = useChatSessionsControllerVerifySession(
-    verifyParams,
-    { query: { enabled: !!verifyParams } },
-  )
-
-  const sessionExists = verifyData?.exists ?? null
-
-  useEffect(() => {
-    if (!useExistingSession) {
-      setValue('sessionId', null)
-      setVerifyParams(undefined)
-      setSessionIdError('')
-    }
-  }, [useExistingSession, setValue])
-
-  const handleVerify = () => {
-    const sid = sessionIdValue?.trim()
-    const workDir = selectedProject?.workDir
-    if (!sid) return
-    if (!workDir) {
-      setSessionIdError('Selecione um projeto antes de verificar')
-      return
-    }
-    setSessionIdError('')
-    setVerifyParams({ sessionId: sid, workDir })
-  }
-
-  const onSubmit = async (data: FormValues) => {
-    if (useExistingSession && !data.sessionId?.trim()) {
-      setSessionIdError('Session ID obrigatório')
-      return
-    }
-    setSessionIdError('')
-    await onConfirm({
-      chatName: data.chatName,
-      projectId: data.projectId,
-      sessionId: useExistingSession ? (data.sessionId?.trim() ?? null) : null,
-    })
-  }
+  useEscapeKey(onClose)
+  const { form, projects, submit, useExistingSession, setUseExistingSession, sessionId, verification } = useNewChatForm(defaultProjectId, onConfirm)
+  const { register, control, setValue, formState: { errors } } = form
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -96,135 +40,26 @@ export default function NewChatModal({ defaultProjectId, onConfirm, onClose, isL
       <div className="relative animate-modal-in bg-claude-surface rounded-2xl border border-claude-border p-6 w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold text-claude-text">Novo Chat</h2>
-          <button onClick={onClose} className="text-claude-muted hover:text-claude-text transition-colors">
-            <X className="w-5 h-5" />
-          </button>
+          <button onClick={onClose} className="text-claude-muted hover:text-claude-text transition-colors"><X className="w-5 h-5" /></button>
         </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">Nome do chat</label>
-            <input type="text" placeholder="ex: meu-projeto" {...register('chatName')} className={inputClass} />
+            <input type="text" placeholder="ex: meu-projeto" {...register('chatName')} className={NEW_CHAT_INPUT_CLASS} />
             {errors.chatName && <p className="text-xs text-red-400 mt-1">{errors.chatName.message}</p>}
           </div>
-
-          <ProjectSelectField
-            control={control}
-            projects={projects}
-            error={errors.projectId}
-            onProjectCreated={(id) => setValue('projectId', id, { shouldValidate: true })}
-          />
-
+          <ProjectSelectField control={control} projects={projects} error={errors.projectId} onProjectCreated={(id) => setValue('projectId', id, { shouldValidate: true })} />
           <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={useExistingSession}
-              onChange={e => setUseExistingSession(e.target.checked)}
-              className="w-4 h-4 accent-claude-primary cursor-pointer"
-            />
+            <input type="checkbox" checked={useExistingSession} onChange={e => setUseExistingSession(e.target.checked)} className="w-4 h-4 accent-claude-primary cursor-pointer" />
             <span className="text-sm text-claude-text">Usar chat já existente</span>
           </label>
-
           {useExistingSession && (
-            <ExistingSessionField
-              register={register}
-              sessionIdValue={sessionIdValue}
-              selectedWorkDir={selectedProject?.workDir}
-              isVerifying={isVerifying}
-              sessionExists={sessionExists}
-              sessionIdError={sessionIdError}
-              onVerify={handleVerify}
-              noProjectWarning={!selectedProject && !!sessionIdValue?.trim()}
-            />
+            <ExistingSessionField register={register} sessionIdValue={sessionId} isVerifying={verification.isVerifying}
+              sessionExists={verification.exists} sessionIdError={verification.error} onVerify={verification.verify} />
           )}
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 h-10 border border-claude-border text-claude-muted hover:text-claude-text hover:border-claude-text/30 rounded-xl text-sm font-medium transition-colors"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="flex-1 h-10 bg-claude-primary hover:bg-claude-primary-hover text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoading && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-              Criar
-            </button>
-          </div>
+          <ModalActions isLoading={isLoading} onClose={onClose} />
         </form>
       </div>
-    </div>
-  )
-}
-
-interface ExistingSessionFieldProps {
-  register: ReturnType<typeof useForm<FormValues>>['register']
-  sessionIdValue?: string | null
-  selectedWorkDir?: string
-  isVerifying: boolean
-  sessionExists: boolean | null
-  sessionIdError: string
-  onVerify: () => void
-  noProjectWarning: boolean
-}
-
-function ExistingSessionField({
-  register,
-  sessionIdValue,
-  isVerifying,
-  sessionExists,
-  sessionIdError,
-  onVerify,
-}: ExistingSessionFieldProps) {
-  const hasSessionId = !!sessionIdValue?.trim()
-
-  return (
-    <div>
-      <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">
-        Session ID do Claude
-      </label>
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <input
-            type="text"
-            placeholder="ex: 74e1c2c6-ea70-4805-8301-641845ca30c8"
-            {...register('sessionId')}
-            className={inputClass}
-          />
-          {isVerifying && (
-            <Loader className="absolute right-3 top-3 w-4 h-4 text-claude-muted animate-spin" />
-          )}
-          {!isVerifying && sessionExists === true && (
-            <CheckCircle className="absolute right-3 top-3 w-4 h-4 text-emerald-400" />
-          )}
-          {!isVerifying && sessionExists === false && (
-            <XCircle className="absolute right-3 top-3 w-4 h-4 text-red-400" />
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={onVerify}
-          disabled={!hasSessionId || isVerifying}
-          className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-            hasSessionId && !isVerifying
-              ? 'bg-claude-primary hover:bg-claude-primary-hover text-white'
-              : 'border border-claude-border text-claude-muted'
-          }`}
-        >
-          Verificar
-        </button>
-      </div>
-      {sessionIdError && <p className="text-xs text-red-400 mt-1">{sessionIdError}</p>}
-      {!isVerifying && sessionExists === true && (
-        <p className="text-xs text-emerald-400 mt-1">Sessão encontrada.</p>
-      )}
-      {!isVerifying && sessionExists === false && (
-        <p className="text-xs text-red-400 mt-1">Sessão não encontrada neste projeto.</p>
-      )}
     </div>
   )
 }

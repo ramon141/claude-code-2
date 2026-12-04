@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PromptsControllerCreateBodyStatus } from './promptsControllerCreateBodyStatus';
+import type { PromptsControllerCreateBodyStatus } from "./promptsControllerCreateBodyStatus";
 
 export type PromptsControllerCreateBody = {
   content: string;

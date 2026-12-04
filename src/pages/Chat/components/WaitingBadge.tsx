@@ -3,11 +3,9 @@ import { getPromptsControllerFindByIdQueryKey, usePromptsControllerFindById } fr
 import { BLOCKING_STATUS_LABELS } from './blockedDependency'
 import BlockedNotice from './BlockedNotice'
 
-const DEPENDENCY_REFETCH_MS = 10_000
-
 export default function WaitingBadge({ waitForPromptId }: { waitForPromptId: number }) {
   const { data: dependency } = usePromptsControllerFindById(waitForPromptId, {
-    query: { queryKey: getPromptsControllerFindByIdQueryKey(waitForPromptId), refetchInterval: DEPENDENCY_REFETCH_MS },
+    query: { queryKey: getPromptsControllerFindByIdQueryKey(waitForPromptId) },
   })
   const status = dependency?.status
 

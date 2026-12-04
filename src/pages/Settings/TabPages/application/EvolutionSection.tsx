@@ -6,6 +6,7 @@ import Field from '../../../Setup/components/Field'
 import NgrokWebhook from '../../../Setup/components/NgrokWebhook'
 import { extractErrorMessage, type ApiError } from '../../../Setup/errorMessage'
 import SectionCard from './SectionCard'
+import MaskedTokenField from './MaskedTokenField'
 import {
   useSetupControllerConfigureEvolution,
   useSetupControllerEvolutionStatus,
@@ -67,7 +68,7 @@ function ConnectionBadge() {
   )
 }
 
-const EvolutionSection: React.FC<EvolutionSectionProps> = ({ url, tokenConfigured, instanceName }) => {
+function useEvolutionForm({ url, tokenConfigured, instanceName }: EvolutionSectionProps) {
   const [editingToken, setEditingToken] = useState(!tokenConfigured)
   const { register, handleSubmit, getValues } = useForm<SetupControllerConfigureEvolutionBody>({
     defaultValues: { url, token: '', instanceName },
@@ -84,19 +85,21 @@ const EvolutionSection: React.FC<EvolutionSectionProps> = ({ url, tokenConfigure
   const onSubmit = handleSubmit(async (data) => {
     setApiError('')
     setSaved(false)
+    const token = editingToken ? data.token : undefined
     try {
-      const payload: SetupControllerConfigureEvolutionBody = {
-        url: data.url,
-        instanceName: data.instanceName,
-        ...(editingToken && data.token ? { token: data.token } : {}),
-      }
-      await mutateAsync({ data: payload })
+      await mutateAsync({ data: { url: data.url, instanceName: data.instanceName, ...(token ? { token } : {}) } })
       setSaved(true)
-      if (editingToken && data.token) setEditingToken(false)
+      if (token) setEditingToken(false)
     } catch (error) {
       setApiError(extractErrorMessage(error as ApiError))
     }
   })
+
+  return { register, ngrokValues, onSubmit, apiError, saved, isPending, editingToken, startEditingToken: () => setEditingToken(true) }
+}
+
+const EvolutionSection: React.FC<EvolutionSectionProps> = (props) => {
+  const { register, ngrokValues, onSubmit, apiError, saved, isPending, editingToken, startEditingToken } = useEvolutionForm(props)
 
   return (
     <SectionCard
@@ -107,40 +110,14 @@ const EvolutionSection: React.FC<EvolutionSectionProps> = ({ url, tokenConfigure
     >
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <Field label="EVOLUTION_URL" placeholder="https://evolution.exemplo.com/" registration={register('url')} />
-
-        {editingToken ? (
-          <Field label="EVOLUTION_TOKEN" placeholder="token" registration={register('token')} />
-        ) : (
-          <div className="flex flex-col gap-1">
-            <label className="text-claude-muted text-xs font-medium uppercase tracking-wide">EVOLUTION_TOKEN</label>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value="••••••••"
-                disabled
-                className="flex-1 bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-claude-muted text-sm opacity-60 cursor-not-allowed"
-              />
-              <button
-                type="button"
-                onClick={() => setEditingToken(true)}
-                className="text-claude-primary text-xs hover:underline whitespace-nowrap"
-              >
-                Alterar
-              </button>
-            </div>
-          </div>
-        )}
-
+        {editingToken
+          ? <Field label="EVOLUTION_TOKEN" placeholder="token" registration={register('token')} />
+          : <MaskedTokenField label="EVOLUTION_TOKEN" onEdit={startEditingToken} />}
         <Field label="EVOLUTION_INSTANCE_NAME" placeholder="instancia" registration={register('instanceName')} />
-
         <NgrokWebhook getValues={ngrokValues} />
-
         {apiError && <p className="text-red-400 text-sm">{apiError}</p>}
         {saved && <p className="text-green-400 text-sm">Configuração salva.</p>}
-
-        <Button type="submit" loading={isPending} className="self-end">
-          Salvar
-        </Button>
+        <Button type="submit" loading={isPending} className="self-end">Salvar</Button>
       </form>
     </SectionCard>
   )

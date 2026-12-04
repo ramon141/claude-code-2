@@ -105,18 +105,37 @@ export function CopySessionIdButton({ sessionId }: { sessionId: string | null | 
   )
 }
 
-export function OpenEditorButton({ workingDirectory }: { workingDirectory: string | undefined }) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+const EDITOR_KEYS: Editor[] = ['vscode', 'cursor']
 
+// Fecha o menu ao clicar fora do elemento referenciado.
+function useClickOutside(ref: React.RefObject<HTMLElement>, active: boolean, onOutside: () => void): void {
   useEffect(() => {
-    if (!open) return
+    if (!active) return
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+      if (ref.current && !ref.current.contains(e.target as Node)) onOutside()
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
-  }, [open])
+  }, [active, ref, onOutside])
+}
+
+function EditorMenu({ onPick }: { onPick: (editor: Editor) => void }) {
+  return (
+    <div className="absolute animate-popover-in origin-top-right right-0 top-full mt-1 w-32 bg-claude-surface border border-claude-border rounded-lg shadow-xl z-30 overflow-hidden">
+      {EDITOR_KEYS.map(editor => (
+        <button key={editor} type="button" onClick={() => onPick(editor)}
+          className="w-full text-left px-3 py-1.5 text-xs text-claude-text hover:bg-claude-border transition-colors">
+          {EDITOR_LABELS[editor]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function OpenEditorButton({ workingDirectory }: { workingDirectory: string | undefined }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useClickOutside(ref, open, () => setOpen(false))
 
   const handleOpen = (editor: Editor) => {
     setOpen(false)
@@ -136,18 +155,7 @@ export function OpenEditorButton({ workingDirectory }: { workingDirectory: strin
           <ChevronDown className="w-3 h-3" />
         </button>
       </Tooltip>
-      {open && (
-        <div className="absolute animate-popover-in origin-top-right right-0 top-full mt-1 w-32 bg-claude-surface border border-claude-border rounded-lg shadow-xl z-30 overflow-hidden">
-          <button type="button" onClick={() => handleOpen('vscode')}
-            className="w-full text-left px-3 py-1.5 text-xs text-claude-text hover:bg-claude-border transition-colors">
-            {EDITOR_LABELS.vscode}
-          </button>
-          <button type="button" onClick={() => handleOpen('cursor')}
-            className="w-full text-left px-3 py-1.5 text-xs text-claude-text hover:bg-claude-border transition-colors">
-            {EDITOR_LABELS.cursor}
-          </button>
-        </div>
-      )}
+      {open && <EditorMenu onPick={handleOpen} />}
     </div>
   )
 }

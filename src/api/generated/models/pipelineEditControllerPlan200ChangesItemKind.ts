@@ -6,14 +6,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type PipelineEditControllerPlan200ChangesItemKind = typeof PipelineEditControllerPlan200ChangesItemKind[keyof typeof PipelineEditControllerPlan200ChangesItemKind];
-
+export type PipelineEditControllerPlan200ChangesItemKind =
+  (typeof PipelineEditControllerPlan200ChangesItemKind)[keyof typeof PipelineEditControllerPlan200ChangesItemKind];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PipelineEditControllerPlan200ChangesItemKind = {
-  add: 'add',
-  update: 'update',
-  remove: 'remove',
-  relink: 'relink',
-  move: 'move',
+  add: "add",
+  update: "update",
+  remove: "remove",
+  relink: "relink",
+  move: "move",
 } as const;

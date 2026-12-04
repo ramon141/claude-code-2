@@ -14,76 +14,55 @@ import type {
   ClaudeCodeApiKeysControllerUpdateByIdBody,
 } from '../../../api/generated/models'
 
-export function useClaudeApiKeys() {
+function useMutationOptions() {
   const queryClient = useQueryClient()
 
-  const invalidateKeys = () =>
-    queryClient.invalidateQueries({ queryKey: getClaudeCodeApiKeysControllerFindQueryKey() })
-
-  const mutationOpts = (errorMsg: string, successMsg?: string) => ({
+  return (errorMsg: string, successMsg?: string) => ({
     mutation: {
       onSuccess: () => {
-        invalidateKeys()
+        void queryClient.invalidateQueries({ queryKey: getClaudeCodeApiKeysControllerFindQueryKey() })
         if (successMsg) toast.success(successMsg)
       },
       onError: () => toast.error(errorMsg),
     },
   })
+}
 
-  const { data: apiKeys = [], isLoading } = useClaudeCodeApiKeysControllerFind()
-
-  const activeApiKeyId = apiKeys.find(k => k.isActive)?.id ?? null
-
-  const { mutateAsync: createMutation, isLoading: isCreating } =
-    useClaudeCodeApiKeysControllerCreate(mutationOpts('Erro ao criar API Key.', 'API Key criada com sucesso!'))
-
-  const { mutateAsync: updateMutation, isLoading: isUpdating } =
-    useClaudeCodeApiKeysControllerUpdateById(mutationOpts('Erro ao atualizar API Key.', 'API Key atualizada com sucesso!'))
-
-  const { mutateAsync: deleteMutation, isLoading: isDeleting } =
-    useClaudeCodeApiKeysControllerDeleteById(mutationOpts('Erro ao remover API Key.', 'API Key removida com sucesso!'))
-
-  const { mutateAsync: activateMutation, isLoading: isActivating } =
-    useClaudeCodeApiKeysControllerActivate(mutationOpts('Erro ao ativar API Key.', 'API Key ativada com sucesso!'))
-
-  const { mutateAsync: rotationMutation, isLoading: isTogglingRotation } =
-    useClaudeCodeApiKeysControllerUpdateById(mutationOpts('Erro ao atualizar rodízio da conta.'))
-
-  const { mutateAsync: refreshLimitsMutation, isLoading: isRefreshingLimits } =
-    useClaudeCodeApiKeysControllerRefreshAllLimits(mutationOpts('Erro ao atualizar limites.'))
-
-  const createApiKey = (data: ClaudeCodeApiKeysControllerCreateBody) =>
-    createMutation({ data })
-
-  const updateApiKey = (id: number, data: ClaudeCodeApiKeysControllerUpdateByIdBody) =>
-    updateMutation({ id, data })
-
-  const deleteApiKey = (id: number) =>
-    deleteMutation({ id })
-
-  const activateApiKey = (id: number) =>
-    activateMutation({ id })
-
-  const toggleRotation = (id: number, enabled: boolean) =>
-    rotationMutation({ id, data: { rotationEnabled: enabled } })
-
-  const refreshLimits = () => refreshLimitsMutation()
+function useCrudActions() {
+  const mutationOpts = useMutationOptions()
+  const create = useClaudeCodeApiKeysControllerCreate(mutationOpts('Erro ao criar API Key.', 'API Key criada com sucesso!'))
+  const update = useClaudeCodeApiKeysControllerUpdateById(mutationOpts('Erro ao atualizar API Key.', 'API Key atualizada com sucesso!'))
+  const remove = useClaudeCodeApiKeysControllerDeleteById(mutationOpts('Erro ao remover API Key.', 'API Key removida com sucesso!'))
 
   return {
-    apiKeys,
-    isLoading,
-    activeApiKeyId,
-    createApiKey,
-    isCreating,
-    updateApiKey,
-    isUpdating,
-    deleteApiKey,
-    isDeleting,
-    activateApiKey,
-    isActivating,
-    toggleRotation,
-    isTogglingRotation,
-    refreshLimits,
-    isRefreshingLimits,
+    createApiKey: (data: ClaudeCodeApiKeysControllerCreateBody) => create.mutateAsync({ data }),
+    isCreating: create.isLoading,
+    updateApiKey: (id: number, data: ClaudeCodeApiKeysControllerUpdateByIdBody) => update.mutateAsync({ id, data }),
+    isUpdating: update.isLoading,
+    deleteApiKey: (id: number) => remove.mutateAsync({ id }),
+    isDeleting: remove.isLoading,
   }
+}
+
+function useStateActions() {
+  const mutationOpts = useMutationOptions()
+  const activate = useClaudeCodeApiKeysControllerActivate(mutationOpts('Erro ao ativar API Key.', 'API Key ativada com sucesso!'))
+  const rotation = useClaudeCodeApiKeysControllerUpdateById(mutationOpts('Erro ao atualizar rodízio da conta.'))
+  const refresh = useClaudeCodeApiKeysControllerRefreshAllLimits(mutationOpts('Erro ao atualizar limites.'))
+
+  return {
+    activateApiKey: (id: number) => activate.mutateAsync({ id }),
+    isActivating: activate.isLoading,
+    toggleRotation: (id: number, enabled: boolean) => rotation.mutateAsync({ id, data: { rotationEnabled: enabled } }),
+    isTogglingRotation: rotation.isLoading,
+    refreshLimits: () => refresh.mutateAsync(),
+    isRefreshingLimits: refresh.isLoading,
+  }
+}
+
+export function useClaudeApiKeys() {
+  const { data: apiKeys = [], isLoading } = useClaudeCodeApiKeysControllerFind()
+  const activeApiKeyId = apiKeys.find(k => k.isActive)?.id ?? null
+
+  return { apiKeys, isLoading, activeApiKeyId, ...useCrudActions(), ...useStateActions() }
 }

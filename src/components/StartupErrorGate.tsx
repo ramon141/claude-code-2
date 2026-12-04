@@ -4,6 +4,8 @@ import type { Event as TauriEvent } from '@tauri-apps/api/event'
 import { getWebSocketUrl } from '../api/apiConfig'
 
 const WS_WARNING_RECONNECT_MS = 3000
+const STARTUP_ERROR_EVENT = 'startup-error'
+const STARTUP_RECOVERED_EVENT = 'startup-recovered'
 
 async function listenIfTauri(
   event: string,
@@ -51,7 +53,9 @@ const StartupErrorGate: React.FC<{ children: React.ReactNode }> = ({ children })
   useEffect(() => {
     const unlisteners: Array<() => void> = []
 
-    listenIfTauri('startup-error', (msg) => setFatalError(msg)).then((u) => { if (u) unlisteners.push(u) })
+    const track = (u: (() => void) | null) => { if (u) unlisteners.push(u) }
+    listenIfTauri(STARTUP_ERROR_EVENT, (msg) => setFatalError(msg)).then(track)
+    listenIfTauri(STARTUP_RECOVERED_EVENT, () => setFatalError(null)).then(track)
     unlisteners.push(listenForSystemWarnings((msg) => setWarnings((w) => [...w, msg])))
 
     return () => { unlisteners.forEach((u) => u()) }

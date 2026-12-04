@@ -1,14 +1,10 @@
 import {repository} from '@loopback/repository';
-import {HttpErrors, Response, RestBindings, SchemaObject, del, get, getModelSchemaRef, param, patch, post, requestBody, response} from '@loopback/rest';
+import {HttpErrors, Response, RestBindings, del, get, getModelSchemaRef, param, patch, post, requestBody, response} from '@loopback/rest';
 import {inject} from '@loopback/core';
 import {Project} from '../models';
 import {ProjectCategoryRepository, ProjectRepository} from '../repositories';
 import path from 'path';
-
-type CreateProjectBody = {name: string; workDir: string; memory?: string | null; categoryId: number};
-type PatchProjectBody = {name?: string; workDir?: string; memory?: string | null; categoryId?: number};
-
-const CATEGORY_ID_SCHEMA: SchemaObject = {type: 'number'};
+import {CreateProjectBody, PatchProjectBody, createProjectSchema, patchProjectSchema} from './projects.schemas';
 
 function validateWorkDir(workDir: string): void {
   if (workDir.includes('\0')) {
@@ -35,23 +31,7 @@ export class ProjectsController {
     content: {'application/json': {schema: getModelSchemaRef(Project)}},
   })
   async create(
-    @requestBody({
-      content: {
-        'application/json': {
-          schema: {
-            type: 'object',
-            required: ['name', 'workDir', 'categoryId'],
-            additionalProperties: false,
-            properties: {
-              name: {type: 'string'},
-              workDir: {type: 'string'},
-              memory: {type: 'string', nullable: true},
-              categoryId: CATEGORY_ID_SCHEMA,
-            },
-          },
-        },
-      },
-    })
+    @requestBody({content: {'application/json': {schema: createProjectSchema}}})
     body: CreateProjectBody,
     @inject(RestBindings.Http.RESPONSE) res: Response,
   ): Promise<Project> {
@@ -104,22 +84,7 @@ export class ProjectsController {
   })
   async updateById(
     @param.path.number('id') id: number,
-    @requestBody({
-      content: {
-        'application/json': {
-          schema: {
-            type: 'object',
-            additionalProperties: false,
-            properties: {
-              name: {type: 'string'},
-              workDir: {type: 'string'},
-              memory: {type: 'string', nullable: true},
-              categoryId: CATEGORY_ID_SCHEMA,
-            },
-          },
-        },
-      },
-    })
+    @requestBody({content: {'application/json': {schema: patchProjectSchema}}})
     body: PatchProjectBody,
   ): Promise<Project> {
     const project = await this.projectRepo.findById(id).catch(() => null);

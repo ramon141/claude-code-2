@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import WorkDirField from './WorkDirField'
 import { Button } from './ui/Button'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 
 const ABSOLUTE_PATH_PATTERN = /^(\/|[A-Za-z]:[\\/])/
 
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export default function FolderModal({ message, directory, onConfirm, onClose }: Props) {
+  useEscapeKey(onClose)
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FolderFormValues>({
     resolver: yupResolver(schema),
     defaultValues: { workDir: directory },

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import {Next, ValueOrPromise} from '@loopback/core';
+import {Next} from '@loopback/core';
 import {Middleware, MiddlewareContext} from '@loopback/express';
 import {HttpErrors} from '@loopback/rest';
 import {readConfig} from '../config/app-config';
@@ -72,13 +72,13 @@ function extractBearer(header: string | undefined): string {
 export const apiAuthMiddleware: Middleware = (
   middlewareCtx: MiddlewareContext,
   next: Next,
-): ValueOrPromise<object> => {
+) => {
   const {request} = middlewareCtx;
   const token = readConfig().apiAuthToken;
 
-  if (token.length === 0) return next() as ValueOrPromise<object>;
-  if (!isProtectedPath(request.path)) return next() as ValueOrPromise<object>;
-  if (isTrustedLocal(request)) return next() as ValueOrPromise<object>;
+  if (token.length === 0) return next();
+  if (!isProtectedPath(request.path)) return next();
+  if (isTrustedLocal(request)) return next();
 
   const ip = request.socket.remoteAddress ?? 'unknown';
   checkAuthRateLimit(ip);
@@ -90,5 +90,5 @@ export const apiAuthMiddleware: Middleware = (
     recordAuthFailure(ip);
     throw new HttpErrors.Unauthorized('Token de acesso inválido ou ausente');
   }
-  return next() as ValueOrPromise<object>;
+  return next();
 };

@@ -11,6 +11,7 @@ import {
 import {QueueManager} from '../queue/queueManager';
 import {PromptStatus, type QueuedPrompt} from '../queue/queue.models';
 import type {ClaudeCredentials} from '../queue/IStorageRepository';
+import type {PendingQuestion, QuestionReply} from '../queue/question.types';
 import {LoopBackStorageRepository} from '../repositories/loopback-storage';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
@@ -62,6 +63,14 @@ export class QueueService implements LifeCycleObserver {
 
   cancelExecution(promptId: string): void {
     this.manager.cancelExecution(promptId);
+  }
+
+  listPendingQuestions(): PendingQuestion[] {
+    return this.manager.listPendingQuestions();
+  }
+
+  answerQuestion(promptId: string, questionId: string, reply: QuestionReply): boolean {
+    return this.manager.answerQuestion(promptId, questionId, reply);
   }
 
   get isAwaitingStartupDecision(): boolean {

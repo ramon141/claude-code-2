@@ -10,6 +10,7 @@ import {ClaudeCodeApiKey} from '../models/claude-code-api-key.model';
 import {Prompt as LbPrompt, PromptStatus as LbPromptStatus, PromptWithRelations} from '../models/prompt.model';
 import {PromptContextFile} from '../models/prompt-context-file.model';
 import {ClaudeCredentials, IStorageRepository, QueueGlobalState, PromptPatch} from '../queue/IStorageRepository';
+import type {PendingQuestion} from '../queue/question.types';
 import {QueuedPrompt, PromptStatus} from '../queue/queue.models';
 import {RateLimitPercentages} from '../queue/rateLimitsService';
 import {NotificationService} from '../services/notification.service';
@@ -132,6 +133,15 @@ export class LoopBackStorageRepository implements IStorageRepository {
     await this.emitPromptUpdate(id);
   }
 
+  // Saída parcial de um prompt em execução: vai direto ao WebSocket, sem passar pelo banco.
+  publishPartialOutput(id: string, chatName: string | null, output: string): void {
+    this.notifier.notify({event: 'prompt:updated', promptId: Number(id), chatName, status: 'executing', output, inputTokens: null, outputTokens: null});
+  }
+
+  async persistPartialOutput(id: string, output: string): Promise<void> {
+    await this.promptRepo.updateById(Number(id), {output});
+  }
+
   async saveDiff(id: string, diff: string): Promise<void> {
     await this.promptRepo.updateById(Number(id), {diff});
     await this.emitPromptUpdate(id);
@@ -251,6 +261,31 @@ export class LoopBackStorageRepository implements IStorageRepository {
   async getPromptOutput(id: number): Promise<string | null> {
     const prompt = await this.promptRepo.findById(id).catch(() => null);
     return prompt?.output ?? null;
+  }
+
+  private async findChatName(promptId: string): Promise<string | null> {
+    const prompt = await this.promptRepo.findById(Number(promptId)).catch(() => null);
+    return prompt?.chatName ?? null;
+  }
+
+  // Avisa a UI (WebSocket) que o Claude fez uma pergunta e aguarda resposta.
+  async notifyQuestionAsked(question: PendingQuestion): Promise<void> {
+    this.notifier.notify({
+      event: 'prompt:question',
+      promptId: Number(question.promptId),
+      chatName: await this.findChatName(question.promptId),
+      questionId: question.questionId,
+      questions: question.questions,
+    });
+  }
+
+  async notifyQuestionResolved(promptId: string, questionId: string): Promise<void> {
+    this.notifier.notify({
+      event: 'prompt:question-resolved',
+      promptId: Number(promptId),
+      chatName: await this.findChatName(promptId),
+      questionId,
+    });
   }
 
   async initialize(): Promise<void> {

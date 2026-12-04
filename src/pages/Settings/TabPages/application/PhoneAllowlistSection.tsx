@@ -3,32 +3,37 @@ import { Phone } from 'lucide-react'
 import { Button } from '../../../../components/ui/Button'
 import { extractErrorMessage, type ApiError } from '../../../Setup/errorMessage'
 import SectionCard from './SectionCard'
+import PhoneTextarea from './PhoneTextarea'
+import Feedback from './Feedback'
+import { PHONE_SEPARATOR, parsePhoneList } from './phoneList'
 import { useSetupControllerConfigurePhones } from '../../../../api/generated/api'
 
 interface PhoneAllowlistSectionProps {
   allowedPhones: string[]
 }
 
-const PHONE_SEPARATOR = '\n'
-
-const PhoneAllowlistSection: React.FC<PhoneAllowlistSectionProps> = ({ allowedPhones }) => {
-  const [value, setValue] = useState(allowedPhones.join(PHONE_SEPARATOR))
-  const [apiError, setApiError] = useState('')
+function useSavePhones() {
+  const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
   const { mutateAsync, isPending } = useSetupControllerConfigurePhones()
 
-  const onSave = async () => {
-    setApiError('')
+  const save = async (phones: string[]) => {
+    setError('')
     setSaved(false)
-    const list = value.split(PHONE_SEPARATOR).map((p) => p.trim()).filter((p) => p.length > 0)
     try {
-      const result = await mutateAsync({ data: { phones: list } })
+      await mutateAsync({ data: { phones } })
       setSaved(true)
-      void result
-    } catch (error) {
-      setApiError(extractErrorMessage(error as ApiError))
+    } catch (e) {
+      setError(extractErrorMessage(e as ApiError))
     }
   }
+
+  return { save, error, saved, isPending }
+}
+
+const PhoneAllowlistSection: React.FC<PhoneAllowlistSectionProps> = ({ allowedPhones }) => {
+  const [value, setValue] = useState(allowedPhones.join(PHONE_SEPARATOR))
+  const { save, error, saved, isPending } = useSavePhones()
 
   return (
     <SectionCard
@@ -36,17 +41,9 @@ const PhoneAllowlistSection: React.FC<PhoneAllowlistSectionProps> = ({ allowedPh
       description="Um número por linha (ex: 11999998888). Vazio = aceita qualquer número. Aplicado imediatamente."
       icon={<Phone className="w-5 h-5" />}
     >
-      <textarea
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        rows={5}
-        spellCheck={false}
-        placeholder="11999998888"
-        className="bg-claude-surface border border-claude-border rounded-lg px-3 py-2 text-claude-text text-sm font-mono outline-none focus:border-claude-primary transition-colors placeholder:text-claude-muted resize-y"
-      />
-      {apiError && <p className="text-red-400 text-sm">{apiError}</p>}
-      {saved && <p className="text-green-400 text-sm">Telefones salvos.</p>}
-      <Button type="button" onClick={onSave} loading={isPending} className="self-end">
+      <PhoneTextarea value={value} onChange={setValue} rows={5} />
+      <Feedback error={error} success={saved ? 'Telefones salvos.' : ''} />
+      <Button type="button" onClick={() => void save(parsePhoneList(value))} loading={isPending} className="self-end">
         Salvar
       </Button>
     </SectionCard>

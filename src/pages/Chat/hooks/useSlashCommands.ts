@@ -4,6 +4,7 @@ import {
   filterSlashCommands,
   type SlashCommand,
 } from '../constants/slashCommands'
+import { useSkillSlashCommands } from './useSkillSlashCommands'
 
 interface UseSlashCommandsResult {
   open: boolean
@@ -18,12 +19,14 @@ function isTriggering(value: string): boolean {
   return value.startsWith(SLASH_TRIGGER) && !value.includes(' ')
 }
 
-export function useSlashCommands(value: string): UseSlashCommandsResult {
+export function useSlashCommands(value: string, workingDirectory: string | null): UseSlashCommandsResult {
   const [activeIndex, setActiveIndex] = useState(0)
+  const triggering = isTriggering(value)
+  const skillCommands = useSkillSlashCommands(workingDirectory, triggering)
 
   const commands = useMemo(
-    () => (isTriggering(value) ? filterSlashCommands(value) : []),
-    [value],
+    () => (triggering ? filterSlashCommands(value, skillCommands) : []),
+    [value, triggering, skillCommands],
   )
   const open = commands.length > 0
 

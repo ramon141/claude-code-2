@@ -131,16 +131,11 @@ const SidebarLeafRoot: React.FC<SidebarLeafRootProps> = ({ item, active, onClick
   </button>
 )
 
-const PrivateLayoutDesktop: React.FC<PrivateLayoutDesktopProps> = ({ children, useBackground = true }) => {
-  const location = useLocation()
-  const navigate = useNavigate()
-
+function useOpenGroups(pathname: string) {
   const [openGroups, setOpenGroups] = useState<Record<number, boolean>>(() => {
     const initial: Record<number, boolean> = {}
     SIDEBAR_ITEMS.forEach((item, i) => {
-      if (item.children?.some((c) => c.activePaths.includes(location.pathname))) {
-        initial[i] = true
-      }
+      if (item.children?.some((c) => c.activePaths.includes(pathname))) initial[i] = true
     })
     return initial
   })
@@ -148,51 +143,55 @@ const PrivateLayoutDesktop: React.FC<PrivateLayoutDesktopProps> = ({ children, u
   const toggleGroup = (index: number) =>
     setOpenGroups((prev) => ({ ...prev, [index]: !prev[index] }))
 
+  return { openGroups, toggleGroup }
+}
+
+function SidebarNav() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { openGroups, toggleGroup } = useOpenGroups(pathname)
+
   return (
-    <div className="flex min-h-screen bg-page">
-      <aside className="w-[240px] flex-shrink-0 bg-sidebar flex flex-col h-screen sticky top-0 shadow-sidebar">
-        <div className="px-5 py-5 border-b border-sidebar-border">
-          <img src={logo} alt="Logo" className="h-9" />
-        </div>
-
-        <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-0.5">
-          {SIDEBAR_ITEMS.map((item, index) => {
-            if (item.children) {
-              const anyChildActive = item.children.some((c) => c.activePaths.includes(location.pathname))
-              return (
-                <SidebarGroup
-                  key={index}
-                  item={item}
-                  isOpen={!!openGroups[index]}
-                  anyChildActive={anyChildActive}
-                  onToggle={() => toggleGroup(index)}
-                  onNavigate={navigate}
-                  currentPath={location.pathname}
-                />
-              )
-            }
-            return (
-              <SidebarLeafRoot
-                key={index}
-                item={item}
-                active={item.activePaths.includes(location.pathname)}
-                onClick={() => item.path && navigate(item.path)}
-              />
-            )
-          })}
-        </nav>
-      </aside>
-
-      <div className="flex-1 flex flex-col min-w-0">
-        <main className={cn('flex-1 p-6', !useBackground && 'bg-transparent')}>
-          {useBackground
-            ? <div className="bg-white rounded-2xl shadow-card min-h-full">{children}</div>
-            : children
-          }
-        </main>
-      </div>
-    </div>
+    <nav className="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-0.5">
+      {SIDEBAR_ITEMS.map((item, index) => item.children ? (
+        <SidebarGroup
+          key={index}
+          item={item}
+          isOpen={!!openGroups[index]}
+          anyChildActive={item.children.some((c) => c.activePaths.includes(pathname))}
+          onToggle={() => toggleGroup(index)}
+          onNavigate={navigate}
+          currentPath={pathname}
+        />
+      ) : (
+        <SidebarLeafRoot
+          key={index}
+          item={item}
+          active={item.activePaths.includes(pathname)}
+          onClick={() => item.path && navigate(item.path)}
+        />
+      ))}
+    </nav>
   )
 }
+
+const PrivateLayoutDesktop: React.FC<PrivateLayoutDesktopProps> = ({ children, useBackground = true }) => (
+  <div className="flex min-h-screen bg-page">
+    <aside className="w-[240px] flex-shrink-0 bg-sidebar flex flex-col h-screen sticky top-0 shadow-sidebar">
+      <div className="px-5 py-5 border-b border-sidebar-border">
+        <img src={logo} alt="Logo" className="h-9" />
+      </div>
+      <SidebarNav />
+    </aside>
+    <div className="flex-1 flex flex-col min-w-0">
+      <main className={cn('flex-1 p-6', !useBackground && 'bg-transparent')}>
+        {useBackground
+          ? <div className="bg-white rounded-2xl shadow-card min-h-full">{children}</div>
+          : children
+        }
+      </main>
+    </div>
+  </div>
+)
 
 export default PrivateLayoutDesktop

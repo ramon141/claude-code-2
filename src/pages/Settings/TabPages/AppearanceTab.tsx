@@ -70,41 +70,32 @@ function ThemeCard({ option, selected, onSelect }: ThemeCardProps) {
   )
 }
 
+const PREVIEW_PALETTES = {
+  light: { frame: 'bg-[#F8F8F8] border-[#DCDCDC]', bar: 'bg-[#FFFFFF] border-[#DCDCDC]', line: 'bg-[#DCDCDC]', side: 'bg-[#ECECEC]' },
+  dark: { frame: 'bg-[#1A1A1A] border-[#3A3A3A]', bar: 'bg-[#2A2A2A] border-[#3A3A3A]', line: 'bg-[#3A3A3A]', side: 'bg-[#2A2A2A]' },
+} as const
+
+function WindowPreview({ palette }: { palette: keyof typeof PREVIEW_PALETTES }) {
+  const colors = PREVIEW_PALETTES[palette]
+  return (
+    <div className={`w-full h-16 rounded-lg border overflow-hidden flex flex-col ${colors.frame}`}>
+      <div className={`h-4 border-b flex items-center px-2 gap-1 ${colors.bar}`}>
+        <div className={`w-2 h-1.5 rounded-sm ${colors.line}`} />
+        <div className={`w-4 h-1.5 rounded-sm ${colors.line}`} />
+      </div>
+      <div className="flex-1 flex gap-1 p-1.5">
+        <div className={`w-8 rounded ${colors.side}`} />
+        <div className="flex-1 flex flex-col gap-1">
+          <div className={`h-1.5 rounded w-3/4 ${colors.line}`} />
+          <div className={`h-1.5 rounded w-1/2 ${colors.line}`} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function ThemePreview({ value }: { value: ThemeMode }) {
-  if (value === 'light') {
-    return (
-      <div className="w-full h-16 rounded-lg bg-[#F8F8F8] border border-[#DCDCDC] overflow-hidden flex flex-col">
-        <div className="h-4 bg-[#FFFFFF] border-b border-[#DCDCDC] flex items-center px-2 gap-1">
-          <div className="w-2 h-1.5 rounded-sm bg-[#DCDCDC]" />
-          <div className="w-4 h-1.5 rounded-sm bg-[#DCDCDC]" />
-        </div>
-        <div className="flex-1 flex gap-1 p-1.5">
-          <div className="w-8 bg-[#ECECEC] rounded" />
-          <div className="flex-1 flex flex-col gap-1">
-            <div className="h-1.5 bg-[#DCDCDC] rounded w-3/4" />
-            <div className="h-1.5 bg-[#DCDCDC] rounded w-1/2" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-  if (value === 'dark') {
-    return (
-      <div className="w-full h-16 rounded-lg bg-[#1A1A1A] border border-[#3A3A3A] overflow-hidden flex flex-col">
-        <div className="h-4 bg-[#2A2A2A] border-b border-[#3A3A3A] flex items-center px-2 gap-1">
-          <div className="w-2 h-1.5 rounded-sm bg-[#3A3A3A]" />
-          <div className="w-4 h-1.5 rounded-sm bg-[#3A3A3A]" />
-        </div>
-        <div className="flex-1 flex gap-1 p-1.5">
-          <div className="w-8 bg-[#2A2A2A] rounded" />
-          <div className="flex-1 flex flex-col gap-1">
-            <div className="h-1.5 bg-[#3A3A3A] rounded w-3/4" />
-            <div className="h-1.5 bg-[#3A3A3A] rounded w-1/2" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (value === 'light' || value === 'dark') return <WindowPreview palette={value} />
   return (
     <div className="w-full h-16 rounded-lg overflow-hidden border border-[#DCDCDC] flex flex-col" style={{ background: 'linear-gradient(135deg, #1A1A1A 50%, #F8F8F8 50%)' }}>
       <div className="flex-1 flex gap-1 p-1.5 items-end justify-center">

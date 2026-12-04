@@ -8,7 +8,10 @@ interface AuthSectionProps {
   authConfigured: boolean
 }
 
-const AuthSection: React.FC<AuthSectionProps> = ({ authConfigured }) => {
+const CONFIGURED_DESCRIPTION = 'Senha definida. Digite uma nova para alterar, ou deixe em branco e salve para remover.'
+const EMPTY_DESCRIPTION = 'Sem senha, o acesso externo (ngrok) fica aberto. Defina uma senha para proteger.'
+
+function useSavePassword() {
   const [password, setPassword] = useState('')
   const [saved, setSaved] = useState(false)
   const [apiError, setApiError] = useState('')
@@ -26,14 +29,16 @@ const AuthSection: React.FC<AuthSectionProps> = ({ authConfigured }) => {
     }
   }
 
-  const description = authConfigured
-    ? 'Senha definida. Digite uma nova para alterar, ou deixe em branco e salve para remover.'
-    : 'Sem senha, o acesso externo (ngrok) fica aberto. Defina uma senha para proteger.'
+  return { password, setPassword, saved, apiError, isPending, save }
+}
+
+const AuthSection: React.FC<AuthSectionProps> = ({ authConfigured }) => {
+  const { password, setPassword, saved, apiError, isPending, save } = useSavePassword()
 
   return (
     <SectionCard
       title="Senha de acesso externo"
-      description={description}
+      description={authConfigured ? CONFIGURED_DESCRIPTION : EMPTY_DESCRIPTION}
       icon={<ShieldCheck className="w-5 h-5" />}
     >
       <div className="flex flex-col gap-3">

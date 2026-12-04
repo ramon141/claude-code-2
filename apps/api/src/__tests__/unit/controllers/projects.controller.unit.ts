@@ -1,114 +1,93 @@
 import {expect, sinon} from '@loopback/testlab';
-import {Response} from '@loopback/rest';
-import {ProjectsController} from '../../../controllers/projects.controller';
-import {ProjectCategoryRepository, ProjectRepository} from '../../../repositories';
-import {Project, ProjectCategory} from '../../../models';
+import {ProjectCategory} from '../../../models';
+import {mockProject, mockRes} from './fixtures';
+import {useProjects} from './projects.setup';
 
-const mockRes = {status: sinon.stub().returnsThis()} as Partial<Response> as Response;
-
-describe('ProjectsController (unit)', () => {
-  let controller: ProjectsController;
-  let projectRepo: sinon.SinonStubbedInstance<ProjectRepository>;
-  let categoryRepo: sinon.SinonStubbedInstance<ProjectCategoryRepository>;
-
-  const mockProject = (overrides: Partial<Project> = {}): Project =>
-    new Project({
-      id: 10,
-      name: 'My Project',
-      workDir: '/home/user/project',
-      memory: null,
-      createdAt: '2024-01-01T00:00:00.000Z',
-      ...overrides,
-    });
-
+describe('ProjectsController (unit) create', () => {
+  const t = useProjects();
   beforeEach(() => {
-    projectRepo = sinon.createStubInstance(ProjectRepository);
-    categoryRepo = sinon.createStubInstance(ProjectCategoryRepository);
-    controller = new ProjectsController(projectRepo, categoryRepo);
+    t.categoryRepo.findById.resolves(new ProjectCategory({id: 1, name: 'Trabalho', color: '#3B9EDB'}));
   });
 
-  describe('create', () => {
-    beforeEach(() => {
-      categoryRepo.findById.resolves(new ProjectCategory({id: 1, name: 'Trabalho', color: '#3B9EDB'}));
-    });
+  it('lança 422 se a categoria não existe', async () => {
+    t.categoryRepo.findById.rejects(new Error('not found'));
 
-    it('lança 422 se a categoria não existe', async () => {
-      categoryRepo.findById.rejects(new Error('not found'));
-
-      await expect(
-        controller.create({name: 'My Project', workDir: '/dir', categoryId: 99}, mockRes),
-      ).to.be.rejectedWith(/Categoria 99/);
-    });
-
-    it('lança 422 se projeto com mesmo nome já existe', async () => {
-      projectRepo.findOne.resolves(mockProject());
-
-      await expect(
-        controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes),
-      ).to.be.rejectedWith(/already exists/);
-    });
-
-    it('cria projeto quando nome não existe', async () => {
-      projectRepo.findOne.resolves(null);
-      projectRepo.create.resolves(mockProject());
-
-      const result = await controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes);
-
-      expect(result).to.containEql({id: 10, name: 'My Project'});
-    });
+    await expect(
+      t.controller.create({name: 'My Project', workDir: '/dir', categoryId: 99}, mockRes),
+    ).to.be.rejectedWith(/Categoria 99/);
   });
 
-  describe('findById', () => {
-    it('lança 404 se projeto não encontrado', async () => {
-      projectRepo.findById.rejects(new Error('Not found'));
+  it('lança 422 se projeto com mesmo nome já existe', async () => {
+    t.projectRepo.findOne.resolves(mockProject());
 
-      await expect(controller.findById(99)).to.be.rejectedWith(/not found/);
-    });
-
-    it('retorna projeto', async () => {
-      projectRepo.findById.resolves(mockProject());
-
-      const result = await controller.findById(10);
-
-      expect(result).to.containEql({id: 10});
-    });
+    await expect(
+      t.controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes),
+    ).to.be.rejectedWith(/already exists/);
   });
 
-  describe('updateById', () => {
-    it('lança 404 se projeto não existe ao atualizar', async () => {
-      projectRepo.findById.rejects(new Error('Not found'));
+  it('cria projeto quando nome não existe', async () => {
+    t.projectRepo.findOne.resolves(null);
+    t.projectRepo.create.resolves(mockProject());
 
-      await expect(
-        controller.updateById(99, {name: 'New Name'}),
-      ).to.be.rejectedWith(/not found/);
-    });
+    const result = await t.controller.create({name: 'My Project', workDir: '/dir', categoryId: 1}, mockRes);
 
-    it('atualiza e retorna projeto', async () => {
-      const updated = mockProject({name: 'New Name'});
-      projectRepo.findById.onFirstCall().resolves(mockProject());
-      projectRepo.updateById.resolves();
-      projectRepo.findById.onSecondCall().resolves(updated);
+    expect(result).to.containEql({id: 10, name: 'My Project'});
+  });
+});
 
-      const result = await controller.updateById(10, {name: 'New Name'});
+describe('ProjectsController (unit) findById', () => {
+  const t = useProjects();
+  it('lança 404 se projeto não encontrado', async () => {
+    t.projectRepo.findById.rejects(new Error('Not found'));
 
-      expect(result).to.containEql({name: 'New Name'});
-    });
+    await expect(t.controller.findById(99)).to.be.rejectedWith(/not found/);
   });
 
-  describe('deleteById', () => {
-    it('lança 404 se projeto não existe ao deletar', async () => {
-      projectRepo.findById.rejects(new Error('Not found'));
+  it('retorna projeto', async () => {
+    t.projectRepo.findById.resolves(mockProject());
 
-      await expect(controller.deleteById(99)).to.be.rejectedWith(/not found/);
-    });
+    const result = await t.controller.findById(10);
 
-    it('deleta projeto', async () => {
-      projectRepo.findById.resolves(mockProject());
-      projectRepo.deleteById.resolves();
+    expect(result).to.containEql({id: 10});
+  });
+});
 
-      await controller.deleteById(10);
+describe('ProjectsController (unit) updateById', () => {
+  const t = useProjects();
+  it('lança 404 se projeto não existe ao atualizar', async () => {
+    t.projectRepo.findById.rejects(new Error('Not found'));
 
-      sinon.assert.calledWith(projectRepo.deleteById, 10);
-    });
+    await expect(
+      t.controller.updateById(99, {name: 'New Name'}),
+    ).to.be.rejectedWith(/not found/);
+  });
+
+  it('atualiza e retorna projeto', async () => {
+    const updated = mockProject({name: 'New Name'});
+    t.projectRepo.findById.onFirstCall().resolves(mockProject());
+    t.projectRepo.updateById.resolves();
+    t.projectRepo.findById.onSecondCall().resolves(updated);
+
+    const result = await t.controller.updateById(10, {name: 'New Name'});
+
+    expect(result).to.containEql({name: 'New Name'});
+  });
+});
+
+describe('ProjectsController (unit) deleteById', () => {
+  const t = useProjects();
+  it('lança 404 se projeto não existe ao deletar', async () => {
+    t.projectRepo.findById.rejects(new Error('Not found'));
+
+    await expect(t.controller.deleteById(99)).to.be.rejectedWith(/not found/);
+  });
+
+  it('deleta projeto', async () => {
+    t.projectRepo.findById.resolves(mockProject());
+    t.projectRepo.deleteById.resolves();
+
+    await t.controller.deleteById(10);
+
+    sinon.assert.calledWith(t.projectRepo.deleteById, 10);
   });
 });

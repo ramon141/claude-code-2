@@ -5,6 +5,7 @@ import * as yup from 'yup'
 import { X, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import type { ClaudeCodeApiKey } from '../../../api/generated/models'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 const createSchema = yup.object({
   name: yup.string().min(2, 'Mínimo 2 caracteres').required('Nome obrigatório'),
@@ -151,6 +152,7 @@ function isEditProps(props: Props): props is EditProps {
 }
 
 export default function ClaudeApiKeyModal(props: Props) {
+  useEscapeKey(props.onClose)
   if (isEditProps(props)) return <EditModal {...props} />
   return <CreateModal {...props} />
 }

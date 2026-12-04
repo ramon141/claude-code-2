@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { X, Trash2, LayoutTemplate, Plus } from 'lucide-react'
 import { usePromptTemplates } from '../hooks/usePromptTemplates'
 import type { PromptTemplate } from '../hooks/usePromptTemplates'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 
 interface Props {
   onClose: () => void
@@ -77,6 +78,7 @@ function AddTemplateForm({ onAdd }: { onAdd: (name: string, content: string) => 
 }
 
 export default function PromptTemplatesModal({ onClose, onUse }: Props) {
+  useEscapeKey(onClose)
   const { templates, addTemplate, deleteTemplate } = usePromptTemplates()
 
   return (

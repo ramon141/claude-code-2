@@ -1,4 +1,5 @@
 import {QueuedPrompt, PromptStatus} from './queue.models';
+import type {PendingQuestion} from './question.types';
 import {RateLimitPercentages} from './rateLimitsService';
 
 export interface QueueGlobalState {
@@ -28,6 +29,8 @@ export interface IStorageRepository {
   listPrompts(statusFilter?: PromptStatus): Promise<QueuedPrompt[]>;
   updatePromptStatus(id: string, status: PromptStatus, patch: PromptPatch): Promise<void>;
   saveOutput(id: string, output: string): Promise<void>;
+  publishPartialOutput(id: string, chatName: string | null, output: string): void;
+  persistPartialOutput(id: string, output: string): Promise<void>;
   saveDiff(id: string, diff: string): Promise<void>;
   saveBaseRef(id: string, baseRef: string): Promise<void>;
   cancelPrompt(id: string): Promise<boolean>;
@@ -42,6 +45,8 @@ export interface IStorageRepository {
   canFailoverToAnotherKey(excludeKeyId: number): Promise<boolean>;
   getPromptStatus(id: number): Promise<PromptStatus | null>;
   getPromptOutput(id: number): Promise<string | null>;
+  notifyQuestionAsked(question: PendingQuestion): Promise<void>;
+  notifyQuestionResolved(promptId: string, questionId: string): Promise<void>;
   initialize(): Promise<void>;
   disconnect(): Promise<void>;
 }

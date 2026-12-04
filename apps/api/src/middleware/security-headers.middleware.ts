@@ -1,4 +1,4 @@
-import {Next, ValueOrPromise} from '@loopback/core';
+import {Next} from '@loopback/core';
 import {Middleware, MiddlewareContext} from '@loopback/express';
 
 const API_PREFIXES = ['/setup', '/prompts', '/projects', '/auth', '/chat-sessions', '/queue', '/webhook', '/claude-code-api-keys', '/openapi.json', '/explorer'];
@@ -10,7 +10,7 @@ function isApiPath(path: string): boolean {
 export const securityHeadersMiddleware: Middleware = (
   middlewareCtx: MiddlewareContext,
   next: Next,
-): ValueOrPromise<object> => {
+) => {
   const {response} = middlewareCtx;
   const csp = isApiPath(middlewareCtx.request.path)
     ? "default-src 'none'; frame-ancestors 'none'"
@@ -24,5 +24,5 @@ export const securityHeadersMiddleware: Middleware = (
   if (process.env.NODE_ENV === 'production') {
     response.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
-  return next() as ValueOrPromise<object>;
+  return next();
 };

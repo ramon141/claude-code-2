@@ -1,73 +1,17 @@
-import { useCallback, useEffect, useMemo } from 'react'
-import {
-  ReactFlow, Background, Controls, MiniMap,
-  useNodesState, useEdgesState, BackgroundVariant,
-} from '@xyflow/react'
-import type { Connection, Edge, Node, NodeMouseHandler } from '@xyflow/react'
+import { ReactFlow, Background, Controls, MiniMap, BackgroundVariant } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import PipelineNode from './PipelineNode'
-import type { PromptFlowNode } from './PipelineNode'
 import ChatHeaderNode from './ChatHeaderNode'
-import type { ChatHeaderFlowNode } from './ChatHeaderNode'
 import PipelineEdge from './PipelineEdge'
-import { buildEdges, DEPENDENCY_EDGE_TYPE, groupByChat } from './pipelineEdges'
-import { findBlocker } from './blockedDependency'
+import { DEPENDENCY_EDGE_TYPE } from './pipelineEdges'
 import type { Prompt } from '../../../api/generated/models'
-import { usePromptsControllerUpdateById } from '../../../api/generated/api'
 import { useTheme } from '../../../contexts/ThemeContext'
+import { usePipelineGraph } from '../hooks/usePipelineGraph'
 
-const NODE_W = 260
-const NODE_H = 160
-const COL_W = NODE_W + 80
-const ROW_GAP = 20
-const HEADER_H = 50
-const CHAT_COLORS = ['#D97757', '#4CAF50', '#2196F3', '#9C27B0', '#FF9800', '#00BCD4', '#E91E63', '#009688']
 const NODE_TYPES = { promptNode: PipelineNode, chatHeader: ChatHeaderNode }
 const EDGE_TYPES = { [DEPENDENCY_EDGE_TYPE]: PipelineEdge }
 const FLOW_DOTS_COLOR = 'var(--flow-dots)'
 const FLOW_MASK_COLOR = 'var(--flow-mask)'
-
-function chatColor(index: number): string {
-  return CHAT_COLORS[index % CHAT_COLORS.length] ?? CHAT_COLORS[0]!
-}
-
-type BuildNodesOptions = {
-  onTogglePipeOutput: (promptId: number, value: boolean) => Promise<void>
-}
-
-function buildAllNodes(
-  prompts: Prompt[],
-  opts: BuildNodesOptions,
-): (PromptFlowNode | ChatHeaderFlowNode)[] {
-  const groups = groupByChat(prompts)
-  const nodes: (PromptFlowNode | ChatHeaderFlowNode)[] = []
-  const promptsById = new Map(prompts.flatMap(p => (p.id == null ? [] : [[p.id, p] as const])))
-  let colIdx = 0
-
-  for (const [chatName, chatPrompts] of groups.entries()) {
-    const x = colIdx * COL_W
-    const color = chatColor(colIdx)
-    nodes.push({
-      id: `chat-${chatName}`,
-      type: 'chatHeader' as const,
-      position: { x, y: 0 },
-      data: { chatName, color },
-      draggable: false,
-      selectable: false,
-    })
-    chatPrompts.forEach((p, rowIdx) => {
-      if (p.id == null) return
-      nodes.push({
-        id: String(p.id),
-        type: 'promptNode' as const,
-        position: { x, y: HEADER_H + rowIdx * (NODE_H + ROW_GAP) },
-        data: { prompt: p, blocker: findBlocker(p, promptsById), onTogglePipeOutput: opts.onTogglePipeOutput },
-      })
-    })
-    colIdx++
-  }
-  return nodes
-}
 
 interface Props {
   prompts: Prompt[]
@@ -80,90 +24,26 @@ interface Props {
 
 export default function PipelineView({ prompts, onUpdated, onPaneContextMenu, onPaneClick, onNodeClick, onNodeContextMenu }: Props) {
   const { resolvedTheme } = useTheme()
-  const { mutateAsync: updatePrompt } = usePromptsControllerUpdateById()
-
-  const handleTogglePipeOutput = useCallback(async (promptId: number, value: boolean) => {
-    await updatePrompt({ id: promptId, data: { useWaitResponse: value } })
-    setEdges(prev => prev.map(e =>
-      e.target === String(promptId)
-        ? { ...e, data: { ...(e.data ?? {}), pipeOutput: value } }
-        : e
-    ))
-  }, [updatePrompt]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const buildOpts = useMemo(() => ({ onTogglePipeOutput: handleTogglePipeOutput }), [handleTogglePipeOutput])
-
-  const initialNodes = useMemo(() => buildAllNodes(prompts, buildOpts), []) // eslint-disable-line react-hooks/exhaustive-deps
-  const initialEdges = useMemo(() => buildEdges(prompts), []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>(initialNodes)
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
-
-  useEffect(() => {
-    console.log('[PipelineView] useEffect prompts changed, rebuilding nodes/edges')
-    setNodes(prev => {
-      const newNodes = buildAllNodes(prompts, buildOpts)
-      return newNodes.map(n => {
-        const existing = prev.find(e => e.id === n.id)
-        return existing ? { ...n, position: existing.position } : n
-      })
-    })
-    setEdges(buildEdges(prompts))
-  }, [prompts, setNodes, setEdges]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const onConnect = useCallback(async (connection: Connection) => {
-    if (!connection.source || !connection.target) return
-    const targetId = parseInt(connection.target)
-    const sourceId = parseInt(connection.source)
-    if (isNaN(targetId) || isNaN(sourceId) || targetId === sourceId) return
-    await updatePrompt({ id: targetId, data: { waitForPromptId: sourceId } })
-    onUpdated()
-  }, [updatePrompt, onUpdated])
-
-  const handleNodeContextMenu: NodeMouseHandler = useCallback((e, node) => {
-    e.preventDefault()
-    if (node.type !== 'promptNode') return
-    const flowNode = node as PromptFlowNode
-    onNodeContextMenu?.(flowNode.data.prompt, e.clientX, e.clientY)
-  }, [onNodeContextMenu])
-
-  const handleNodeClick: NodeMouseHandler = useCallback((_e, node) => {
-    if (node.type !== 'promptNode') return
-    const flowNode = node as PromptFlowNode
-    onNodeClick?.(flowNode.data.prompt)
-  }, [onNodeClick])
-
-  const onEdgesDelete = useCallback(async (deleted: Edge[]) => {
-    for (const edge of deleted.filter((e) => e.type === DEPENDENCY_EDGE_TYPE)) {
-      const targetId = parseInt(edge.target)
-      if (isNaN(targetId)) continue
-      await updatePrompt({ id: targetId, data: { waitForPromptId: null } })
-    }
-    onUpdated()
-  }, [updatePrompt, onUpdated])
+  const graph = usePipelineGraph({ prompts, onUpdated, onNodeClick, onNodeContextMenu })
 
   if (prompts.length === 0) {
-    return (
-      <div className="flex-1 flex items-center justify-center text-claude-muted text-sm">
-        Nenhum prompt para exibir.
-      </div>
-    )
+    return <div className="flex-1 flex items-center justify-center text-claude-muted text-sm">Nenhum prompt para exibir.</div>
   }
 
   return (
     <div className="flex-1 w-full" style={{ minHeight: 0 }}>
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onEdgesDelete={onEdgesDelete}
+        nodes={graph.nodes}
+        edges={graph.edges}
+        onNodesChange={graph.onNodesChange}
+        onEdgesChange={graph.onEdgesChange}
+        onConnect={graph.onConnect}
+        onEdgesDelete={graph.onEdgesDelete}
         deleteKeyCode="Delete"
         onPaneClick={onPaneClick}
         onPaneContextMenu={onPaneContextMenu}
-        onNodeContextMenu={handleNodeContextMenu}
-        onNodeClick={handleNodeClick}
+        onNodeContextMenu={graph.handleNodeContextMenu}
+        onNodeClick={graph.handleNodeClick}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
         fitView

@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { SetupControllerEvolutionStatus200State } from './setupControllerEvolutionStatus200State';
+import type { SetupControllerEvolutionStatus200State } from "./setupControllerEvolutionStatus200State";
 
 export type SetupControllerEvolutionStatus200 = {
   state: SetupControllerEvolutionStatus200State;

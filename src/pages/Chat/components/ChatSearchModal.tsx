@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Search, X, MessageSquare, Loader2 } from 'lucide-react'
 import { useGlobalSearch } from '../hooks/useGlobalSearch'
 import { useFocusedSessions } from '../hooks/useFocusedSessions'
+import { useEscapeKey } from '../../../hooks/useEscapeKey'
 import type { ChatSessionsControllerFind200Item, ChatSessionsControllerSearch200Item } from '../../../api/generated/models'
 
 const DATE_GROUP_ORDER = ['Hoje', 'Ontem', '7 dias anteriores', '30 dias anteriores', 'Mais antigos']
@@ -53,21 +54,43 @@ interface Props {
   onClose: () => void
 }
 
-export default function ChatSearchModal({onSelect, onClose}: Props) {
+interface SearchInputProps {
+  value: string
+  isFetching: boolean
+  onChange: (value: string) => void
+  onClose: () => void
+}
+
+function SearchInput({ value, isFetching, onChange, onClose }: SearchInputProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => { inputRef.current?.focus() }, [])
+
+  return (
+    <div className="flex items-center gap-3 px-4 py-3.5 border-b border-claude-border">
+      <Search className="w-4 h-4 text-claude-muted flex-shrink-0" />
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder="Buscar em chats..."
+        className="flex-1 bg-transparent text-claude-text placeholder:text-claude-muted text-sm focus:outline-none"
+      />
+      {isFetching
+        ? <Loader2 className="w-4 h-4 text-claude-muted animate-spin flex-shrink-0" />
+        : <button type="button" onClick={onClose} className="p-1 text-claude-muted hover:text-claude-text transition-colors flex-shrink-0"><X className="w-4 h-4" /></button>
+      }
+    </div>
+  )
+}
+
+export default function ChatSearchModal({onSelect, onClose}: Props) {
   const {sessions, isFiltered} = useFocusedSessions()
   const scopeProjectIds = isFiltered ? [...new Set(sessions.flatMap(s => s.projectId === undefined ? [] : [s.projectId]))] : undefined
   const {inputValue, handleInput, results, isFetching, isSearching, clear} = useGlobalSearch(scopeProjectIds)
-
-  useEffect(() => { inputRef.current?.focus() }, [])
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeKey(onClose)
 
   const handleSelect = (chatName: string) => { clear(); onSelect(chatName); onClose() }
-  const grouped = groupSessions(sessions)
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4" onClick={onClose}>
@@ -76,26 +99,11 @@ export default function ChatSearchModal({onSelect, onClose}: Props) {
         className="relative animate-modal-in w-full max-w-xl bg-claude-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-claude-border"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-claude-border">
-          <Search className="w-4 h-4 text-claude-muted flex-shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputValue}
-            onChange={e => handleInput(e.target.value)}
-            placeholder="Buscar em chats..."
-            className="flex-1 bg-transparent text-claude-text placeholder:text-claude-muted text-sm focus:outline-none"
-          />
-          {isFetching
-            ? <Loader2 className="w-4 h-4 text-claude-muted animate-spin flex-shrink-0" />
-            : <button type="button" onClick={onClose} className="p-1 text-claude-muted hover:text-claude-text transition-colors flex-shrink-0"><X className="w-4 h-4" /></button>
-          }
-        </div>
-
+        <SearchInput value={inputValue} isFetching={isFetching} onChange={handleInput} onClose={onClose} />
         <div className="overflow-y-auto overflow-x-hidden max-h-[65vh]">
           {isSearching
             ? <SearchResults results={results} query={inputValue} onSelect={handleSelect} />
-            : <DefaultList grouped={grouped} onSelect={handleSelect} />
+            : <DefaultList grouped={groupSessions(sessions)} onSelect={handleSelect} />
           }
         </div>
       </div>

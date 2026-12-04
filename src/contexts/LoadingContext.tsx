@@ -33,10 +33,10 @@ interface LoadingProviderProps {
   children: ReactNode;
 }
 
-export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) => {
+// Estado da mensagem do popup de loading: pendente, sucesso ou erro de uma promise.
+function useToastPromise(handleOpen: () => void, handleClose: () => void) {
   const [type, setType] = useState<string>("");
   const [message, setMessage] = useState<string>("");
-  const { isOpen, handleOpen, handleClose } = useModal();
 
   const applyMessage = <TArg,>(
     nextType: string,
@@ -66,14 +66,14 @@ export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) =>
       .catch((error: ApiError) => applyMessage(LOADING_CONST.ERROR, messages.error, error));
   };
 
-  const value: LoadingContextType = {
-    isOpen,
-    handleOpen,
-    handleClose,
-    toastPromise,
-    type,
-    message,
-  };
+  return { type, message, toastPromise };
+}
+
+export const LoadingProvider: React.FC<LoadingProviderProps> = ({ children }) => {
+  const { isOpen, handleOpen, handleClose } = useModal();
+  const { type, message, toastPromise } = useToastPromise(handleOpen, handleClose);
+
+  const value: LoadingContextType = { isOpen, handleOpen, handleClose, toastPromise, type, message };
 
   return (
     <LoadingContext.Provider value={value}>

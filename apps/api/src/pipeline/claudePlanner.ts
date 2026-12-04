@@ -1,30 +1,16 @@
-import {ChildProcess, spawn} from 'child_process';
 import type {SchemaObject} from '@loopback/rest';
+import {loadAgentSdk, type AgentQueryOptions, type SDKResultMessage} from '../claudeSdk/agentSdk';
+import {buildClaudeEnv} from '../claudeSdk/claudeEnv';
 import {PlannerError} from './pipeline.types';
 import {PLANNER_CWD} from './pipelineSession';
 
 const PLANNER_TIMEOUT_MS = 600_000;
 const ERROR_PREVIEW_CHARS = 300;
-const TOKEN_ENV_VAR = 'CLAUDE_CODE_OAUTH_TOKEN';
 const CLI_NOT_FOUND_CODE = 'ENOENT';
 const CLI_NOT_FOUND_MESSAGE = 'Claude Code CLI não encontrado';
 const TIMEOUT_MESSAGE = 'O Claude demorou demais para gerar o pipeline';
 const INVALID_RESPONSE_MESSAGE = 'Resposta inválida do Claude';
-
-// Sem ferramentas e sem MCP: o planejamento não pode tocar em arquivos.
-const PLANNER_ARGS = [
-  '--print',
-  '--output-format', 'json',
-  '--tools', '',
-  '--strict-mcp-config',
-];
-
-type CliResult<TPlan> = {
-  is_error?: boolean;
-  result?: string;
-  structured_output?: TPlan;
-  session_id?: string;
-};
+const TOKEN_REDACTED = '[TOKEN_REDACTED]';
 
 export type PlannerResult<TPlan> = {
   plan: TPlan;
@@ -37,56 +23,56 @@ export type PlannerSettings = {
   resumeSessionId?: string | null;
 };
 
-function parseCliOutput<TPlan>(stdout: string, stderr: string, token: string): PlannerResult<TPlan> {
-  const failure = (detail: string): PlannerError => {
-    const safeDetail = detail.split(token).join('[TOKEN_REDACTED]').substring(0, ERROR_PREVIEW_CHARS);
-    return new PlannerError(`${INVALID_RESPONSE_MESSAGE}: ${safeDetail}`);
-  };
-  let parsed: CliResult<TPlan>;
-  try {
-    parsed = JSON.parse(stdout);
-  } catch {
-    throw failure(stderr || stdout);
+function invalidResponse(detail: string, token: string): PlannerError {
+  const safeDetail = detail.split(token).join(TOKEN_REDACTED).substring(0, ERROR_PREVIEW_CHARS);
+  return new PlannerError(`${INVALID_RESPONSE_MESSAGE}: ${safeDetail}`);
+}
+
+function toPlannerResult<TPlan>(result: SDKResultMessage | null, failureDetail: string, token: string): PlannerResult<TPlan> {
+  if (!result) throw invalidResponse(failureDetail, token);
+  if (result.is_error || result.subtype !== 'success' || !result.structured_output) {
+    throw invalidResponse(result.subtype === 'success' ? result.result : failureDetail, token);
   }
-  if (parsed.is_error || !parsed.structured_output) throw failure(parsed.result || stderr);
-  return {plan: parsed.structured_output, sessionId: parsed.session_id ?? ''};
+  return {plan: result.structured_output as TPlan, sessionId: result.session_id ?? ''};
 }
 
-function collectOutput<TPlan>(child: ChildProcess, token: string): Promise<PlannerResult<TPlan>> {
-  return new Promise((resolve, reject) => {
-    let stdout = '';
-    let stderr = '';
-    const timer = setTimeout(() => {
-      child.kill();
-      reject(new PlannerError(TIMEOUT_MESSAGE));
-    }, PLANNER_TIMEOUT_MS);
-    child.stdout?.setEncoding('utf-8').on('data', (chunk: string) => {stdout += chunk;});
-    child.stderr?.setEncoding('utf-8').on('data', (chunk: string) => {stderr += chunk;});
-    child.on('error', (error: NodeJS.ErrnoException) => {
-      clearTimeout(timer);
-      reject(new PlannerError(error.code === CLI_NOT_FOUND_CODE ? CLI_NOT_FOUND_MESSAGE : error.message));
-    });
-    child.on('close', () => {
-      clearTimeout(timer);
-      try {
-        resolve(parseCliOutput<TPlan>(stdout, stderr, token));
-      } catch (error) {
-        reject(error);
-      }
-    });
-  });
-}
-
-export function runPlanner<TPlan>(prompt: string, settings: PlannerSettings, schema: SchemaObject): Promise<PlannerResult<TPlan>> {
-  const args = [...PLANNER_ARGS, '--json-schema', JSON.stringify(schema)];
-  if (settings.resumeSessionId) args.push('--resume', settings.resumeSessionId);
-  const child = spawn(settings.claudeCommand, args, {
+// Sem ferramentas e sem MCP: o planejamento não pode tocar em arquivos.
+function buildOptions(settings: PlannerSettings, schema: SchemaObject, abortController: AbortController): AgentQueryOptions {
+  return {
     cwd: PLANNER_CWD,
-    env: {...process.env, [TOKEN_ENV_VAR]: settings.oauthToken},
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-  const result = collectOutput<TPlan>(child, settings.oauthToken);
-  child.stdin?.on('error', () => {});
-  child.stdin?.end(prompt);
-  return result;
+    env: buildClaudeEnv(settings.oauthToken),
+    pathToClaudeCodeExecutable: settings.claudeCommand,
+    tools: [],
+    strictMcpConfig: true,
+    outputFormat: {type: 'json_schema', schema: {...schema}},
+    abortController,
+    ...(settings.resumeSessionId ? {resume: settings.resumeSessionId} : {}),
+  };
+}
+
+export async function runPlanner<TPlan>(prompt: string, settings: PlannerSettings, schema: SchemaObject): Promise<PlannerResult<TPlan>> {
+  const abortController = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    abortController.abort();
+  }, PLANNER_TIMEOUT_MS);
+  let result: SDKResultMessage | null = null;
+  let failure: Error | null = null;
+  try {
+    const sdk = await loadAgentSdk();
+    for await (const message of sdk.query({prompt, options: buildOptions(settings, schema, abortController)})) {
+      if (message.type === 'result') result = message;
+    }
+  } catch (error) {
+    failure = error as Error;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (timedOut) throw new PlannerError(TIMEOUT_MESSAGE);
+  if (!result && failure) {
+    const notFound = (failure as NodeJS.ErrnoException).code === CLI_NOT_FOUND_CODE;
+    throw new PlannerError(notFound ? CLI_NOT_FOUND_MESSAGE : failure.message);
+  }
+  return toPlannerResult<TPlan>(result, failure?.message ?? '', settings.oauthToken);
 }

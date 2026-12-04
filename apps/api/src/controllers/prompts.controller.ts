@@ -1,55 +1,28 @@
 import {inject} from '@loopback/core';
 import {repository} from '@loopback/repository';
 import {HttpErrors, Response, RestBindings, del, get, getModelSchemaRef, param, patch, post, requestBody, response} from '@loopback/rest';
-import {Prompt, PromptContextFile, PromptStatus} from '../models';
+import {Prompt, PromptStatus} from '../models';
 import {ChatSessionRepository, PromptContextFileRepository, PromptRepository} from '../repositories';
 import {
   createPromptSchema,
   patchPromptSchema,
   promptResponseSchema,
   PromptResponse,
-  EDITABLE_STATUSES,
   ACTIVE_STATUSES,
   toPromptResponse,
   unprocessablePromptSchema,
 } from './prompts.schemas';
 import {restoreWorkingTree} from '../queue/gitDiff';
 import {detachDependents} from '../pipeline/dependencies';
-import {validateClaudeModel, validateSessionId, validateWorkingDirectory, validateFilePath, assertWorkingDirectoryAvailable} from './prompts.validators';
+import {createPrompt} from './prompts.create';
+import {updatePrompt} from './prompts.update';
+import {CreatePromptBody, PatchPromptBody} from './prompts.types';
 import {NOTIFICATION_SERVICE, NotificationService} from '../services/notification.service';
 import {EVOLUTION_SERVICE, EvolutionService} from '../services/evolution.service';
 import {QueueService, QUEUE_SERVICE_KEY} from '../services/queue.service';
-import {readConfig} from '../config/app-config';
 import {CLAUDE_MODELS_SERVICE, ClaudeModelsService} from '../services/claude-models.service';
 
-export type CreatePromptBody = Omit<
-  Prompt,
-  | 'id'
-  | 'status'
-  | 'retryCount'
-  | 'output'
-  | 'createdAt'
-  | 'lastExecuted'
-  | 'rateLimitedAt'
-  | 'resetTime'
-  | 'contextFiles'
-  | 'isSessionStart'
-> & {status?: 'draft' | 'queued'; contextFiles?: string[]; chatName?: string | null; sessionId?: string | null; waitForPromptId?: number | null; useWaitResponse?: boolean};
-
-type PatchPromptBody = {
-  status?: PromptStatus;
-  content?: string;
-  retryCount?: number;
-  lastExecuted?: string;
-  rateLimitedAt?: string;
-  resetTime?: string;
-  isSessionStart?: boolean;
-  output?: string;
-  sessionId?: string | null;
-  waitForPromptId?: number | null;
-  useWaitResponse?: boolean;
-};
-
+export type {CreatePromptBody} from './prompts.types';
 
 export class PromptsController {
   constructor(
@@ -90,50 +63,10 @@ export class PromptsController {
     @inject(RestBindings.Http.RESPONSE) res: Response,
   ): Promise<PromptResponse> {
     res.status(201);
-    const {contextFiles = [], chatName = null, claudeModel = null, waitForPromptId = null, useWaitResponse = false, status: bodyStatus, ...promptData} = body;
-    const workingDirectory = promptData.workingDirectory ?? '';
-    validateWorkingDirectory(workingDirectory);
-    assertWorkingDirectoryAvailable(workingDirectory);
-    const models = await this.claudeModelsService.list();
-    validateClaudeModel(claudeModel, models.map(m => m.id));
-    validateSessionId(promptData.sessionId);
-    contextFiles.forEach(f => validateFilePath(f, workingDirectory));
-    if (chatName !== null) {
-      const session = await this.chatSessionRepo.findOne({where: {chatName}});
-      if (!session) throw new HttpErrors.UnprocessableEntity(`ChatSession "${chatName}" not found`);
-    }
-    if (waitForPromptId !== null) {
-      const dep = await this.promptRepo.findById(waitForPromptId).catch(() => null);
-      if (!dep) throw new HttpErrors.UnprocessableEntity(`Prompt ${waitForPromptId} não encontrado`);
-      if (dep.chatName === chatName && chatName !== null) {
-        throw new HttpErrors.UnprocessableEntity('waitForPromptId deve ser de outro chat');
-      }
-    }
-    const isSessionStart = await this.inferIsSessionStart(chatName);
-    const prompt = await this.promptRepo.create(
-      new Prompt({
-        ...promptData,
-        chatName,
-        claudeModel,
-        waitForPromptId,
-        useWaitResponse,
-        status: (bodyStatus ?? 'queued') as PromptStatus,
-        isSessionStart: bodyStatus === 'draft' ? false : isSessionStart,
-        retryCount: 0,
-        output: '',
-        createdAt: new Date().toISOString(),
-        lastExecuted: null,
-        rateLimitedAt: null,
-        resetTime: null,
-      }),
-    );
-    await Promise.all(
-      contextFiles.map(filePath =>
-        this.contextFileRepo.create(new PromptContextFile({promptId: prompt.id, filePath})),
-      ),
-    );
+    const deps = {promptRepo: this.promptRepo, contextFileRepo: this.contextFileRepo, chatSessionRepo: this.chatSessionRepo, claudeModelsService: this.claudeModelsService};
+    const prompt = await createPrompt(deps, body);
     this.queueService.triggerIteration();
-    return toPromptResponse(prompt, contextFiles);
+    return toPromptResponse(prompt, body.contextFiles ?? []);
   }
 
   @get('/prompts')
@@ -202,53 +135,8 @@ export class PromptsController {
     @requestBody({content: {'application/json': {schema: patchPromptSchema}}})
     body: PatchPromptBody,
   ): Promise<PromptResponse> {
-    const prompt = await this.promptRepo
-      .findById(id, {include: ['contextFiles']})
-      .catch(() => null);
-    if (!prompt) throw new HttpErrors.NotFound(`Prompt ${id} not found`);
-    if (body.content !== undefined && !EDITABLE_STATUSES.includes(prompt.status)) {
-      throw new HttpErrors.UnprocessableEntity(
-        `Prompt com status "${prompt.status}" não pode ser editado`,
-      );
-    }
-    const update: Partial<Prompt> = {};
-    if (body.content !== undefined) update.content = body.content;
-    if (body.status !== undefined) update.status = body.status;
-    if (body.retryCount !== undefined) update.retryCount = body.retryCount;
-    if (body.lastExecuted !== undefined) update.lastExecuted = body.lastExecuted;
-    if (body.rateLimitedAt !== undefined) update.rateLimitedAt = body.rateLimitedAt;
-    if (body.resetTime !== undefined) update.resetTime = body.resetTime;
-    if (body.isSessionStart !== undefined) update.isSessionStart = body.isSessionStart;
-    if (body.sessionId !== undefined) update.sessionId = body.sessionId;
-    if (body.output !== undefined) update.output = body.output;
-    if (body.waitForPromptId !== undefined) update.waitForPromptId = body.waitForPromptId;
-    if (body.useWaitResponse !== undefined) update.useWaitResponse = body.useWaitResponse;
-    await this.promptRepo.updateById(id, update);
-    if (body.status === 'cancelled') {
-      this.queueService.cancelExecution(String(id));
-    }
-    const updated = await this.promptRepo.findById(id, {include: ['contextFiles']});
-
-    this.notificationService.notify({
-      event: 'prompt:updated',
-      promptId: id,
-      chatName: updated.chatName ?? null,
-      status: updated.status,
-      output: updated.output ?? '',
-      inputTokens: updated.inputTokens ?? null,
-      outputTokens: updated.outputTokens ?? null,
-    });
-
-    const terminalStatuses: PromptStatus[] = ['completed', 'failed', 'cancelled', 'rate_limited'];
-    if (updated.whatsappPhone && terminalStatuses.includes(updated.status) && updated.output) {
-      this.evolutionService.sendText(updated.whatsappPhone, updated.output).catch(() => {});
-    }
-
-    const notifyStatuses: PromptStatus[] = ['completed', 'failed'];
-    if (notifyStatuses.includes(updated.status)) {
-      this.sendCompletionNotifications(updated);
-    }
-
+    const deps = {promptRepo: this.promptRepo, notificationService: this.notificationService, evolutionService: this.evolutionService, queueService: this.queueService};
+    const updated = await updatePrompt(deps, id, body);
     return toPromptResponse(updated, updated.contextFiles);
   }
 
@@ -275,24 +163,4 @@ export class PromptsController {
     if (!prompt.baseRef) throw new HttpErrors.UnprocessableEntity(`Prompt ${id} não possui snapshot para restaurar`);
     await restoreWorkingTree(prompt.workingDirectory, prompt.baseRef);
   }
-
-  private sendCompletionNotifications(prompt: Prompt): void {
-    const cfg = readConfig();
-    if (!cfg.notificationsEnabled || cfg.notificationPhones.length === 0) return;
-    const chat = prompt.chatName ?? 'sem chat';
-    const preview = prompt.content.length > 200 ? `${prompt.content.substring(0, 200)}…` : prompt.content;
-    const message = `O Chat *${chat}* finalizou o prompt:\n\n${preview}`;
-    for (const phone of cfg.notificationPhones) {
-      this.evolutionService.sendText(phone, message).catch((err: Error) => {
-        console.error(`[evolution] falha ao notificar ${phone}: ${err.message}`);
-      });
-    }
-  }
-
-  private async inferIsSessionStart(chatName: string | null): Promise<boolean> {
-    if (!chatName) return true;
-    const existing = await this.promptRepo.findOne({where: {chatName}});
-    return existing === null;
-  }
-
 }

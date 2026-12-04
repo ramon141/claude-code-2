@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react'
 import {
   SIDEBAR_DEFAULT_WIDTH,
   SIDEBAR_MAX_WIDTH,
@@ -14,11 +14,10 @@ const loadWidth = (): number => {
   return Number.isFinite(stored) && stored > 0 ? clampWidth(stored) : SIDEBAR_DEFAULT_WIDTH
 }
 
-export function useResizableSidebar() {
-  const [width, setWidth] = useState<number>(loadWidth)
-  const [isResizing, setIsResizing] = useState(false)
-  const widthRef = useRef(width)
+const saveWidth = (value: number): void => localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(value))
 
+// Enquanto arrasta, acompanha o mouse; ao soltar, persiste a largura.
+function useDragResize(isResizing: boolean, widthRef: MutableRefObject<number>, setWidth: (value: number) => void, onEnd: () => void): void {
   useEffect(() => {
     if (!isResizing) return
     const handleMove = (e: MouseEvent) => {
@@ -27,8 +26,8 @@ export function useResizableSidebar() {
       setWidth(next)
     }
     const handleUp = () => {
-      setIsResizing(false)
-      localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(widthRef.current))
+      onEnd()
+      saveWidth(widthRef.current)
     }
     document.body.style.cursor = 'col-resize'
     document.body.style.userSelect = 'none'
@@ -40,7 +39,15 @@ export function useResizableSidebar() {
       window.removeEventListener('mousemove', handleMove)
       window.removeEventListener('mouseup', handleUp)
     }
-  }, [isResizing])
+  }, [isResizing, widthRef, setWidth, onEnd])
+}
+
+export function useResizableSidebar() {
+  const [width, setWidth] = useState<number>(loadWidth)
+  const [isResizing, setIsResizing] = useState(false)
+  const widthRef = useRef(width)
+  const stopResizing = useCallback(() => setIsResizing(false), [])
+  useDragResize(isResizing, widthRef, setWidth, stopResizing)
 
   const startResize = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
@@ -50,7 +57,7 @@ export function useResizableSidebar() {
   const resetWidth = useCallback(() => {
     widthRef.current = SIDEBAR_DEFAULT_WIDTH
     setWidth(SIDEBAR_DEFAULT_WIDTH)
-    localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(SIDEBAR_DEFAULT_WIDTH))
+    saveWidth(SIDEBAR_DEFAULT_WIDTH)
   }, [])
 
   return { width, isResizing, startResize, resetWidth }

@@ -1,52 +1,46 @@
 import { useState, useCallback } from 'react'
 import { extractDroppedPaths } from '../../../lib/dropPaths'
 
-export function useFileDrop() {
-  const [isDragging, setIsDragging] = useState(false)
+function useAttachedFiles() {
   const [attachedFiles, setAttachedFiles] = useState<string[]>([])
+  const addFiles = useCallback((paths: string[]) => setAttachedFiles(prev => [...new Set([...prev, ...paths])]), [])
+  const removeFile = useCallback((path: string) => setAttachedFiles(prev => prev.filter(p => p !== path)), [])
+  const clearFiles = useCallback(() => setAttachedFiles([]), [])
+  return { attachedFiles, addFiles, removeFile, clearFiles }
+}
 
-  const addFiles = useCallback((paths: string[]) => {
-    setAttachedFiles((prev) => [...new Set([...prev, ...paths])])
-  }, [])
+function consume(e: React.DragEvent): void {
+  e.preventDefault()
+  e.stopPropagation()
+}
 
-  const removeFile = useCallback((path: string) => {
-    setAttachedFiles((prev) => prev.filter((p) => p !== path))
-  }, [])
-
-  const clearFiles = useCallback(() => {
-    setAttachedFiles([])
-  }, [])
+function useDropZone(onDropPaths: (paths: string[]) => void) {
+  const [isDragging, setIsDragging] = useState(false)
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    consume(e)
     setIsDragging(true)
   }, [])
 
   const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    consume(e)
     const next = e.relatedTarget
     if (next instanceof Node && e.currentTarget.contains(next)) return
     setIsDragging(false)
   }, [])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    consume(e)
     setIsDragging(false)
     const paths = extractDroppedPaths(e.dataTransfer)
-    if (paths.length > 0) addFiles(paths)
-  }, [addFiles])
+    if (paths.length > 0) onDropPaths(paths)
+  }, [onDropPaths])
 
-  return {
-    isDragging,
-    attachedFiles,
-    addFiles,
-    removeFile,
-    clearFiles,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  }
+  return { isDragging, handleDragOver, handleDragLeave, handleDrop }
+}
+
+export function useFileDrop() {
+  const files = useAttachedFiles()
+  const zone = useDropZone(files.addFiles)
+  return { ...files, ...zone }
 }

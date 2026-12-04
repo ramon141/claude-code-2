@@ -1,10 +1,14 @@
 import type {ChildProcess} from 'child_process';
+import {createLiveOutput} from './liveOutput';
 import {QueuedPrompt, PromptStatus, ExecutionResult} from './queue.models';
-import {ClaudeCredentials, IStorageRepository, PromptPatch} from './IStorageRepository';
-import {fetchRateLimits} from './rateLimitsService';
-import {getGitDiff, snapshotWorkingTree} from './gitDiff';
+import {ClaudeCredentials, IStorageRepository} from './IStorageRepository';
+import {snapshotWorkingTree} from './gitDiff';
 import {resolveSessionId} from './sessionResolver';
 import {runInFork} from './workerRunner';
+import type {QuestionMessage} from './workerQuestions';
+import {ExecutionResultHandler} from './executionResultHandler';
+import {QuestionRegistry} from './questionRegistry';
+import type {PendingQuestion, QuestionReply} from './question.types';
 import {moveQueuedToDraft, recoverStartupQueue} from './startupRecovery';
 
 const CHAT_INITIAL_PRIORITY = -1;
@@ -20,11 +24,14 @@ export class QueueManager {
   private started = false;
   private awaitingStartupDecision = false;
   private activeWorkers = new Map<string, ChildProcess>();
+  private questions = new QuestionRegistry();
+  private results: ExecutionResultHandler;
 
   constructor(repository: IStorageRepository, claudeCommand: string = 'claude', timeout: number = 3600) {
     this.repository = repository;
     this.claudeCommand = claudeCommand;
     this.timeout = timeout;
+    this.results = new ExecutionResultHandler(repository, () => this.triggerIteration());
   }
 
   get isReady(): boolean {
@@ -175,10 +182,7 @@ export class QueueManager {
     }
     await this.injectDependencyOutput(prompt);
     const baseCommit = await snapshotWorkingTree(prompt.workingDirectory);
-    const onFlush = (text: string) => this.repository.saveOutput(prompt.id, text);
-    const result = await runInFork(this.activeWorkers, prompt, {
-      oauthToken: creds.token, claudeCommand: this.claudeCommand, timeout: this.timeout,
-    }, onFlush);
+    const result = await this.executeInWorker(prompt, creds);
 
     const currentStatus = await this.repository.getPromptStatus(Number(prompt.id));
     if (currentStatus === PromptStatus.CANCELLED) {
@@ -188,16 +192,59 @@ export class QueueManager {
       return;
     }
 
-    if (prompt.isSessionStart && result.sessionId && prompt.chatName) {
-      await this.repository.updateChatSessionId(prompt.chatName, result.sessionId);
-      await this.repository.updatePromptStatus(prompt.id, PromptStatus.EXECUTING, {sessionId: result.sessionId});
-      console.log(`✓ Session ID capturado do Claude: ${result.sessionId}`);
-    }
-    if (prompt.isSessionStart && !result.sessionId && prompt.chatName) {
+    await this.captureSession(prompt, result);
+    await this.results.process(prompt, result, creds.keyId, baseCommit);
+    await this.results.updateRateLimits(creds.keyId, creds.token);
+  }
+
+  // Guarda o session_id do Claude no chat: no primeiro prompt, e também quando o Claude
+  // devolve outro (ex.: /clear abre uma sessão nova), para o chat seguir na sessão certa.
+  private async captureSession(prompt: QueuedPrompt, result: ExecutionResult): Promise<void> {
+    if (!prompt.chatName) return;
+    if (prompt.isSessionStart && !result.sessionId) {
       await this.cancelPendingChatPrompts(prompt.chatName, prompt.id);
+      return;
     }
-    await this.processExecutionResult(prompt, result, creds.keyId, baseCommit);
-    await this.updateRateLimits(creds.keyId, creds.token);
+    const changed = !!prompt.sessionId && !!result.sessionId && result.sessionId !== prompt.sessionId;
+    if (!result.sessionId || !(prompt.isSessionStart || changed)) return;
+    await this.repository.updateChatSessionId(prompt.chatName, result.sessionId);
+    await this.repository.updatePromptStatus(prompt.id, PromptStatus.EXECUTING, {sessionId: result.sessionId});
+    console.log(`✓ Session ID capturado do Claude: ${result.sessionId}${changed ? ' (sessão trocada)' : ''}`);
+  }
+
+  private async executeInWorker(prompt: QueuedPrompt, creds: ClaudeCredentials): Promise<ExecutionResult> {
+    const settings = {oauthToken: creds.token, claudeCommand: this.claudeCommand, timeout: this.timeout};
+    const handlers = {
+      onFlush: createLiveOutput(this.repository, prompt),
+      onQuestion: (message: QuestionMessage, worker: ChildProcess) => this.handleQuestion(prompt, message, worker),
+    };
+    try {
+      return await runInFork(this.activeWorkers, prompt, settings, handlers);
+    } finally {
+      await this.dropQuestion(prompt.id);
+    }
+  }
+
+  private handleQuestion(prompt: QueuedPrompt, message: QuestionMessage, worker: ChildProcess): void {
+    const pending = this.questions.register(prompt.id, worker, message.questionId, message.questions);
+    console.log(`? Prompt ${prompt.id} aguardando resposta do usuário (${pending.questions.length} pergunta(s))`);
+    void this.repository.notifyQuestionAsked(pending).catch(e => console.error('[queue] Falha ao notificar pergunta:', e));
+  }
+
+  private async dropQuestion(promptId: string): Promise<void> {
+    const dropped = this.questions.clear(promptId);
+    if (dropped) await this.repository.notifyQuestionResolved(promptId, dropped.questionId).catch(() => {});
+  }
+
+  listPendingQuestions(): PendingQuestion[] {
+    return this.questions.list();
+  }
+
+  // Entrega a resposta ao Claude. false = a pergunta não está mais aberta.
+  answerQuestion(promptId: string, questionId: string, reply: QuestionReply): boolean {
+    const delivered = this.questions.answer(promptId, questionId, reply);
+    if (delivered) void this.repository.notifyQuestionResolved(promptId, questionId).catch(() => {});
+    return delivered;
   }
 
   private async getExecutingChatNames(): Promise<Set<string>> {
@@ -207,89 +254,6 @@ export class QueueManager {
 
   private sortByPriorityAndDate(prompts: QueuedPrompt[]): QueuedPrompt[] {
     return [...prompts].sort((a, b) => a.priority - b.priority || a.createdAt.getTime() - b.createdAt.getTime());
-  }
-
-  private async updateRateLimits(keyId: number, oauthToken: string): Promise<void> {
-    try {
-      const limits = await fetchRateLimits(oauthToken);
-      if (limits.sessionLimitPercentage === null && limits.weeklyLimitPercentage === null) {
-        console.warn('⚠ Rate limit headers ausentes na resposta — limites não atualizados');
-        return;
-      }
-      const session = limits.sessionLimitPercentage ?? 0;
-      const weekly = limits.weeklyLimitPercentage ?? 0;
-      await this.repository.patchLimitsByKeyId(keyId, {...limits, sessionLimitPercentage: session, weeklyLimitPercentage: weekly});
-      console.log(`✓ Rate limits updated: 5h=${session}% 7d=${weekly}%`);
-    } catch (e) {
-      console.warn(`⚠ Failed to update rate limits: ${e}`);
-    }
-  }
-
-  private async handleSuccess(prompt: QueuedPrompt, result: ExecutionResult, baseCommit: string | null): Promise<void> {
-    await this.repository.updatePromptStatus(prompt.id, PromptStatus.COMPLETED, {
-      isSessionStart: false,
-      inputTokens: result.inputTokens ?? undefined,
-      outputTokens: result.outputTokens ?? undefined,
-    });
-    if (result.output) await this.repository.saveOutput(prompt.id, result.output);
-    const diff = await getGitDiff(prompt.workingDirectory, baseCommit);
-    if (diff) {
-      await this.repository.saveDiff(prompt.id, diff);
-      if (baseCommit) await this.repository.saveBaseRef(prompt.id, baseCommit);
-    }
-    await this.repository.incrementCounter('totalProcessed');
-    console.log(`✓ Prompt ${prompt.id} completed in ${result.executionTime.toFixed(1)}s`);
-  }
-
-  private async handleRateLimit(prompt: QueuedPrompt, result: ExecutionResult, keyId: number): Promise<void> {
-    const resetTime = result.rateLimitInfo?.resetTime ?? undefined;
-    if (resetTime) await this.repository.markKeyRateLimited(keyId, resetTime);
-    if (result.rateLimitInfo?.limitMessage) await this.repository.saveOutput(prompt.id, result.rateLimitInfo.limitMessage);
-    await this.repository.incrementCounter('rateLimitedCount');
-
-    const newRetryCount = prompt.retryCount + 1;
-    const canFailover = newRetryCount < prompt.maxRetries
-      && await this.repository.canFailoverToAnotherKey(keyId);
-    if (canFailover) {
-      await this.repository.updatePromptStatus(prompt.id, PromptStatus.QUEUED, {retryCount: newRetryCount});
-      console.log(`⚠ Prompt ${prompt.id} rate limited — re-enfileirado para outra conta (rodízio)`);
-      void this.triggerIteration();
-      return;
-    }
-    await this.repository.updatePromptStatus(prompt.id, PromptStatus.RATE_LIMITED, {
-      rateLimitedAt: new Date(), retryCount: newRetryCount, resetTime,
-    });
-    console.log(`⚠ Prompt ${prompt.id} rate limited`);
-  }
-
-  private async handleFailure(prompt: QueuedPrompt, result: ExecutionResult): Promise<void> {
-    const newRetryCount = prompt.retryCount + 1;
-    const canRetry = newRetryCount < prompt.maxRetries;
-    await this.repository.updatePromptStatus(prompt.id, canRetry ? PromptStatus.QUEUED : PromptStatus.FAILED, {retryCount: newRetryCount});
-    const failureOutput = [...new Set([result.output, result.error])].filter(Boolean).join('\n');
-    if (failureOutput) await this.repository.saveOutput(prompt.id, failureOutput);
-    if (canRetry) {
-      console.log(`✗ Prompt ${prompt.id} failed, retry (${newRetryCount}/${prompt.maxRetries})`);
-    } else {
-      await this.repository.incrementCounter('failedCount');
-      console.log(`✗ Prompt ${prompt.id} failed permanently`);
-    }
-  }
-
-  private async handleFatalError(prompt: QueuedPrompt, message: string): Promise<void> {
-    await this.repository.updatePromptStatus(prompt.id, PromptStatus.FAILED, {});
-    await this.repository.saveOutput(prompt.id, message);
-    await this.repository.incrementCounter('failedCount');
-    console.error(`✗ Prompt ${prompt.id} falhou permanentemente: ${message}`);
-  }
-
-  private async processExecutionResult(prompt: QueuedPrompt, result: ExecutionResult, keyId: number, baseCommit: string | null = null): Promise<void> {
-    if (result.success) await this.handleSuccess(prompt, result, baseCommit);
-    else if (result.isCliNotFound || result.isAuthError || result.isWorkingDirUnavailable) await this.handleFatalError(prompt, result.output);
-    else if (result.isRateLimited) await this.handleRateLimit(prompt, result, keyId);
-    else await this.handleFailure(prompt, result);
-    await this.repository.setLastProcessed(new Date());
-    void this.triggerIteration();
   }
 
   createChatSession(chatName: string, priority = CHAT_INITIAL_PRIORITY): {chatName: string; priority: number} {

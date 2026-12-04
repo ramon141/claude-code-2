@@ -73,43 +73,46 @@ function PipeOutputToggle({ prompt, onToggle }: { prompt: Prompt; onToggle?: (va
   )
 }
 
-export default function PipelineNode({ data }: NodeProps<PromptFlowNode>) {
-  const { prompt, blocker, onTogglePipeOutput } = data
-  const status = prompt.status ?? 'queued'
-  const style = STATUS_STYLES[status] ?? DEFAULT_STYLE
+type NodeData = PromptFlowNode['data']
 
+function DependencyRow({ data }: { data: NodeData }) {
+  const { prompt, blocker, onTogglePipeOutput } = data
   const handleToggle = prompt.id != null && onTogglePipeOutput
     ? (value: boolean) => onTogglePipeOutput(prompt.id!, value)
     : undefined
+  return (
+    <div className="mt-2 flex items-center gap-2 flex-wrap">
+      <span className="text-[10px] text-claude-primary/70">↩ aguarda #{prompt.waitForPromptId}</span>
+      <PipeOutputToggle prompt={prompt} onToggle={handleToggle} />
+      {blocker?.id != null && <BlockedNotice blockerId={blocker.id} blockerStatus={blocker.status ?? ''} />}
+    </div>
+  )
+}
+
+function NodeHeader({ prompt, status, style }: { prompt: NodeData['prompt']; status: string; style: typeof DEFAULT_STYLE }) {
+  return (
+    <div className="flex items-center gap-1.5 mb-2">
+      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${style.badge}`}>
+        {style.icon}
+        {status}
+      </span>
+      <span className="ml-auto text-claude-muted text-[10px] font-mono">#{prompt.id}</span>
+    </div>
+  )
+}
+
+export default function PipelineNode({ data }: NodeProps<PromptFlowNode>) {
+  const { prompt } = data
+  const status = prompt.status ?? 'queued'
+  const style = STATUS_STYLES[status] ?? DEFAULT_STYLE
 
   return (
     <div className={`bg-claude-surface border-2 ${style.border} rounded-xl p-3 w-60 shadow-md`}>
       <Handle type="target" position={Position.Left} className="!bg-claude-primary !border-claude-bg !w-2.5 !h-2.5" />
-
-      <div className="flex items-center gap-1.5 mb-2">
-        <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium ${style.badge}`}>
-          {style.icon}
-          {status}
-        </span>
-        <span className="ml-auto text-claude-muted text-[10px] font-mono">#{prompt.id}</span>
-      </div>
-
+      <NodeHeader prompt={prompt} status={status} style={style} />
       <p className="text-claude-text text-xs leading-relaxed">{contentPreview(prompt.content)}</p>
-
-      {prompt.waitForPromptId != null && (
-        <div className="mt-2 flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] text-claude-primary/70">↩ aguarda #{prompt.waitForPromptId}</span>
-          <PipeOutputToggle prompt={prompt} onToggle={handleToggle} />
-          {blocker?.id != null && <BlockedNotice blockerId={blocker.id} blockerStatus={blocker.status ?? ''} />}
-        </div>
-      )}
-
-      {prompt.diff && (
-        <span className="mt-2 inline-block text-[10px] text-green-400 bg-green-500/10 rounded px-1.5 py-0.5">
-          git diff
-        </span>
-      )}
-
+      {prompt.waitForPromptId != null && <DependencyRow data={data} />}
+      {prompt.diff && <span className="mt-2 inline-block text-[10px] text-green-400 bg-green-500/10 rounded px-1.5 py-0.5">git diff</span>}
       <Handle type="source" position={Position.Right} className="!bg-claude-primary !border-claude-bg !w-2.5 !h-2.5" />
       <Handle id={SEQUENCE_TARGET_HANDLE} type="target" position={Position.Top} isConnectable={false} className={HIDDEN_HANDLE_CLASS} />
       <Handle id={SEQUENCE_SOURCE_HANDLE} type="source" position={Position.Bottom} isConnectable={false} className={HIDDEN_HANDLE_CLASS} />

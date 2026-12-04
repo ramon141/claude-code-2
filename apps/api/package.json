@@ -13,16 +13,29 @@
     "node": "20 || 22 || 24"
   },
   "pkg": {
-    "scripts": ["dist/**/*.js"],
-    "assets": ["dist/**/*.json", "public/**/*", "node_modules/**/*.json", "node_modules/**/*.hbs", "node_modules/sqlite3/build/Release/*.node", "node_modules/@ngrok/**/*.node"],
-    "targets": ["node20"]
+    "scripts": [
+      "dist/**/*.js",
+      "dist/vendor/*.cjs"
+    ],
+    "assets": [
+      "dist/**/*.json",
+      "public/**/*",
+      "node_modules/**/*.json",
+      "node_modules/**/*.hbs",
+      "node_modules/sqlite3/build/Release/*.node",
+      "node_modules/@ngrok/**/*.node"
+    ],
+    "targets": [
+      "node20"
+    ]
   },
   "scripts": {
     "bundle:linux": "pkg . --targets node20-linux-x64 --output ../../src-tauri/binaries/api-x86_64-unknown-linux-gnu",
     "bundle:macos-arm64": "pkg . --targets node20-macos-arm64 --output ../../src-tauri/binaries/api-aarch64-apple-darwin",
     "bundle:macos-x64": "pkg . --targets node20-macos-x64 --output ../../src-tauri/binaries/api-x86_64-apple-darwin",
     "bundle:win": "pkg . --targets node20-win-x64 --output ../../src-tauri/binaries/api-x86_64-pc-windows-msvc",
-    "build": "lb-tsc",
+    "bundle:agent-sdk": "node scripts/bundle-agent-sdk.mjs",
+    "build": "lb-tsc && npm run bundle:agent-sdk",
     "build:watch": "lb-tsc --watch",
     "lint": "npm run eslint && npm run prettier:check",
     "lint:fix": "npm run eslint:fix && npm run prettier:fix",
@@ -59,6 +72,7 @@
     "!*/__tests__"
   ],
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.336",
     "@loopback/authentication": "^12.0.12",
     "@loopback/boot": "^8.0.11",
     "@loopback/core": "^7.0.10",
@@ -101,6 +115,7 @@
     "@types/uuid": "^10.0.0",
     "@types/ws": "^8.18.1",
     "@yao-pkg/pkg": "^5.15.0",
+    "esbuild": "^0.28.2",
     "eslint": "^8.57.1",
     "nodemon": "^3.1.14",
     "source-map-support": "^0.5.21",

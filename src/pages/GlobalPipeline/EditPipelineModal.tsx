@@ -3,6 +3,7 @@ import { EDIT_LABEL } from './constants'
 import EditPipelineForm from './EditPipelineForm'
 import EditPreview from './EditPreview'
 import { useEditPipeline } from './useEditPipeline'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 interface Props {
   onClose: () => void
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function EditPipelineModal({ onClose, onApplied }: Props) {
+  useEscapeKey(onClose)
   const edit = useEditPipeline(() => {
     onApplied()
     onClose()

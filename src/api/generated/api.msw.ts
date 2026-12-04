@@ -60,6 +60,7 @@ import type {
   SetupControllerStatus200,
   SetupControllerTestNotification200,
   TerminalSyncControllerSyncTerminal200,
+  Transcription,
   WebhookControllerReceive200,
 } from "./models";
 
@@ -2489,6 +2490,13 @@ export const getSetupControllerConfigureWebsocketResponseMock = (
   ...overrideResponse,
 });
 
+export const getTranscriptionsControllerTranscribeResponseMock = (
+  overrideResponse: Partial<Transcription> = {},
+): Transcription => ({
+  text: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse,
+});
+
 export const getWebhookControllerReceiveResponseMock = (
   overrideResponse: Partial<WebhookControllerReceive200> = {},
 ): WebhookControllerReceive200 => ({
@@ -3507,7 +3515,8 @@ export const getPipelineControllerGenerateMockHandler = (
     | ((
         info: Parameters<Parameters<typeof http.post>[1]>[0],
       ) =>
-        Promise<PipelineControllerGenerate200> | PipelineControllerGenerate200),
+        | Promise<PipelineControllerGenerate200>
+        | PipelineControllerGenerate200),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
@@ -3564,7 +3573,8 @@ export const getPipelineEditControllerPlanMockHandler = (
     | ((
         info: Parameters<Parameters<typeof http.post>[1]>[0],
       ) =>
-        Promise<PipelineEditControllerPlan200> | PipelineEditControllerPlan200),
+        | Promise<PipelineEditControllerPlan200>
+        | PipelineEditControllerPlan200),
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
@@ -3644,7 +3654,8 @@ export const getPromptsControllerFindByIdMockHandler = (
     | ((
         info: Parameters<Parameters<typeof http.get>[1]>[0],
       ) =>
-        Promise<PromptsControllerFindById200> | PromptsControllerFindById200),
+        | Promise<PromptsControllerFindById200>
+        | PromptsControllerFindById200),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -4412,6 +4423,34 @@ export const getSetupControllerConfigureWebsocketMockHandler = (
   );
 };
 
+export const getTranscriptionsControllerTranscribeMockHandler = (
+  overrideResponse?:
+    | Transcription
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<Transcription> | Transcription),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/transcriptions",
+    async (info) => {
+      await delay(1000);
+
+      return new HttpResponse(
+        JSON.stringify(
+          overrideResponse !== undefined
+            ? typeof overrideResponse === "function"
+              ? await overrideResponse(info)
+              : overrideResponse
+            : getTranscriptionsControllerTranscribeResponseMock(),
+        ),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    },
+    options,
+  );
+};
+
 export const getWebhookControllerReceiveMockHandler = (
   overrideResponse?:
     | WebhookControllerReceive200
@@ -4508,5 +4547,6 @@ export const getClaudeCodeApiMock = () => [
   getSetupControllerStatusMockHandler(),
   getNgrokControllerGenerateWebhookMockHandler(),
   getSetupControllerConfigureWebsocketMockHandler(),
+  getTranscriptionsControllerTranscribeMockHandler(),
   getWebhookControllerReceiveMockHandler(),
 ];

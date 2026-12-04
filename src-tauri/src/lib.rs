@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+mod microphone;
 mod sidecar;
 mod terminal;
 
@@ -66,6 +68,12 @@ pub fn run() {
             terminal::terminal_close
         ])
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                if let Err(error) = microphone::enable_microphone(&window) {
+                    eprintln!("Não foi possível liberar o microfone: {error}");
+                }
+            }
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {
                 sidecar::start_services(&app_handle).await;

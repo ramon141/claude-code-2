@@ -6,6 +6,7 @@ import AttachedFiles from './AttachedFiles'
 import WaitForChip from './WaitForChip'
 import ChatInputToolbar from './ChatInputToolbar'
 import PromptTextField from './PromptTextField'
+import VoiceInputButton from './VoiceInputButton'
 import { useSlashCommands } from '../hooks/useSlashCommands'
 import { usePromptComposer } from '../hooks/usePromptComposer'
 import { usePromptKeyboard } from '../hooks/usePromptKeyboard'
@@ -57,6 +58,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
       <div className={INPUT_BOX_CLASS}>
         <ChatInputToolbar disabled={composer.busy} waitActive={wait.promptId != null} model={selectedModel} modelOptions={modelOptions}
           onAttach={handleAttachClick} onTemplates={() => setShowTemplates(true)} onToggleWait={wait.toggleDropdown} onModelChange={setSelectedModel} />
+        <VoiceInputButton disabled={composer.busy} onText={composer.appendText} />
         <PromptTextField ref={composer.textareaRef} value={value} disabled={disabled} sending={composer.sending} canSend={composer.canSend}
           onChange={handleChange} onKeyDown={keyboard.handleKeyDown} onPaste={e => void attachPastedImage(e, onAttachFiles)} onSubmit={composer.submit} />
       </div>

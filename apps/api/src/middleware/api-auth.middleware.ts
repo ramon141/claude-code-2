@@ -36,6 +36,7 @@ const PROTECTED_PREFIXES = [
   '/queue',
   '/setup',
   '/chat-sessions',
+  '/transcriptions',
 ];
 
 const BEARER_PREFIX = 'Bearer ';

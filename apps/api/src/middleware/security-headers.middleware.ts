@@ -1,7 +1,7 @@
 import {Next} from '@loopback/core';
 import {Middleware, MiddlewareContext} from '@loopback/express';
 
-const API_PREFIXES = ['/setup', '/prompts', '/projects', '/auth', '/chat-sessions', '/queue', '/webhook', '/claude-code-api-keys', '/openapi.json', '/explorer'];
+const API_PREFIXES = ['/setup', '/prompts', '/projects', '/auth', '/chat-sessions', '/queue', '/webhook', '/claude-code-api-keys', '/transcriptions', '/openapi.json', '/explorer'];
 
 function isApiPath(path: string): boolean {
   return API_PREFIXES.some(p => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`));
@@ -20,7 +20,7 @@ export const securityHeadersMiddleware: Middleware = (
   response.setHeader('X-Frame-Options', 'DENY');
   response.setHeader('X-XSS-Protection', '1; mode=block');
   response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  response.setHeader('Permissions-Policy', 'geolocation=(), microphone=(self), camera=()');
   if (process.env.NODE_ENV === 'production') {
     response.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }

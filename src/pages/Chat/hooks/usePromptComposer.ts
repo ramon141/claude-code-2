@@ -29,6 +29,16 @@ export function usePromptComposer({ onSend, disabled, attachedFiles, selectedMod
 
   const applyCommand = (item: SlashCommand) => setTextAndFocus(`${item.command} `)
 
+  // Acrescenta o texto ditado ao que já foi digitado, sem enviar.
+  const appendText = (text: string) => {
+    setValue(current => (current.trim() ? `${current.trimEnd()} ${text}` : text))
+    requestAnimationFrame(() => {
+      if (!textareaRef.current) return
+      resizeTextarea(textareaRef.current)
+      textareaRef.current.focus()
+    })
+  }
+
   const submit = async () => {
     const trimmed = value.trim()
     if (!trimmed || busy) return
@@ -48,5 +58,5 @@ export function usePromptComposer({ onSend, disabled, attachedFiles, selectedMod
     resizeTextarea(e.target)
   }
 
-  return { value, sending, busy, canSend, textareaRef, wait, setTextAndFocus, applyCommand, submit, change }
+  return { value, sending, busy, canSend, textareaRef, wait, setTextAndFocus, appendText, applyCommand, submit, change }
 }

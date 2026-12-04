@@ -13,14 +13,23 @@ function restart(): void {
   process.exit(EXIT_SUCCESS);
 }
 
-// Só em desenvolvimento (tauri:dev): quando o dist muda, a API encerra na hora e o
-// sidecar sobe de novo. Prompts interrompidos voltam para a fila na inicialização.
-export function setupHotReload(): void {
-  if (process.env[HOT_RELOAD_ENV_VAR] !== HOT_RELOAD_ENABLED) return;
+function watchDist(): void {
   let timer: NodeJS.Timeout | undefined;
   fs.watch(DIST_DIR, {recursive: true}, (_event, fileName) => {
     if (!fileName?.toString().endsWith(COMPILED_EXTENSION)) return;
     clearTimeout(timer);
     timer = setTimeout(restart, DEBOUNCE_MS);
   });
+}
+
+// Só em desenvolvimento (tauri:dev): quando o dist muda, a API encerra na hora e o
+// sidecar sobe de novo. Prompts interrompidos voltam para a fila na inicialização.
+export function setupHotReload(): void {
+  if (process.env[HOT_RELOAD_ENV_VAR] !== HOT_RELOAD_ENABLED) return;
+  try {
+    watchDist();
+  } catch (error) {
+    // Sem watchers disponíveis no sistema (EMFILE/ENOSPC) a API segue no ar, só sem recarregar.
+    console.warn(`[hot-reload] Desativado: ${(error as Error).message}`);
+  }
 }

@@ -99,6 +99,7 @@ import type {
   SetupControllerTestNotification200,
   SetupControllerTestNotificationBody,
   TerminalSyncControllerSyncTerminal200,
+  Transcription,
   WebhookControllerReceive200,
   WebhookControllerReceiveBody,
 } from "./models";
@@ -5112,6 +5113,84 @@ export const useSetupControllerConfigureWebsocket = <
 > => {
   const mutationOptions =
     getSetupControllerConfigureWebsocketMutationOptions(options);
+
+  return useMutation(mutationOptions);
+};
+
+export const transcriptionsControllerTranscribe = (
+  transcriptionsControllerTranscribeBody: string,
+  signal?: AbortSignal,
+) => {
+  return mutator<Transcription>({
+    url: `/transcriptions`,
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    data: transcriptionsControllerTranscribeBody,
+    signal,
+  });
+};
+
+export const getTranscriptionsControllerTranscribeMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
+    TError,
+    { data: string },
+    TContext
+  >;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
+  TError,
+  { data: string },
+  TContext
+> => {
+  const mutationKey = ["transcriptionsControllerTranscribe"];
+  const { mutation: mutationOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey } };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
+    { data: string }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return transcriptionsControllerTranscribe(data);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TranscriptionsControllerTranscribeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>
+>;
+export type TranscriptionsControllerTranscribeMutationBody = string;
+export type TranscriptionsControllerTranscribeMutationError = unknown;
+
+export const useTranscriptionsControllerTranscribe = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
+    TError,
+    { data: string },
+    TContext
+  >;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof transcriptionsControllerTranscribe>>,
+  TError,
+  { data: string },
+  TContext
+> => {
+  const mutationOptions =
+    getTranscriptionsControllerTranscribeMutationOptions(options);
 
   return useMutation(mutationOptions);
 };

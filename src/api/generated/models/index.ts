@@ -115,3 +115,4 @@ export * from "./setupControllerTestNotificationBody";
 export * from "./terminalSyncControllerSyncTerminal200";
 export * from "./webhookControllerReceive200";
 export * from "./webhookControllerReceiveBody";
+export * from "./transcription";

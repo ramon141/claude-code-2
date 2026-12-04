@@ -1,7 +1,7 @@
 import {BootMixin} from '@loopback/boot';
 import {ApplicationConfig, BindingScope} from '@loopback/core';
 import {RepositoryMixin} from '@loopback/repository';
-import {RestApplication} from '@loopback/rest';
+import {RestApplication, RestBindings} from '@loopback/rest';
 import {
   RestExplorerBindings,
   RestExplorerComponent,
@@ -17,6 +17,8 @@ import {EvolutionService, EVOLUTION_SERVICE} from './services/evolution.service'
 import {QueueService} from './services/queue.service';
 import {CLAUDE_MODELS_SERVICE, ClaudeModelsService} from './services/claude-models.service';
 import {CLAUDE_CAPABILITIES_SERVICE, ClaudeCapabilitiesService} from './services/claude-capabilities.service';
+import {TRANSCRIPTION_SERVICE, TranscriptionService} from './services/transcription.service';
+import {MAX_AUDIO_BASE64_LENGTH} from './transcription/transcription.constants';
 
 export {ApplicationConfig};
 
@@ -45,6 +47,8 @@ export class ClaudeCodeApiApplication extends BootMixin(
     this.bind(CLAUDE_MODELS_SERVICE).toClass(ClaudeModelsService).inScope(BindingScope.SINGLETON);
     this.bind(CLAUDE_CAPABILITIES_SERVICE).toClass(ClaudeCapabilitiesService).inScope(BindingScope.SINGLETON);
     this.bind(EVOLUTION_SERVICE).toClass(EvolutionService).inScope(BindingScope.SINGLETON);
+    this.bind(TRANSCRIPTION_SERVICE).toClass(TranscriptionService).inScope(BindingScope.SINGLETON);
+    this.bind(RestBindings.REQUEST_BODY_PARSER_OPTIONS).to({text: {limit: MAX_AUDIO_BASE64_LENGTH}});
     this.lifeCycleObserver(QueueService);
 
     this.projectRoot = __dirname;

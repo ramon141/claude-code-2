@@ -36,7 +36,7 @@ export function useChatPanels(sessions: Session[]) {
     if (session) assignToActive(session)
   }, [sessions, assignToActive])
 
-  const removeSession = (chatName: string) => setPanels(prev => prev.map(p => p?.chatName === chatName ? null : p))
+  const removeSession = (id: number) => setPanels(prev => prev.map(p => p?.id === id ? null : p))
 
   const changeLayout = (newLayout: LayoutType) => {
     setLayout(newLayout)

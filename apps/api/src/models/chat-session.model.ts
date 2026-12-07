@@ -30,6 +30,13 @@ export class ChatSession extends Entity {
   sessionId: string | null;
 
   @property({
+    type: 'boolean',
+    default: false,
+    sqlite3: {columnName: 'is_auto_name'},
+  })
+  isAutoName: boolean;
+
+  @property({
     type: 'number',
     required: true,
     sqlite3: {columnName: 'project_id'},

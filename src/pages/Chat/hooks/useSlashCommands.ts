@@ -9,6 +9,7 @@ import { useSkillSlashCommands } from './useSkillSlashCommands'
 interface UseSlashCommandsResult {
   open: boolean
   commands: SlashCommand[]
+  isLoadingSkills: boolean
   activeIndex: number
   setActiveIndex: (index: number) => void
   moveSelection: (delta: number) => void
@@ -22,13 +23,13 @@ function isTriggering(value: string): boolean {
 export function useSlashCommands(value: string, workingDirectory: string | null): UseSlashCommandsResult {
   const [activeIndex, setActiveIndex] = useState(0)
   const triggering = isTriggering(value)
-  const skillCommands = useSkillSlashCommands(workingDirectory, triggering)
+  const { commands: skillCommands, isLoading: isLoadingSkills } = useSkillSlashCommands(workingDirectory, triggering)
 
   const commands = useMemo(
     () => (triggering ? filterSlashCommands(value, skillCommands) : []),
     [value, triggering, skillCommands],
   )
-  const open = commands.length > 0
+  const open = commands.length > 0 || isLoadingSkills
 
   useEffect(() => {
     setActiveIndex(0)
@@ -43,9 +44,8 @@ export function useSlashCommands(value: string, workingDirectory: string | null)
   }
 
   const resolveSelection = (): SlashCommand | null => {
-    if (!open) return null
     return commands[activeIndex] ?? commands[0] ?? null
   }
 
-  return { open, commands, activeIndex, setActiveIndex, moveSelection, resolveSelection }
+  return { open, commands, isLoadingSkills, activeIndex, setActiveIndex, moveSelection, resolveSelection }
 }

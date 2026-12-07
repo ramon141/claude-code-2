@@ -9,6 +9,7 @@
 export type ChatSessionsControllerUpdateLastUsed200 = {
   id?: number;
   chatName?: string;
+  isAutoName?: boolean;
   /** @nullable */
   sessionId?: string | null;
   projectId?: number;

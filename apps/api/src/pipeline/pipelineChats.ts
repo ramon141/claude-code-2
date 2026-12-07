@@ -1,22 +1,7 @@
+import {sanitizeName, uniqueName} from '../services/chat-name';
 import {NewChat, PlannerError, PlannerProject} from './pipeline.types';
 
 type ChatRef = {projectId: number; chatName: string};
-
-const MAX_CHAT_NAME_LENGTH = 60;
-// O nome vai na URL de /chat-sessions/{chatName}.
-const UNSAFE_NAME_CHARS = /[\/\\?#%]+/g;
-const FIRST_SUFFIX = 2;
-
-function sanitizeName(name: string): string {
-  return name.replace(UNSAFE_NAME_CHARS, ' ').trim().substring(0, MAX_CHAT_NAME_LENGTH).trim();
-}
-
-// chatName é único no app inteiro, não só dentro do projeto.
-function uniqueName(base: string, taken: Set<string>): string {
-  let candidate = base;
-  for (let suffix = FIRST_SUFFIX; taken.has(candidate); suffix++) candidate = `${base} ${suffix}`;
-  return candidate;
-}
 
 export function resolveChats<TStep extends ChatRef>(
   steps: TStep[],

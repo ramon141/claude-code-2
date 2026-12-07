@@ -6,16 +6,16 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type PromptsControllerUpdateByIdBodyStatus =
-  (typeof PromptsControllerUpdateByIdBodyStatus)[keyof typeof PromptsControllerUpdateByIdBodyStatus];
+export type PromptsControllerUpdateByIdBodyStatus = typeof PromptsControllerUpdateByIdBodyStatus[keyof typeof PromptsControllerUpdateByIdBodyStatus];
+
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PromptsControllerUpdateByIdBodyStatus = {
-  draft: "draft",
-  queued: "queued",
-  executing: "executing",
-  completed: "completed",
-  failed: "failed",
-  cancelled: "cancelled",
-  rate_limited: "rate_limited",
+  draft: 'draft',
+  queued: 'queued',
+  executing: 'executing',
+  completed: 'completed',
+  failed: 'failed',
+  cancelled: 'cancelled',
+  rate_limited: 'rate_limited',
 } as const;

@@ -6,14 +6,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SetupControllerEvolutionStatus200State =
-  (typeof SetupControllerEvolutionStatus200State)[keyof typeof SetupControllerEvolutionStatus200State];
+export type SetupControllerEvolutionStatus200State = typeof SetupControllerEvolutionStatus200State[keyof typeof SetupControllerEvolutionStatus200State];
+
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const SetupControllerEvolutionStatus200State = {
-  open: "open",
-  close: "close",
-  connecting: "connecting",
-  notConfigured: "notConfigured",
-  error: "error",
+  open: 'open',
+  close: 'close',
+  connecting: 'connecting',
+  notConfigured: 'notConfigured',
+  error: 'error',
 } as const;

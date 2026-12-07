@@ -3,6 +3,7 @@ import type { ChatSessionsControllerGetPrompts200Item } from '../../../api/gener
 import DiffBlock from './DiffBlock'
 import WaitingBadge from './WaitingBadge'
 import PromptOutput from './PromptOutput'
+import CopyReplyButton from './CopyReplyButton'
 import { TokensBadge } from './MessageBadges'
 import { StatusBadge, isActive, isCancellable } from './messageStatus'
 
@@ -49,6 +50,7 @@ function ReplyHeader({ prompt, previousTokensTotal, onCancel }: Omit<Props, 'out
       <StatusBadge status={prompt.status} />
       <TokensBadge inputTokens={prompt.inputTokens} outputTokens={prompt.outputTokens} previousTotal={previousTokensTotal} />
       {prompt.waitForPromptId != null && prompt.status === 'queued' && <WaitingBadge waitForPromptId={prompt.waitForPromptId} />}
+      {prompt.output && <CopyReplyButton text={prompt.output} />}
       {isCancellable(prompt.status) && <StopButton onClick={() => onCancel?.(prompt.id!)} />}
     </div>
   )

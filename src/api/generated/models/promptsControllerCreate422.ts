@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PromptsControllerCreate422Error } from "./promptsControllerCreate422Error";
+import type { PromptsControllerCreate422Error } from './promptsControllerCreate422Error';
 
 export type PromptsControllerCreate422 = {
   error: PromptsControllerCreate422Error;

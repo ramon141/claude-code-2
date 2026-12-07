@@ -10,6 +10,7 @@ interface TreeProps {
   onToggle: (key: string) => void
   onCreateProject: (categoryId?: number) => void
   onCreateChat: (projectId: number) => void
+  onQuickCreateChat: (projectId: number) => void
   renderSession: (session: ChatSessionsControllerFind200Item) => ReactNode
 }
 
@@ -22,13 +23,13 @@ function EmptyHint({ label }: { label: string }) {
 
 type ProjectNodeProps = TreeProps & { project: ProjectGroup; color: string }
 
-function ProjectNode({ project, color, isCollapsed, onToggle, onCreateChat, renderSession }: ProjectNodeProps) {
+function ProjectNode({ project, color, isCollapsed, onToggle, onCreateChat, onQuickCreateChat, renderSession }: ProjectNodeProps) {
   const collapsed = isCollapsed(project.key)
   const { projectId } = project
 
-  const createChat = (id: number) => {
+  const createChat = (create: (id: number) => void, id: number) => {
     if (collapsed) onToggle(project.key)
-    onCreateChat(id)
+    create(id)
   }
 
   return (
@@ -40,7 +41,8 @@ function ProjectNode({ project, color, isCollapsed, onToggle, onCreateChat, rend
         isCollapsed={collapsed}
         hasPending={hasPendingPrompts(project.sessions)}
         onToggle={() => onToggle(project.key)}
-        onCreateChat={projectId !== undefined ? () => createChat(projectId) : undefined}
+        onCreateChat={projectId !== undefined ? () => createChat(onCreateChat, projectId) : undefined}
+        onQuickCreateChat={projectId !== undefined ? () => createChat(onQuickCreateChat, projectId) : undefined}
       />
       {!collapsed && (
         <div className="ml-[19px] pl-2 border-l border-claude-border space-y-0.5">

@@ -49,9 +49,10 @@ interface Props {
   onSelectSession: (session: ChatSessionsControllerFind200Item) => void
   onDeleteSession: (chatName: string) => Promise<void>
   onNewChatInProject: (projectId: number) => void
+  onQuickChatInProject: (projectId: number) => void
 }
 
-export default function SessionList({ sessions, activeSessionIds, isLoading, onSelectSession, onDeleteSession, onNewChatInProject }: Props) {
+export default function SessionList({ sessions, activeSessionIds, isLoading, onSelectSession, onDeleteSession, onNewChatInProject, onQuickChatInProject }: Props) {
   const { groups, categories, isLoading: isLoadingGroups } = useSessionGroups(sessions)
   const { control, focus } = useCategoryFocus(categories)
   const visibleGroups = groups.filter((group) => matchesCategoryFilter(group.category?.id, focus))
@@ -76,6 +77,7 @@ export default function SessionList({ sessions, activeSessionIds, isLoading, onS
           renderSession={renderSession(activeSessionIds, onSelectSession, onDeleteSession)}
           onCreateProject={(categoryId) => setProjectDraft({ categoryId })}
           onCreateChat={onNewChatInProject}
+          onQuickCreateChat={onQuickChatInProject}
         />
       ))}
       {!loading && <CreateCategoryButton />}

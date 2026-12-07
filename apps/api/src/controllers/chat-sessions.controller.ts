@@ -16,6 +16,7 @@ import {
   chatSearchResultSchema,
 } from './chat-sessions.schemas';
 import {searchChats} from './chat-search';
+import {resolveAutoName} from '../services/chat-rename';
 
 function detectGit(workDir: string): boolean {
   try {
@@ -46,16 +47,18 @@ export class ChatSessionsController {
   @post('/chat-sessions')
   @response(201, {description: 'ChatSession criada', content: {'application/json': {schema: chatSessionResponseSchema}}})
   async create(
-    @requestBody({content: {'application/json': {schema: {type: 'object', required: ['chatName', 'projectId'], additionalProperties: false, properties: {chatName: {type: 'string'}, projectId: {type: 'number'}, sessionId: {type: 'string', nullable: true}}}}}})
-    body: {chatName: string; projectId: number; sessionId?: string | null},
+    @requestBody({content: {'application/json': {schema: {type: 'object', required: ['projectId'], additionalProperties: false, properties: {chatName: {type: 'string'}, projectId: {type: 'number'}, sessionId: {type: 'string', nullable: true}}}}}})
+    body: {chatName?: string; projectId: number; sessionId?: string | null},
     @inject(RestBindings.Http.RESPONSE) res: Response,
   ): Promise<ChatSessionResponse> {
     res.status(201);
     const project = await this.requireProject(body.projectId);
-    const existing = await this.chatSessionRepo.findOne({where: {chatName: body.chatName}});
-    if (existing) throw new HttpErrors.UnprocessableEntity(`chatName "${body.chatName}" already exists`);
+    const isAutoName = !body.chatName;
+    const chatName = body.chatName ?? (await resolveAutoName(this.chatSessionRepo, body.sessionId ?? null));
+    const existing = await this.chatSessionRepo.findOne({where: {chatName}});
+    if (existing) throw new HttpErrors.UnprocessableEntity(`chatName "${chatName}" already exists`);
     const session = await this.chatSessionRepo.create(
-      new ChatSession({chatName: body.chatName, projectId: body.projectId, sessionId: body.sessionId ?? null, totalPrompts: 0, lastUsed: null, createdAt: new Date().toISOString()}),
+      new ChatSession({chatName, isAutoName, projectId: body.projectId, sessionId: body.sessionId ?? null, totalPrompts: 0, lastUsed: null, createdAt: new Date().toISOString()}),
     );
     return this.toResponse(session, project);
   }
@@ -168,6 +171,6 @@ export class ChatSessionsController {
   }
 
   private toResponse(session: ChatSession, project: Project, hasPendingPrompts = false): ChatSessionResponse {
-    return {id: session.id, chatName: session.chatName, sessionId: session.sessionId, projectId: session.projectId, projectName: project.name, workingDirectory: project.workDir, totalPrompts: session.totalPrompts, lastUsed: session.lastUsed, createdAt: session.createdAt, hasPendingPrompts, hasGit: detectGit(project.workDir)};
+    return {id: session.id, chatName: session.chatName, isAutoName: Boolean(session.isAutoName), sessionId: session.sessionId, projectId: session.projectId, projectName: project.name, workingDirectory: project.workDir, totalPrompts: session.totalPrompts, lastUsed: session.lastUsed, createdAt: session.createdAt, hasPendingPrompts, hasGit: detectGit(project.workDir)};
   }
 }

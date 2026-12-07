@@ -22,5 +22,6 @@ export const EMPTY_FOCUS_LABEL = 'Nenhum projeto nesta categoria'
 export const CREATE_CATEGORY_LABEL = 'Criar categoria'
 export const CREATE_PROJECT_LABEL = 'Criar projeto'
 export const CREATE_CHAT_LABEL = 'Criar chat'
+export const QUICK_CREATE_CHAT_LABEL = 'Criar chat direto'
 
 export const UNCATEGORIZED_COLOR = 'var(--claude-muted)'

@@ -4,7 +4,6 @@ import ProjectSelectField from './ProjectSelectField'
 import ExistingSessionField from './ExistingSessionField'
 import { useEscapeKey } from '../../../hooks/useEscapeKey'
 import { useNewChatForm } from '../hooks/useNewChatForm'
-import { NEW_CHAT_INPUT_CLASS } from '../constants/newChatForm'
 
 interface Props {
   defaultProjectId?: number
@@ -43,11 +42,6 @@ export default function NewChatModal({ defaultProjectId, onConfirm, onClose, isL
           <button onClick={onClose} className="text-claude-muted hover:text-claude-text transition-colors"><X className="w-5 h-5" /></button>
         </div>
         <form onSubmit={submit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-claude-muted uppercase tracking-wider mb-2">Nome do chat</label>
-            <input type="text" placeholder="ex: meu-projeto" {...register('chatName')} className={NEW_CHAT_INPUT_CLASS} />
-            {errors.chatName && <p className="text-xs text-red-400 mt-1">{errors.chatName.message}</p>}
-          </div>
           <ProjectSelectField control={control} projects={projects} error={errors.projectId} onProjectCreated={(id) => setValue('projectId', id, { shouldValidate: true })} />
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" checked={useExistingSession} onChange={e => setUseExistingSession(e.target.checked)} className="w-4 h-4 accent-claude-primary cursor-pointer" />

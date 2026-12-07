@@ -5,8 +5,8 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { ClaudeMcpServerStatus } from "./claudeMcpServerStatus";
-import type { ClaudeMcpTool } from "./claudeMcpTool";
+import type { ClaudeMcpServerStatus } from './claudeMcpServerStatus';
+import type { ClaudeMcpTool } from './claudeMcpTool';
 
 export interface ClaudeMcpServer {
   name: string;

@@ -18,7 +18,7 @@ const SELECT_CLASS =
 
 const LABEL_CLASS = 'block text-xs font-semibold text-claude-muted uppercase tracking-wider'
 
-type ProjectFieldValues = { chatName: string; projectId: number; sessionId?: string | null }
+type ProjectFieldValues = { projectId: number; sessionId?: string | null }
 
 interface Props {
   control: Control<ProjectFieldValues>

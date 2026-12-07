@@ -9,6 +9,7 @@ import {
   QueueStateRepository,
 } from '../repositories';
 import {QueueManager} from '../queue/queueManager';
+import {AutoChatTitler} from './auto-chat-titler';
 import {PromptStatus, type QueuedPrompt} from '../queue/queue.models';
 import type {ClaudeCredentials} from '../queue/IStorageRepository';
 import type {PendingQuestion, QuestionReply} from '../queue/question.types';
@@ -42,7 +43,8 @@ export class QueueService implements LifeCycleObserver {
       notifier,
       evolutionService,
     );
-    this.manager = new QueueManager(this.storage, CLAUDE_COMMAND, TIMEOUT_SECONDS);
+    const titler = new AutoChatTitler({chatSessionRepo, promptRepo}, CLAUDE_COMMAND);
+    this.manager = new QueueManager(this.storage, CLAUDE_COMMAND, TIMEOUT_SECONDS, titler);
   }
 
   async start(): Promise<void> {
@@ -59,6 +61,10 @@ export class QueueService implements LifeCycleObserver {
 
   triggerIteration(): void {
     void this.manager.triggerIteration();
+  }
+
+  renameChat(oldName: string, newName: string, persist: () => Promise<void>): Promise<void> {
+    return this.manager.renameChat(oldName, newName, persist);
   }
 
   cancelExecution(promptId: string): void {

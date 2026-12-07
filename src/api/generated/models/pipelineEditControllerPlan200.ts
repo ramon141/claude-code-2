@@ -5,8 +5,8 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PipelineEditControllerPlan200StepsItem } from "./pipelineEditControllerPlan200StepsItem";
-import type { PipelineEditControllerPlan200ChangesItem } from "./pipelineEditControllerPlan200ChangesItem";
+import type { PipelineEditControllerPlan200StepsItem } from './pipelineEditControllerPlan200StepsItem';
+import type { PipelineEditControllerPlan200ChangesItem } from './pipelineEditControllerPlan200ChangesItem';
 
 export type PipelineEditControllerPlan200 = {
   summary: string;

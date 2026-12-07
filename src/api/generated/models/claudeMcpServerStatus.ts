@@ -6,14 +6,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type ClaudeMcpServerStatus =
-  (typeof ClaudeMcpServerStatus)[keyof typeof ClaudeMcpServerStatus];
+export type ClaudeMcpServerStatus = typeof ClaudeMcpServerStatus[keyof typeof ClaudeMcpServerStatus];
+
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const ClaudeMcpServerStatus = {
-  connected: "connected",
-  failed: "failed",
-  "needs-auth": "needs-auth",
-  pending: "pending",
-  disabled: "disabled",
+  connected: 'connected',
+  failed: 'failed',
+  'needs-auth': 'needs-auth',
+  pending: 'pending',
+  disabled: 'disabled',
 } as const;

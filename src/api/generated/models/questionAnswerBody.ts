@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { QuestionAnswerBodyAnswers } from "./questionAnswerBodyAnswers";
+import type { QuestionAnswerBodyAnswers } from './questionAnswerBodyAnswers';
 
 export interface QuestionAnswerBody {
   questionId: string;

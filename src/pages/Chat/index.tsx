@@ -7,7 +7,7 @@ import { useQueueRealtime } from './hooks/useQueueRealtime'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useChatPanels } from './hooks/useChatPanels'
 import { useNewChatFlow } from './hooks/useNewChatFlow'
-import { disposeTerminal } from './terminal/terminalRegistry'
+import { useDeleteChat } from './hooks/useDeleteChat'
 
 export default function Chat() {
   return <ChatContent />
@@ -23,12 +23,7 @@ function ChatContent() {
 
   const activeSessionIds = chat.panels.flatMap(p => (p?.id === undefined ? [] : [p.id]))
 
-  const handleDeleteSession = async (chatName: string) => {
-    const deletedId = sessions.find(s => s.chatName === chatName)?.id
-    await deleteSession(chatName)
-    if (deletedId !== undefined) disposeTerminal(deletedId)
-    chat.removeSession(chatName)
-  }
+  const handleDeleteSession = useDeleteChat({ sessions, deleteSession, onDeleted: chat.removeSession })
   useKeyboardShortcuts({ onOpenSearch: () => setSearchOpen(true), onNewChat: () => newChat.open(), onSelectByIndex: chat.selectByIndex })
 
   return (
@@ -41,6 +36,7 @@ function ChatContent() {
         onSelectByChatName={name => { chat.selectByChatName(name); setSidebarOpen(false) }}
         onNewChat={() => newChat.open()}
         onNewChatInProject={newChat.open}
+        onQuickChatInProject={projectId => { void newChat.createQuick(projectId); setSidebarOpen(false) }}
         onDeleteSession={handleDeleteSession}
         isLoading={isLoading}
         isOpen={sidebarOpen}

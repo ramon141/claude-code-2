@@ -9,6 +9,7 @@
 export type ChatSessionsControllerFind200Item = {
   id?: number;
   chatName?: string;
+  isAutoName?: boolean;
   /** @nullable */
   sessionId?: string | null;
   projectId?: number;

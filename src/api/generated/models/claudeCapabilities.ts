@@ -5,10 +5,10 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { ClaudeCommand } from "./claudeCommand";
-import type { ClaudeMcpServer } from "./claudeMcpServer";
-import type { ClaudeAgent } from "./claudeAgent";
-import type { ClaudeCapabilityModel } from "./claudeCapabilityModel";
+import type { ClaudeCommand } from './claudeCommand';
+import type { ClaudeMcpServer } from './claudeMcpServer';
+import type { ClaudeAgent } from './claudeAgent';
+import type { ClaudeCapabilityModel } from './claudeCapabilityModel';
 
 export interface ClaudeCapabilities {
   workingDirectory: string;

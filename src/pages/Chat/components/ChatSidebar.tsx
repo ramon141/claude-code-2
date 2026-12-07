@@ -14,6 +14,7 @@ interface Props {
   onSelectByChatName: (chatName: string) => void
   onNewChat: () => void
   onNewChatInProject: (projectId: number) => void
+  onQuickChatInProject: (projectId: number) => void
   onDeleteSession: (chatName: string) => Promise<void>
   isLoading: boolean
   isOpen: boolean
@@ -88,7 +89,7 @@ function SidebarHeader({ onClose, onNewChat, onSearch, onPipeline }: HeaderProps
   )
 }
 
-export default function ChatSidebar({ sessions, activeSessionIds, onSelectSession, onSelectByChatName, onNewChat, onNewChatInProject, onDeleteSession, isLoading, isOpen, onClose, searchOpen, onSearchOpenChange }: Props) {
+export default function ChatSidebar({ sessions, activeSessionIds, onSelectSession, onSelectByChatName, onNewChat, onNewChatInProject, onQuickChatInProject, onDeleteSession, isLoading, isOpen, onClose, searchOpen, onSearchOpenChange }: Props) {
   const navigate = useNavigate()
   const { width, isResizing, startResize, resetWidth } = useResizableSidebar()
   const asideClass = cn(
@@ -104,7 +105,7 @@ export default function ChatSidebar({ sessions, activeSessionIds, onSelectSessio
       <aside style={{ width }} className={asideClass}>
         <ResizeHandle isResizing={isResizing} onStart={startResize} onReset={resetWidth} />
         <SidebarHeader onClose={onClose} onNewChat={onNewChat} onSearch={() => onSearchOpenChange(true)} onPipeline={() => navigate('/pipeline')} />
-        <SessionList sessions={sessions} activeSessionIds={activeSessionIds} isLoading={isLoading} onSelectSession={onSelectSession} onDeleteSession={onDeleteSession} onNewChatInProject={onNewChatInProject} />
+        <SessionList sessions={sessions} activeSessionIds={activeSessionIds} isLoading={isLoading} onSelectSession={onSelectSession} onDeleteSession={onDeleteSession} onNewChatInProject={onNewChatInProject} onQuickChatInProject={onQuickChatInProject} />
         <div className="px-2 py-3 border-t border-claude-border space-y-0.5">
           <NavLink icon={<FolderOpen className="w-4 h-4" />} label="Projetos" onClick={() => navigate('/projects')} />
           <NavLink icon={<Settings className="w-4 h-4" />} label="Configurações" onClick={() => navigate('/settings')} />

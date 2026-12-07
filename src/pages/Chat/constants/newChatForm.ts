@@ -1,13 +1,11 @@
 import * as yup from 'yup'
 
 export const newChatSchema = yup.object({
-  chatName: yup.string().min(2, 'Mínimo 2 caracteres').required('Nome obrigatório'),
   projectId: yup.number().required('Projeto obrigatório').positive('Selecione um projeto'),
   sessionId: yup.string().trim().nullable().optional(),
 })
 
 export type NewChatFormValues = {
-  chatName: string
   projectId: number
   sessionId?: string | null
 }

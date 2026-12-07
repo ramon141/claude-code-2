@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { QueueStartupControllerPending200PromptsItem } from "./queueStartupControllerPending200PromptsItem";
+import type { QueueStartupControllerPending200PromptsItem } from './queueStartupControllerPending200PromptsItem';
 
 export type QueueStartupControllerPending200 = {
   awaitingDecision: boolean;

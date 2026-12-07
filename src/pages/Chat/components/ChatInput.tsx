@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import PromptTemplatesModal from './PromptTemplatesModal'
 import SlashCommandMenu from './SlashCommandMenu'
 import WaitForDropdown from './WaitForDropdown'
@@ -34,6 +34,11 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
   const slash = useSlashCommands(value, workingDirectory)
   const keyboard = usePromptKeyboard({ slash, onApplyCommand: composer.applyCommand, onSubmit: composer.submit })
 
+  // Foca o campo automaticamente ao abrir um chat novo ou trocar de chat.
+  useEffect(() => {
+    composer.textareaRef.current?.focus()
+  }, [currentChatName]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     keyboard.reopenMenu()
     composer.change(e)
@@ -47,7 +52,7 @@ export default function ChatInput({ onSend, disabled, attachedFiles, onAttachFil
   return (
     <div className="p-4 border-t border-claude-border relative">
       {showTemplates && <PromptTemplatesModal onClose={() => setShowTemplates(false)} onUse={composer.setTextAndFocus} />}
-      {keyboard.menuOpen && <SlashCommandMenu commands={slash.commands} activeIndex={slash.activeIndex} onSelect={composer.applyCommand} onHover={slash.setActiveIndex} />}
+      {keyboard.menuOpen && <SlashCommandMenu commands={slash.commands} isLoading={slash.isLoadingSkills} activeIndex={slash.activeIndex} onSelect={composer.applyCommand} onHover={slash.setActiveIndex} />}
       {wait.dropdownOpen && (
         <WaitForDropdown currentChatName={currentChatName} selected={wait.promptId} useWaitResponse={wait.useResponse} onSelect={wait.select} onClose={wait.closeDropdown} />
       )}

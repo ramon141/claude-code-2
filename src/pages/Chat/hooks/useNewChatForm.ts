@@ -54,7 +54,6 @@ export function useNewChatForm(defaultProjectId: number | undefined, onConfirm: 
     }
     verification.setError('')
     await onConfirm({
-      chatName: data.chatName,
       projectId: data.projectId,
       sessionId: useExistingSession ? (data.sessionId?.trim() ?? null) : null,
     })

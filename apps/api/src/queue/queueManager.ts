@@ -10,6 +10,8 @@ import {ExecutionResultHandler} from './executionResultHandler';
 import {QuestionRegistry} from './questionRegistry';
 import type {PendingQuestion, QuestionReply} from './question.types';
 import {moveQueuedToDraft, recoverStartupQueue} from './startupRecovery';
+import type {ChatTitler} from './chatTitler.types';
+import {ChatGate} from './chatGate';
 
 const CHAT_INITIAL_PRIORITY = -1;
 const CONTENT_PREVIEW_LENGTH = 50;
@@ -25,9 +27,10 @@ export class QueueManager {
   private awaitingStartupDecision = false;
   private activeWorkers = new Map<string, ChildProcess>();
   private questions = new QuestionRegistry();
+  private chats = new ChatGate();
   private results: ExecutionResultHandler;
 
-  constructor(repository: IStorageRepository, claudeCommand: string = 'claude', timeout: number = 3600) {
+  constructor(repository: IStorageRepository, claudeCommand: string = 'claude', timeout: number = 3600, private titler?: ChatTitler) {
     this.repository = repository;
     this.claudeCommand = claudeCommand;
     this.timeout = timeout;
@@ -102,7 +105,7 @@ export class QueueManager {
   triggerIteration(): Promise<void> {
     if (this.processing || this.awaitingStartupDecision) return Promise.resolve();
     this.processing = true;
-    return this.processQueueIteration()
+    return this.chats.exclusive(() => this.processQueueIteration())
       .catch(e => console.error('[queue] Iteration error:', e))
       .finally(() => {this.processing = false;});
   }
@@ -140,7 +143,10 @@ export class QueueManager {
       console.log(`[queue] Executing prompt ${prompt.id}: ${prompt.content.substring(0, CONTENT_PREVIEW_LENGTH)}...`);
       await this.markExecuting(prompt);
       if (prompt.chatName) busyChats.add(prompt.chatName);
-      void this.runPrompt(prompt).catch(e => console.error(`[queue] Error running prompt ${prompt.id}:`, e));
+      this.chats.track(prompt);
+      void this.runPrompt(prompt)
+        .catch(e => console.error(`[queue] Error running prompt ${prompt.id}:`, e))
+        .finally(() => this.chats.release(prompt));
     }
   }
 
@@ -182,6 +188,8 @@ export class QueueManager {
     }
     await this.injectDependencyOutput(prompt);
     const baseCommit = await snapshotWorkingTree(prompt.workingDirectory);
+    // O título é gerado em paralelo para não atrasar a entrega da resposta.
+    const title = this.titler?.suggest(prompt, creds.token);
     const result = await this.executeInWorker(prompt, creds);
 
     const currentStatus = await this.repository.getPromptStatus(Number(prompt.id));
@@ -192,9 +200,20 @@ export class QueueManager {
       return;
     }
 
-    await this.captureSession(prompt, result);
+    await this.chats.exclusive(() => this.captureSession(prompt, result));
+    // Renomeia com o prompt ainda em execução: nenhum outro do mesmo chat roda nesse meio tempo.
+    if (result.sessionId) await this.applyTitle(prompt, (await title) ?? null);
     await this.results.process(prompt, result, creds.keyId, baseCommit);
     await this.results.updateRateLimits(creds.keyId, creds.token);
+  }
+
+  // A espera pelo título fica fora da trava, para não segurar a fila.
+  private async applyTitle(prompt: QueuedPrompt, title: string | null): Promise<void> {
+    await this.chats.exclusive(async () => this.titler?.apply(prompt, title));
+  }
+
+  renameChat(oldName: string, newName: string, persist: () => Promise<void>): Promise<void> {
+    return this.chats.rename(oldName, newName, persist);
   }
 
   // Guarda o session_id do Claude no chat: no primeiro prompt, e também quando o Claude

@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { AskedQuestion } from "./askedQuestion";
+import type { AskedQuestion } from './askedQuestion';
 
 export interface PendingQuestion {
   promptId: string;

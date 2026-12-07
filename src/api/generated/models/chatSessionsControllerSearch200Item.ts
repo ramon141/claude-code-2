@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { ChatSessionsControllerSearch200ItemMatchedInItem } from "./chatSessionsControllerSearch200ItemMatchedInItem";
+import type { ChatSessionsControllerSearch200ItemMatchedInItem } from './chatSessionsControllerSearch200ItemMatchedInItem';
 
 export type ChatSessionsControllerSearch200Item = {
   chatName?: string;

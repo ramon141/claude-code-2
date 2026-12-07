@@ -7,6 +7,6 @@
  */
 
 export type ClaudeCapabilitiesControllerCapabilitiesParams = {
-  workingDirectory: string;
-  refresh?: boolean;
+workingDirectory: string;
+refresh?: boolean;
 };

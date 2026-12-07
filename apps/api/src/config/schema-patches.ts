@@ -13,6 +13,7 @@ const PROJECTS_TABLE = 'projects';
 const CATEGORY_ID_COLUMN = 'category_id';
 const CHAT_SESSIONS_TABLE = 'chat_sessions';
 const TERMINAL_SYNCED_AT_COLUMN = 'terminal_synced_at';
+const IS_AUTO_NAME_COLUMN = 'is_auto_name';
 
 async function hasColumn(ds: SqliteDataSource, table: string, column: string): Promise<boolean> {
   const rows = (await ds.execute(`PRAGMA table_info("${table}")`)) as TableInfoRow[];
@@ -32,7 +33,14 @@ async function addTerminalSyncColumn(ds: SqliteDataSource): Promise<void> {
   }
 }
 
+async function addAutoNameColumn(ds: SqliteDataSource): Promise<void> {
+  if (!(await hasColumn(ds, CHAT_SESSIONS_TABLE, IS_AUTO_NAME_COLUMN))) {
+    await ds.execute(`ALTER TABLE "${CHAT_SESSIONS_TABLE}" ADD COLUMN "${IS_AUTO_NAME_COLUMN}" INTEGER DEFAULT 0`);
+  }
+}
+
 export async function applySchemaPatches(ds: SqliteDataSource): Promise<void> {
   await addProjectCategories(ds);
   await addTerminalSyncColumn(ds);
+  await addAutoNameColumn(ds);
 }

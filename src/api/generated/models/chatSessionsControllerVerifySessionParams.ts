@@ -7,6 +7,6 @@
  */
 
 export type ChatSessionsControllerVerifySessionParams = {
-  sessionId?: string;
-  workDir?: string;
+sessionId?: string;
+workDir?: string;
 };

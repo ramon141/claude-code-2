@@ -7,7 +7,7 @@
  */
 
 export type ChatSessionsControllerCreateBody = {
-  chatName: string;
+  chatName?: string;
   projectId: number;
   /** @nullable */
   sessionId?: string | null;

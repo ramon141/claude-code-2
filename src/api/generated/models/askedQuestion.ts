@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { QuestionOption } from "./questionOption";
+import type { QuestionOption } from './questionOption';
 
 export interface AskedQuestion {
   question: string;

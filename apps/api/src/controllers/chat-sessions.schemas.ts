@@ -1,6 +1,7 @@
 export type ChatSessionResponse = {
   id: number;
   chatName: string;
+  isAutoName: boolean;
   sessionId: string | null;
   projectId: number;
   projectName: string;
@@ -46,6 +47,7 @@ export const chatSessionResponseSchema = {
   properties: {
     id: {type: 'number'},
     chatName: {type: 'string'},
+    isAutoName: {type: 'boolean'},
     sessionId: {type: 'string', nullable: true},
     projectId: {type: 'number'},
     projectName: {type: 'string'},

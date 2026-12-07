@@ -16,3 +16,4 @@ export * from './queue-startup.controller';
 export * from './queue-questions.controller';
 export * from './claude-capabilities.controller';
 export * from './transcriptions.controller';
+export * from './chat-rename.controller';

@@ -5,13 +5,22 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import { faker } from "@faker-js/faker";
+import {
+  faker
+} from '@faker-js/faker';
 
-import { HttpResponse, delay, http } from "msw";
-import type { RequestHandlerOptions } from "msw";
+import {
+  HttpResponse,
+  delay,
+  http
+} from 'msw';
+import type {
+  RequestHandlerOptions
+} from 'msw';
 
 import type {
   AuthControllerGetClaudeToken200,
+  ChatRenameControllerRename200,
   ChatSessionsControllerCreate201,
   ChatSessionsControllerFind200Item,
   ChatSessionsControllerFindByChatName200,
@@ -61,4428 +70,982 @@ import type {
   SetupControllerTestNotification200,
   TerminalSyncControllerSyncTerminal200,
   Transcription,
-  WebhookControllerReceive200,
-} from "./models";
-
-export const getAuthControllerGetClaudeTokenResponseMock = (
-  overrideResponse: Partial<AuthControllerGetClaudeToken200> = {},
-): AuthControllerGetClaudeToken200 => ({
-  claudeOAuthToken: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerSearchResponseMock =
-  (): ChatSessionsControllerSearch200Item[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      chatName: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      projectId: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      workingDirectory: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      totalPrompts: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      lastUsed: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      projectName: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      matchedIn: faker.helpers.arrayElement([
-        faker.helpers.arrayElements(["chatName", "content", "output"] as const),
-        undefined,
-      ]),
-      snippet: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-    }));
-
-export const getChatSessionsControllerVerifySessionResponseMock = (
-  overrideResponse: Partial<ChatSessionsControllerVerifySession200> = {},
-): ChatSessionsControllerVerifySession200 => ({
-  exists: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerUpdateLastUsedResponseMock = (
-  overrideResponse: Partial<ChatSessionsControllerUpdateLastUsed200> = {},
-): ChatSessionsControllerUpdateLastUsed200 => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  chatName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  sessionId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  projectId: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  projectName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  workingDirectory: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  totalPrompts: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastUsed: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  hasPendingPrompts: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerGetPromptsResponseMock =
-  (): ChatSessionsControllerGetPrompts200Item[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      content: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      status: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      output: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      diff: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      baseRef: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      lastExecuted: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      contextFiles: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        undefined,
-      ]),
-      waitForPromptId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      useWaitResponse: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      inputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      outputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-    }));
-
-export const getChatSessionsControllerUpdateSessionIdResponseMock = (
-  overrideResponse: Partial<ChatSessionsControllerUpdateSessionId200> = {},
-): ChatSessionsControllerUpdateSessionId200 => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  chatName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  sessionId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  projectId: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  projectName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  workingDirectory: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  totalPrompts: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastUsed: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  hasPendingPrompts: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getTerminalSyncControllerSyncTerminalResponseMock = (
-  overrideResponse: Partial<TerminalSyncControllerSyncTerminal200> = {},
-): TerminalSyncControllerSyncTerminal200 => ({
-  imported: faker.number.float({
-    min: undefined,
-    max: undefined,
-    fractionDigits: 2,
-  }),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerFindByChatNameResponseMock = (
-  overrideResponse: Partial<ChatSessionsControllerFindByChatName200> = {},
-): ChatSessionsControllerFindByChatName200 => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  chatName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  sessionId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  projectId: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  projectName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  workingDirectory: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  totalPrompts: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastUsed: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  hasPendingPrompts: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerCreateResponseMock = (
-  overrideResponse: Partial<ChatSessionsControllerCreate201> = {},
-): ChatSessionsControllerCreate201 => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  chatName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  sessionId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  projectId: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  projectName: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  workingDirectory: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  totalPrompts: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastUsed: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  hasPendingPrompts: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getChatSessionsControllerFindResponseMock =
-  (): ChatSessionsControllerFind200Item[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      chatName: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      projectId: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      projectName: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      workingDirectory: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      totalPrompts: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      lastUsed: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      hasPendingPrompts: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-    }));
-
-export const getClaudeCapabilitiesControllerCapabilitiesResponseMock = (
-  overrideResponse: Partial<ClaudeCapabilities> = {},
-): ClaudeCapabilities => ({
-  workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  fetchedAt: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  commands: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    argumentHint: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    builtin: faker.datatype.boolean(),
-  })),
-  mcpServers: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      "connected",
-      "failed",
-      "needs-auth",
-      "pending",
-      "disabled",
-    ] as const),
-    error: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    scope: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    tools: Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      description: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-    })),
-  })),
-  agents: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  })),
-  models: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    value: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    displayName: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    description: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  })),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKey> = {},
-): ClaudeCodeApiKey => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  updatedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  lastUpdatedLimits: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rotationEnabled: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  lastUsedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rateLimitedUntil: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerSetFailoverResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKeysControllerSetFailover200> = {},
-): ClaudeCodeApiKeysControllerSetFailover200 => ({
-  enabled: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerGetFailoverResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKeysControllerGetFailover200> = {},
-): ClaudeCodeApiKeysControllerGetFailover200 => ({
-  enabled: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerRefreshAllLimitsResponseMock =
-  (): ClaudeCodeApiKey[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      isActive: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      updatedAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      lastUpdatedLimits: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      sessionLimitPercentage: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      weeklyLimitPercentage: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      sessionResetAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      weeklyResetAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      rotationEnabled: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      lastUsedAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      rateLimitedUntil: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-    }));
-
-export const getClaudeCodeApiKeysControllerSetRotationResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKeysControllerSetRotation200> = {},
-): ClaudeCodeApiKeysControllerSetRotation200 => ({
-  enabled: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerGetRotationResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKeysControllerGetRotation200> = {},
-): ClaudeCodeApiKeysControllerGetRotation200 => ({
-  enabled: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerUpdateByIdResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKey> = {},
-): ClaudeCodeApiKey => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  updatedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  lastUpdatedLimits: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rotationEnabled: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  lastUsedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rateLimitedUntil: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerFindByIdResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKey> = {},
-): ClaudeCodeApiKey => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  updatedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  lastUpdatedLimits: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rotationEnabled: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  lastUsedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rateLimitedUntil: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerCreateResponseMock = (
-  overrideResponse: Partial<ClaudeCodeApiKey> = {},
-): ClaudeCodeApiKey => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  updatedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  lastUpdatedLimits: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyLimitPercentage: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  sessionResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  weeklyResetAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rotationEnabled: faker.helpers.arrayElement([
-    faker.datatype.boolean(),
-    undefined,
-  ]),
-  lastUsedAt: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  rateLimitedUntil: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      null,
-    ]),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getClaudeCodeApiKeysControllerFindResponseMock =
-  (): ClaudeCodeApiKey[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      keyValue: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      isActive: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      updatedAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      lastUpdatedLimits: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      sessionLimitPercentage: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      weeklyLimitPercentage: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      sessionResetAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      weeklyResetAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      rotationEnabled: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      lastUsedAt: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-      rateLimitedUntil: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          `${faker.date.past().toISOString().split(".")[0]}Z`,
-          null,
-        ]),
-        undefined,
-      ]),
-    }));
-
-export const getClaudeModelsControllerListResponseMock = (): ClaudeModel[] =>
-  Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    id: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  }));
-
-export const getProjectCategoriesControllerUpdateByIdResponseMock = (
-  overrideResponse: Partial<ProjectCategory> = {},
-): ProjectCategory => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getProjectCategoriesControllerCreateResponseMock = (
-  overrideResponse: Partial<ProjectCategory> = {},
-): ProjectCategory => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getProjectCategoriesControllerFindResponseMock =
-  (): ProjectCategory[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-    }));
-
-export const getProjectsControllerUpdateByIdResponseMock = (
-  overrideResponse: Partial<Project> = {},
-): Project => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  workDir: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  memory: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  categoryId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getProjectsControllerFindByIdResponseMock = (
-  overrideResponse: Partial<Project> = {},
-): Project => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  workDir: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  memory: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  categoryId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getProjectsControllerCreateResponseMock = (
-  overrideResponse: Partial<Project> = {},
-): Project => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  workDir: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  memory: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    undefined,
-  ]),
-  categoryId: faker.helpers.arrayElement([
-    faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      null,
-    ]),
-    undefined,
-  ]),
-  createdAt: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getProjectsControllerFindResponseMock = (): Project[] =>
-  Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    id: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    workDir: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    memory: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    categoryId: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        null,
-      ]),
-      undefined,
-    ]),
-    createdAt: faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      undefined,
-    ]),
-  }));
-
-export const getPipelineEditControllerApplyResponseMock = (
-  overrideResponse: Partial<PipelineEditControllerApply200> = {},
-): PipelineEditControllerApply200 => ({
-  createdChats: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ...overrideResponse,
-});
-
-export const getPromptsControllerExecuteDraftsResponseMock = (
-  overrideResponse: Partial<PromptsControllerExecuteDrafts200> = {},
-): PromptsControllerExecuteDrafts200 => ({
-  queued: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getPipelineControllerGenerateResponseMock = (
-  overrideResponse: Partial<PipelineControllerGenerate200> = {},
-): PipelineControllerGenerate200 => ({
-  promptIds: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() =>
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-  ),
-  createdChats: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ...overrideResponse,
-});
-
-export const getPromptsControllerNextResponseMock =
-  (): PromptsControllerNext200 => ({
-    ...{
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      priority: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      maxRetries: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      retryCount: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      estimatedTokens: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      chatName: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      isSessionStart: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      output: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      lastExecuted: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      rateLimitedAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      whatsappPhone: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      claudeModel: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      waitForPromptId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      useWaitResponse: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      resetTime: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      diff: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      baseRef: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      inputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      outputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-    },
-    ...{
-      contextFiles: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        undefined,
-      ]),
-    },
-  });
-
-export const getPipelineEditControllerPlanResponseMock = (
-  overrideResponse: Partial<PipelineEditControllerPlan200> = {},
-): PipelineEditControllerPlan200 => ({
-  summary: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  draftIds: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() =>
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-  ),
-  resumedSession: faker.datatype.boolean(),
-  steps: Array.from(
-    { length: faker.number.int({ min: 1, max: 50 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    key: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    id: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        null,
-      ]),
-      undefined,
-    ]),
-    projectId: faker.number.float({
-      min: undefined,
-      max: undefined,
-      fractionDigits: 2,
-    }),
-    chatName: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    content: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    dependsOn: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    useWaitResponse: faker.datatype.boolean(),
-  })),
-  changes: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    kind: faker.helpers.arrayElement([
-      "add",
-      "update",
-      "remove",
-      "relink",
-      "move",
-    ] as const),
-    title: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    content: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-  })),
-  ...overrideResponse,
-});
-
-export const getPromptsControllerUpdateByIdResponseMock =
-  (): PromptsControllerUpdateById200 => ({
-    ...{
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      priority: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      maxRetries: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      retryCount: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      estimatedTokens: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      chatName: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      isSessionStart: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      output: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      lastExecuted: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      rateLimitedAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      whatsappPhone: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      claudeModel: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      waitForPromptId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      useWaitResponse: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      resetTime: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      diff: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      baseRef: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      inputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      outputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-    },
-    ...{
-      contextFiles: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        undefined,
-      ]),
-    },
-  });
-
-export const getPromptsControllerFindByIdResponseMock =
-  (): PromptsControllerFindById200 => ({
-    ...{
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      priority: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      maxRetries: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      retryCount: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      estimatedTokens: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      chatName: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      isSessionStart: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      output: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      lastExecuted: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      rateLimitedAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      whatsappPhone: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      claudeModel: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      waitForPromptId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      useWaitResponse: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      resetTime: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      diff: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      baseRef: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      inputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      outputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-    },
-    ...{
-      contextFiles: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        undefined,
-      ]),
-    },
-  });
-
-export const getPromptsControllerCreateResponseMock =
-  (): PromptsControllerCreate201 => ({
-    ...{
-      id: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      priority: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      maxRetries: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      retryCount: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      estimatedTokens: faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        undefined,
-      ]),
-      sessionId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      chatName: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      isSessionStart: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      output: faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        undefined,
-      ]),
-      createdAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      lastExecuted: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      rateLimitedAt: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      whatsappPhone: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      claudeModel: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      waitForPromptId: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      useWaitResponse: faker.helpers.arrayElement([
-        faker.datatype.boolean(),
-        undefined,
-      ]),
-      resetTime: faker.helpers.arrayElement([
-        `${faker.date.past().toISOString().split(".")[0]}Z`,
-        undefined,
-      ]),
-      diff: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      baseRef: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.string.alpha({ length: { min: 10, max: 20 } }),
-          null,
-        ]),
-        undefined,
-      ]),
-      inputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-      outputTokens: faker.helpers.arrayElement([
-        faker.helpers.arrayElement([
-          faker.number.float({
-            min: undefined,
-            max: undefined,
-            fractionDigits: 2,
-          }),
-          null,
-        ]),
-        undefined,
-      ]),
-    },
-    ...{
-      contextFiles: faker.helpers.arrayElement([
-        Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-        undefined,
-      ]),
-    },
-  });
-
-export const getPromptsControllerFindResponseMock = (): Prompt[] =>
-  Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    id: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    priority: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    workingDirectory: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    maxRetries: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    retryCount: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    estimatedTokens: faker.helpers.arrayElement([
-      faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-      undefined,
-    ]),
-    sessionId: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    chatName: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    isSessionStart: faker.helpers.arrayElement([
-      faker.datatype.boolean(),
-      undefined,
-    ]),
-    output: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      undefined,
-    ]),
-    createdAt: faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      undefined,
-    ]),
-    lastExecuted: faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      undefined,
-    ]),
-    rateLimitedAt: faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      undefined,
-    ]),
-    whatsappPhone: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    claudeModel: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    waitForPromptId: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        null,
-      ]),
-      undefined,
-    ]),
-    useWaitResponse: faker.helpers.arrayElement([
-      faker.datatype.boolean(),
-      undefined,
-    ]),
-    resetTime: faker.helpers.arrayElement([
-      `${faker.date.past().toISOString().split(".")[0]}Z`,
-      undefined,
-    ]),
-    diff: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    baseRef: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.string.alpha({ length: { min: 10, max: 20 } }),
-        null,
-      ]),
-      undefined,
-    ]),
-    inputTokens: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        null,
-      ]),
-      undefined,
-    ]),
-    outputTokens: faker.helpers.arrayElement([
-      faker.helpers.arrayElement([
-        faker.number.float({
-          min: undefined,
-          max: undefined,
-          fractionDigits: 2,
-        }),
-        null,
-      ]),
-      undefined,
-    ]),
-  }));
-
-export const getQueueQuestionsControllerAnswerResponseMock = (
-  overrideResponse: Partial<QuestionAnswerResult> = {},
-): QuestionAnswerResult => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getQueueQuestionsControllerListResponseMock =
-  (): PendingQuestion[] =>
-    Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      promptId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      questionId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      askedAt: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      questions: Array.from(
-        { length: faker.number.int({ min: 1, max: 10 }) },
-        (_, i) => i + 1,
-      ).map(() => ({
-        question: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        header: faker.string.alpha({ length: { min: 10, max: 20 } }),
-        multiSelect: faker.datatype.boolean(),
-        options: Array.from(
-          { length: faker.number.int({ min: 1, max: 10 }) },
-          (_, i) => i + 1,
-        ).map(() => ({
-          label: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          description: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          preview: faker.helpers.arrayElement([
-            faker.string.alpha({ length: { min: 10, max: 20 } }),
-            undefined,
-          ]),
-        })),
-      })),
-    }));
-
-export const getQueueStartupControllerDecideResponseMock = (
-  overrideResponse: Partial<QueueStartupControllerDecide200> = {},
-): QueueStartupControllerDecide200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getQueueStartupControllerPendingResponseMock = (
-  overrideResponse: Partial<QueueStartupControllerPending200> = {},
-): QueueStartupControllerPending200 => ({
-  awaitingDecision: faker.datatype.boolean(),
-  prompts: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => ({
-    id: faker.number.float({
-      min: undefined,
-      max: undefined,
-      fractionDigits: 2,
-    }),
-    content: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    chatName: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-  })),
-  ...overrideResponse,
-});
-
-export const getQueueStateControllerIncrementResponseMock = (
-  overrideResponse: Partial<QueueState> = {},
-): QueueState => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  totalProcessed: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  failedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  rateLimitedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastProcessed: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getQueueStateControllerUpdateLastProcessedResponseMock = (
-  overrideResponse: Partial<QueueState> = {},
-): QueueState => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  totalProcessed: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  failedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  rateLimitedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastProcessed: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getQueueStateControllerGetStateResponseMock = (
-  overrideResponse: Partial<QueueState> = {},
-): QueueState => ({
-  id: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  totalProcessed: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  failedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  rateLimitedCount: faker.helpers.arrayElement([
-    faker.number.float({ min: undefined, max: undefined, fractionDigits: 2 }),
-    undefined,
-  ]),
-  lastProcessed: faker.helpers.arrayElement([
-    `${faker.date.past().toISOString().split(".")[0]}Z`,
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureAuthResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureAuth200> = {},
-): SetupControllerConfigureAuth200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureClaudeResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureClaude200> = {},
-): SetupControllerConfigureClaude200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerCompleteResponseMock = (
-  overrideResponse: Partial<SetupControllerComplete200> = {},
-): SetupControllerComplete200 => ({
-  completed: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigResponseMock = (
-  overrideResponse: Partial<SetupControllerConfig200> = {},
-): SetupControllerConfig200 => ({
-  claudeCommand: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  timeout: faker.number.float({
-    min: undefined,
-    max: undefined,
-    fractionDigits: 2,
-  }),
-  evolutionUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  evolutionTokenConfigured: faker.datatype.boolean(),
-  evolutionInstanceName: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  websocketAllowedOrigins: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ngrokEnabled: faker.datatype.boolean(),
-  ngrokDomain: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  ngrokAuthTokenConfigured: faker.datatype.boolean(),
-  authConfigured: faker.datatype.boolean(),
-  allowedPhones: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  notificationsEnabled: faker.datatype.boolean(),
-  notificationPhones: Array.from(
-    { length: faker.number.int({ min: 1, max: 10 }) },
-    (_, i) => i + 1,
-  ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureDatabaseResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureDatabase200> = {},
-): SetupControllerConfigureDatabase200 => ({
-  success: faker.datatype.boolean(),
-  migrated: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerEvolutionStatusResponseMock = (
-  overrideResponse: Partial<SetupControllerEvolutionStatus200> = {},
-): SetupControllerEvolutionStatus200 => ({
-  state: faker.helpers.arrayElement([
-    "open",
-    "close",
-    "connecting",
-    "notConfigured",
-    "error",
-  ] as const),
-  error: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    undefined,
-  ]),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureEvolutionResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureEvolution200> = {},
-): SetupControllerConfigureEvolution200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getNgrokControllerUrlResponseMock = (
-  overrideResponse: Partial<NgrokControllerUrl200> = {},
-): NgrokControllerUrl200 => ({
-  url: faker.helpers.arrayElement([
-    faker.string.alpha({ length: { min: 10, max: 20 } }),
-    null,
-  ]),
-  ...overrideResponse,
-});
-
-export const getNgrokControllerToggleResponseMock = (
-  overrideResponse: Partial<NgrokControllerToggle200> = {},
-): NgrokControllerToggle200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerTestNotificationResponseMock = (
-  overrideResponse: Partial<SetupControllerTestNotification200> = {},
-): SetupControllerTestNotification200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureNotificationsResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureNotifications200> = {},
-): SetupControllerConfigureNotifications200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigurePhonesResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigurePhones200> = {},
-): SetupControllerConfigurePhones200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerRestartResponseMock = (
-  overrideResponse: Partial<SetupControllerRestart200> = {},
-): SetupControllerRestart200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getSetupControllerStatusResponseMock = (
-  overrideResponse: Partial<SetupControllerStatus200> = {},
-): SetupControllerStatus200 => ({
-  databaseConfigured: faker.datatype.boolean(),
-  claudeConfigured: faker.datatype.boolean(),
-  evolutionConfigured: faker.datatype.boolean(),
-  completed: faker.datatype.boolean(),
-  databaseConnected: faker.datatype.boolean(),
-  queueReady: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getNgrokControllerGenerateWebhookResponseMock = (
-  overrideResponse: Partial<NgrokControllerGenerateWebhook200> = {},
-): NgrokControllerGenerateWebhook200 => ({
-  webhookUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  ...overrideResponse,
-});
-
-export const getSetupControllerConfigureWebsocketResponseMock = (
-  overrideResponse: Partial<SetupControllerConfigureWebsocket200> = {},
-): SetupControllerConfigureWebsocket200 => ({
-  success: faker.datatype.boolean(),
-  ...overrideResponse,
-});
-
-export const getTranscriptionsControllerTranscribeResponseMock = (
-  overrideResponse: Partial<Transcription> = {},
-): Transcription => ({
-  text: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  ...overrideResponse,
-});
-
-export const getWebhookControllerReceiveResponseMock = (
-  overrideResponse: Partial<WebhookControllerReceive200> = {},
-): WebhookControllerReceive200 => ({
-  ok: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]),
-  ...overrideResponse,
-});
-
-export const getAuthControllerGetClaudeTokenMockHandler = (
-  overrideResponse?:
-    | AuthControllerGetClaudeToken200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<AuthControllerGetClaudeToken200>
-        | AuthControllerGetClaudeToken200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/auth/claude-token",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getAuthControllerGetClaudeTokenResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerSearchMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerSearch200Item[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerSearch200Item[]>
-        | ChatSessionsControllerSearch200Item[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/chat-sessions/search",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerSearchResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerVerifySessionMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerVerifySession200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerVerifySession200>
-        | ChatSessionsControllerVerifySession200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/chat-sessions/verify-session",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerVerifySessionResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerUpdateLastUsedMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerUpdateLastUsed200
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerUpdateLastUsed200>
-        | ChatSessionsControllerUpdateLastUsed200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/chat-sessions/:chatName/last-used",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerUpdateLastUsedResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerGetPromptsMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerGetPrompts200Item[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerGetPrompts200Item[]>
-        | ChatSessionsControllerGetPrompts200Item[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/chat-sessions/:chatName/prompts",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerGetPromptsResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerUpdateSessionIdMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerUpdateSessionId200
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerUpdateSessionId200>
-        | ChatSessionsControllerUpdateSessionId200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/chat-sessions/:chatName/session-id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerUpdateSessionIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getTerminalSyncControllerSyncTerminalMockHandler = (
-  overrideResponse?:
-    | TerminalSyncControllerSyncTerminal200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<TerminalSyncControllerSyncTerminal200>
-        | TerminalSyncControllerSyncTerminal200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/chat-sessions/:chatName/terminal-sync",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getTerminalSyncControllerSyncTerminalResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerFindByChatNameMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerFindByChatName200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerFindByChatName200>
-        | ChatSessionsControllerFindByChatName200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/chat-sessions/:chatName",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerFindByChatNameResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerDeleteByChatNameMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/chat-sessions/:chatName",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerCreateMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerCreate201
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerCreate201>
-        | ChatSessionsControllerCreate201),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/chat-sessions",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerCreateResponseMock(),
-        ),
-        { status: 201, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getChatSessionsControllerFindMockHandler = (
-  overrideResponse?:
-    | ChatSessionsControllerFind200Item[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ChatSessionsControllerFind200Item[]>
-        | ChatSessionsControllerFind200Item[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/chat-sessions",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getChatSessionsControllerFindResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCapabilitiesControllerCapabilitiesMockHandler = (
-  overrideResponse?:
-    | ClaudeCapabilities
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ClaudeCapabilities> | ClaudeCapabilities),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude/capabilities",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCapabilitiesControllerCapabilitiesResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerUpdateActiveLimitsMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/claude-code-api-keys/active/limits",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerSetFailoverMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKeysControllerSetFailover200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<ClaudeCodeApiKeysControllerSetFailover200>
-        | ClaudeCodeApiKeysControllerSetFailover200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/claude-code-api-keys/failover",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerSetFailoverResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerGetFailoverMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKeysControllerGetFailover200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ClaudeCodeApiKeysControllerGetFailover200>
-        | ClaudeCodeApiKeysControllerGetFailover200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude-code-api-keys/failover",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerGetFailoverResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerRefreshAllLimitsMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey[]
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey[]> | ClaudeCodeApiKey[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/claude-code-api-keys/refresh-limits",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerRefreshAllLimitsResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerSetRotationMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKeysControllerSetRotation200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<ClaudeCodeApiKeysControllerSetRotation200>
-        | ClaudeCodeApiKeysControllerSetRotation200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/claude-code-api-keys/rotation",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerSetRotationResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerGetRotationMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKeysControllerGetRotation200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<ClaudeCodeApiKeysControllerGetRotation200>
-        | ClaudeCodeApiKeysControllerGetRotation200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude-code-api-keys/rotation",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerGetRotationResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerActivateMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/claude-code-api-keys/:id/activate",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerUpdateByIdMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/claude-code-api-keys/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerUpdateByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerFindByIdMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude-code-api-keys/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerFindByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerDeleteByIdMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/claude-code-api-keys/:id",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerCreateMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/claude-code-api-keys",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerCreateResponseMock(),
-        ),
-        { status: 201, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeCodeApiKeysControllerFindMockHandler = (
-  overrideResponse?:
-    | ClaudeCodeApiKey[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ClaudeCodeApiKey[]> | ClaudeCodeApiKey[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude-code-api-keys",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeCodeApiKeysControllerFindResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getClaudeModelsControllerListMockHandler = (
-  overrideResponse?:
-    | ClaudeModel[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ClaudeModel[]> | ClaudeModel[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/claude-models",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getClaudeModelsControllerListResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectCategoriesControllerUpdateByIdMockHandler = (
-  overrideResponse?:
-    | ProjectCategory
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) => Promise<ProjectCategory> | ProjectCategory),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/project-categories/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectCategoriesControllerUpdateByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectCategoriesControllerDeleteByIdMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/project-categories/:id",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getProjectCategoriesControllerCreateMockHandler = (
-  overrideResponse?:
-    | ProjectCategory
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<ProjectCategory> | ProjectCategory),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/project-categories",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectCategoriesControllerCreateResponseMock(),
-        ),
-        { status: 201, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectCategoriesControllerFindMockHandler = (
-  overrideResponse?:
-    | ProjectCategory[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<ProjectCategory[]> | ProjectCategory[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/project-categories",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectCategoriesControllerFindResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectsControllerUpdateByIdMockHandler = (
-  overrideResponse?:
-    | Project
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) => Promise<Project> | Project),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/projects/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectsControllerUpdateByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectsControllerFindByIdMockHandler = (
-  overrideResponse?:
-    | Project
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<Project> | Project),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/projects/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectsControllerFindByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectsControllerDeleteByIdMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/projects/:id",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getProjectsControllerCreateMockHandler = (
-  overrideResponse?:
-    | Project
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<Project> | Project),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/projects",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectsControllerCreateResponseMock(),
-        ),
-        { status: 201, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getProjectsControllerFindMockHandler = (
-  overrideResponse?:
-    | Project[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<Project[]> | Project[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/projects",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getProjectsControllerFindResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPipelineEditControllerApplyMockHandler = (
-  overrideResponse?:
-    | PipelineEditControllerApply200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<PipelineEditControllerApply200>
-        | PipelineEditControllerApply200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts/apply-edit",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPipelineEditControllerApplyResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerExecuteDraftsMockHandler = (
-  overrideResponse?:
-    | PromptsControllerExecuteDrafts200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<PromptsControllerExecuteDrafts200>
-        | PromptsControllerExecuteDrafts200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts/execute-drafts",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerExecuteDraftsResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPipelineControllerGenerateMockHandler = (
-  overrideResponse?:
-    | PipelineControllerGenerate200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<PipelineControllerGenerate200>
-        | PipelineControllerGenerate200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts/generate-pipeline",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPipelineControllerGenerateResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerNextMockHandler = (
-  overrideResponse?:
-    | PromptsControllerNext200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<PromptsControllerNext200> | PromptsControllerNext200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/prompts/next",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerNextResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPipelineEditControllerPlanMockHandler = (
-  overrideResponse?:
-    | PipelineEditControllerPlan200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<PipelineEditControllerPlan200>
-        | PipelineEditControllerPlan200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts/plan-edit",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPipelineEditControllerPlanResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerRestorePromptMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts/:id/restore",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerUpdateByIdMockHandler = (
-  overrideResponse?:
-    | PromptsControllerUpdateById200
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) =>
-        | Promise<PromptsControllerUpdateById200>
-        | PromptsControllerUpdateById200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/prompts/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerUpdateByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerFindByIdMockHandler = (
-  overrideResponse?:
-    | PromptsControllerFindById200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<PromptsControllerFindById200>
-        | PromptsControllerFindById200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/prompts/:id",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerFindByIdResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerDeleteByIdMockHandler = (
-  overrideResponse?:
-    | unknown
-    | ((
-        info: Parameters<Parameters<typeof http.delete>[1]>[0],
-      ) => Promise<unknown> | unknown),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete(
-    "*/prompts/:id",
-    async (info) => {
-      await delay(1000);
-      if (typeof overrideResponse === "function") {
-        await overrideResponse(info);
-      }
-      return new HttpResponse(null, { status: 204 });
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerCreateMockHandler = (
-  overrideResponse?:
-    | PromptsControllerCreate201
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<PromptsControllerCreate201> | PromptsControllerCreate201),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/prompts",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerCreateResponseMock(),
-        ),
-        { status: 201, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getPromptsControllerFindMockHandler = (
-  overrideResponse?:
-    | Prompt[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<Prompt[]> | Prompt[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/prompts",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getPromptsControllerFindResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueQuestionsControllerAnswerMockHandler = (
-  overrideResponse?:
-    | QuestionAnswerResult
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<QuestionAnswerResult> | QuestionAnswerResult),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/queue/questions/:promptId/answer",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueQuestionsControllerAnswerResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueQuestionsControllerListMockHandler = (
-  overrideResponse?:
-    | PendingQuestion[]
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<PendingQuestion[]> | PendingQuestion[]),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/queue/questions",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueQuestionsControllerListResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueStartupControllerDecideMockHandler = (
-  overrideResponse?:
-    | QueueStartupControllerDecide200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<QueueStartupControllerDecide200>
-        | QueueStartupControllerDecide200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/queue/startup-decision",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueStartupControllerDecideResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueStartupControllerPendingMockHandler = (
-  overrideResponse?:
-    | QueueStartupControllerPending200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<QueueStartupControllerPending200>
-        | QueueStartupControllerPending200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/queue/startup-pending",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueStartupControllerPendingResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueStateControllerIncrementMockHandler = (
-  overrideResponse?:
-    | QueueState
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<QueueState> | QueueState),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/queue/state/increment",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueStateControllerIncrementResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueStateControllerUpdateLastProcessedMockHandler = (
-  overrideResponse?:
-    | QueueState
-    | ((
-        info: Parameters<Parameters<typeof http.patch>[1]>[0],
-      ) => Promise<QueueState> | QueueState),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch(
-    "*/queue/state/last-processed",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueStateControllerUpdateLastProcessedResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getQueueStateControllerGetStateMockHandler = (
-  overrideResponse?:
-    | QueueState
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<QueueState> | QueueState),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/queue/state",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getQueueStateControllerGetStateResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureAuthMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureAuth200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureAuth200>
-        | SetupControllerConfigureAuth200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/auth",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureAuthResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureClaudeMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureClaude200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureClaude200>
-        | SetupControllerConfigureClaude200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/claude",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureClaudeResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerCompleteMockHandler = (
-  overrideResponse?:
-    | SetupControllerComplete200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<SetupControllerComplete200> | SetupControllerComplete200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/complete",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerCompleteResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfig200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<SetupControllerConfig200> | SetupControllerConfig200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/setup/config",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureDatabaseMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureDatabase200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureDatabase200>
-        | SetupControllerConfigureDatabase200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/database",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureDatabaseResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerEvolutionStatusMockHandler = (
-  overrideResponse?:
-    | SetupControllerEvolutionStatus200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) =>
-        | Promise<SetupControllerEvolutionStatus200>
-        | SetupControllerEvolutionStatus200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/setup/evolution/status",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerEvolutionStatusResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureEvolutionMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureEvolution200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureEvolution200>
-        | SetupControllerConfigureEvolution200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/evolution",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureEvolutionResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getNgrokControllerUrlMockHandler = (
-  overrideResponse?:
-    | NgrokControllerUrl200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<NgrokControllerUrl200> | NgrokControllerUrl200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/setup/ngrok/url",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getNgrokControllerUrlResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getNgrokControllerToggleMockHandler = (
-  overrideResponse?:
-    | NgrokControllerToggle200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<NgrokControllerToggle200> | NgrokControllerToggle200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/ngrok",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getNgrokControllerToggleResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerTestNotificationMockHandler = (
-  overrideResponse?:
-    | SetupControllerTestNotification200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerTestNotification200>
-        | SetupControllerTestNotification200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/notifications/test",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerTestNotificationResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureNotificationsMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureNotifications200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureNotifications200>
-        | SetupControllerConfigureNotifications200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/notifications",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureNotificationsResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigurePhonesMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigurePhones200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigurePhones200>
-        | SetupControllerConfigurePhones200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/phones",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigurePhonesResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerRestartMockHandler = (
-  overrideResponse?:
-    | SetupControllerRestart200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<SetupControllerRestart200> | SetupControllerRestart200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/restart",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerRestartResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerStatusMockHandler = (
-  overrideResponse?:
-    | SetupControllerStatus200
-    | ((
-        info: Parameters<Parameters<typeof http.get>[1]>[0],
-      ) => Promise<SetupControllerStatus200> | SetupControllerStatus200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    "*/setup/status",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerStatusResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getNgrokControllerGenerateWebhookMockHandler = (
-  overrideResponse?:
-    | NgrokControllerGenerateWebhook200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<NgrokControllerGenerateWebhook200>
-        | NgrokControllerGenerateWebhook200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/webhook/ngrok",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getNgrokControllerGenerateWebhookResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getSetupControllerConfigureWebsocketMockHandler = (
-  overrideResponse?:
-    | SetupControllerConfigureWebsocket200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) =>
-        | Promise<SetupControllerConfigureWebsocket200>
-        | SetupControllerConfigureWebsocket200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/setup/websocket",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getSetupControllerConfigureWebsocketResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getTranscriptionsControllerTranscribeMockHandler = (
-  overrideResponse?:
-    | Transcription
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<Transcription> | Transcription),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/transcriptions",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getTranscriptionsControllerTranscribeResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
-
-export const getWebhookControllerReceiveMockHandler = (
-  overrideResponse?:
-    | WebhookControllerReceive200
-    | ((
-        info: Parameters<Parameters<typeof http.post>[1]>[0],
-      ) => Promise<WebhookControllerReceive200> | WebhookControllerReceive200),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post(
-    "*/webhook/evolution",
-    async (info) => {
-      await delay(1000);
-
-      return new HttpResponse(
-        JSON.stringify(
-          overrideResponse !== undefined
-            ? typeof overrideResponse === "function"
-              ? await overrideResponse(info)
-              : overrideResponse
-            : getWebhookControllerReceiveResponseMock(),
-        ),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      );
-    },
-    options,
-  );
-};
+  WebhookControllerReceive200
+} from './models';
+
+
+export const getAuthControllerGetClaudeTokenResponseMock = (overrideResponse: Partial< AuthControllerGetClaudeToken200 > = {}): AuthControllerGetClaudeToken200 => ({claudeOAuthToken: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ...overrideResponse})
+
+export const getChatSessionsControllerSearchResponseMock = (): ChatSessionsControllerSearch200Item[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), matchedIn: faker.helpers.arrayElement([faker.helpers.arrayElements(['chatName','content','output'] as const), undefined]), snippet: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined])})))
+
+export const getChatSessionsControllerVerifySessionResponseMock = (overrideResponse: Partial< ChatSessionsControllerVerifySession200 > = {}): ChatSessionsControllerVerifySession200 => ({exists: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getChatSessionsControllerUpdateLastUsedResponseMock = (overrideResponse: Partial< ChatSessionsControllerUpdateLastUsed200 > = {}): ChatSessionsControllerUpdateLastUsed200 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isAutoName: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getChatRenameControllerRenameResponseMock = (overrideResponse: Partial< ChatRenameControllerRename200 > = {}): ChatRenameControllerRename200 => ({chatName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getChatSessionsControllerGetPromptsResponseMock = (): ChatSessionsControllerGetPrompts200Item[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), status: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])})))
+
+export const getChatSessionsControllerUpdateSessionIdResponseMock = (overrideResponse: Partial< ChatSessionsControllerUpdateSessionId200 > = {}): ChatSessionsControllerUpdateSessionId200 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isAutoName: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getTerminalSyncControllerSyncTerminalResponseMock = (overrideResponse: Partial< TerminalSyncControllerSyncTerminal200 > = {}): TerminalSyncControllerSyncTerminal200 => ({imported: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), ...overrideResponse})
+
+export const getChatSessionsControllerFindByChatNameResponseMock = (overrideResponse: Partial< ChatSessionsControllerFindByChatName200 > = {}): ChatSessionsControllerFindByChatName200 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isAutoName: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getChatSessionsControllerCreateResponseMock = (overrideResponse: Partial< ChatSessionsControllerCreate201 > = {}): ChatSessionsControllerCreate201 => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isAutoName: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+export const getChatSessionsControllerFindResponseMock = (): ChatSessionsControllerFind200Item[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isAutoName: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), projectId: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), projectName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), workingDirectory: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), totalPrompts: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastUsed: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), hasPendingPrompts: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), hasGit: faker.helpers.arrayElement([faker.datatype.boolean(), undefined])})))
+
+export const getClaudeCapabilitiesControllerCapabilitiesResponseMock = (overrideResponse: Partial< ClaudeCapabilities > = {}): ClaudeCapabilities => ({workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), fetchedAt: faker.string.alpha({length: {min: 10, max: 20}}), commands: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), description: faker.string.alpha({length: {min: 10, max: 20}}), argumentHint: faker.string.alpha({length: {min: 10, max: 20}}), builtin: faker.datatype.boolean()})), mcpServers: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.helpers.arrayElement(['connected','failed','needs-auth','pending','disabled'] as const), error: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), scope: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), tools: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), description: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null])}))})), agents: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), description: faker.string.alpha({length: {min: 10, max: 20}})})), models: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({value: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), description: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock = (overrideResponse: Partial< ClaudeCodeApiKey > = {}): ClaudeCodeApiKey => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerSetFailoverResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerSetFailover200 > = {}): ClaudeCodeApiKeysControllerSetFailover200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerGetFailoverResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerGetFailover200 > = {}): ClaudeCodeApiKeysControllerGetFailover200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerRefreshAllLimitsResponseMock = (): ClaudeCodeApiKey[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined])})))
+
+export const getClaudeCodeApiKeysControllerSetRotationResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerSetRotation200 > = {}): ClaudeCodeApiKeysControllerSetRotation200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerGetRotationResponseMock = (overrideResponse: Partial< ClaudeCodeApiKeysControllerGetRotation200 > = {}): ClaudeCodeApiKeysControllerGetRotation200 => ({enabled: faker.datatype.boolean(), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerUpdateByIdResponseMock = (overrideResponse: Partial< ClaudeCodeApiKey > = {}): ClaudeCodeApiKey => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerFindByIdResponseMock = (overrideResponse: Partial< ClaudeCodeApiKey > = {}): ClaudeCodeApiKey => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerCreateResponseMock = (overrideResponse: Partial< ClaudeCodeApiKey > = {}): ClaudeCodeApiKey => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), ...overrideResponse})
+
+export const getClaudeCodeApiKeysControllerFindResponseMock = (): ClaudeCodeApiKey[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), keyValue: faker.string.alpha({length: {min: 10, max: 20}}), isActive: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), updatedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), lastUpdatedLimits: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), sessionLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), weeklyLimitPercentage: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), sessionResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), weeklyResetAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rotationEnabled: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), lastUsedAt: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined]), rateLimitedUntil: faker.helpers.arrayElement([faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, null]), undefined])})))
+
+export const getClaudeModelsControllerListResponseMock = (): ClaudeModel[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), label: faker.string.alpha({length: {min: 10, max: 20}})})))
+
+export const getProjectCategoriesControllerUpdateByIdResponseMock = (overrideResponse: Partial< ProjectCategory > = {}): ProjectCategory => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), color: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getProjectCategoriesControllerCreateResponseMock = (overrideResponse: Partial< ProjectCategory > = {}): ProjectCategory => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), color: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getProjectCategoriesControllerFindResponseMock = (): ProjectCategory[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), color: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined])})))
+
+export const getProjectsControllerUpdateByIdResponseMock = (overrideResponse: Partial< Project > = {}): Project => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), workDir: faker.string.alpha({length: {min: 10, max: 20}}), memory: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), categoryId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getProjectsControllerFindByIdResponseMock = (overrideResponse: Partial< Project > = {}): Project => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), workDir: faker.string.alpha({length: {min: 10, max: 20}}), memory: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), categoryId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getProjectsControllerCreateResponseMock = (overrideResponse: Partial< Project > = {}): Project => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), workDir: faker.string.alpha({length: {min: 10, max: 20}}), memory: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), categoryId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getProjectsControllerFindResponseMock = (): Project[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), name: faker.string.alpha({length: {min: 10, max: 20}}), workDir: faker.string.alpha({length: {min: 10, max: 20}}), memory: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), categoryId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined])})))
+
+export const getPipelineEditControllerApplyResponseMock = (overrideResponse: Partial< PipelineEditControllerApply200 > = {}): PipelineEditControllerApply200 => ({createdChats: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+export const getPromptsControllerExecuteDraftsResponseMock = (overrideResponse: Partial< PromptsControllerExecuteDrafts200 > = {}): PromptsControllerExecuteDrafts200 => ({queued: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), ...overrideResponse})
+
+export const getPipelineControllerGenerateResponseMock = (overrideResponse: Partial< PipelineControllerGenerate200 > = {}): PipelineControllerGenerate200 => ({promptIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.number.float({min: undefined, max: undefined, fractionDigits: 2}))), createdChats: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+export const getPromptsControllerNextResponseMock = (): PromptsControllerNext200 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
+
+export const getPipelineEditControllerPlanResponseMock = (overrideResponse: Partial< PipelineEditControllerPlan200 > = {}): PipelineEditControllerPlan200 => ({summary: faker.string.alpha({length: {min: 10, max: 20}}), draftIds: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.number.float({min: undefined, max: undefined, fractionDigits: 2}))), resumedSession: faker.datatype.boolean(), steps: Array.from({ length: faker.number.int({ min: 1, max: 50 }) }, (_, i) => i + 1).map(() => ({key: faker.string.alpha({length: {min: 10, max: 20}}), id: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), projectId: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), chatName: faker.string.alpha({length: {min: 10, max: 20}}), content: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), dependsOn: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), useWaitResponse: faker.datatype.boolean()})), changes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(['add','update','remove','relink','move'] as const), title: faker.string.alpha({length: {min: 10, max: 20}}), content: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined])})), ...overrideResponse})
+
+export const getPromptsControllerUpdateByIdResponseMock = (): PromptsControllerUpdateById200 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
+
+export const getPromptsControllerFindByIdResponseMock = (): PromptsControllerFindById200 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
+
+export const getPromptsControllerCreateResponseMock = (): PromptsControllerCreate201 => ({...{id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])},...{contextFiles: faker.helpers.arrayElement([Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), undefined])},})
+
+export const getPromptsControllerFindResponseMock = (): Prompt[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), content: faker.string.alpha({length: {min: 10, max: 20}}), status: faker.string.alpha({length: {min: 10, max: 20}}), priority: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), workingDirectory: faker.string.alpha({length: {min: 10, max: 20}}), maxRetries: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), retryCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), estimatedTokens: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), sessionId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), chatName: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), isSessionStart: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), output: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), createdAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), lastExecuted: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), rateLimitedAt: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), whatsappPhone: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), claudeModel: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), waitForPromptId: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), useWaitResponse: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), resetTime: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), diff: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), baseRef: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), undefined]), inputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined]), outputTokens: faker.helpers.arrayElement([faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), null]), undefined])})))
+
+export const getQueueQuestionsControllerAnswerResponseMock = (overrideResponse: Partial< QuestionAnswerResult > = {}): QuestionAnswerResult => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getQueueQuestionsControllerListResponseMock = (): PendingQuestion[] => (Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({promptId: faker.string.alpha({length: {min: 10, max: 20}}), questionId: faker.string.alpha({length: {min: 10, max: 20}}), askedAt: faker.string.alpha({length: {min: 10, max: 20}}), questions: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({question: faker.string.alpha({length: {min: 10, max: 20}}), header: faker.string.alpha({length: {min: 10, max: 20}}), multiSelect: faker.datatype.boolean(), options: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({label: faker.string.alpha({length: {min: 10, max: 20}}), description: faker.string.alpha({length: {min: 10, max: 20}}), preview: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined])}))}))})))
+
+export const getQueueStartupControllerDecideResponseMock = (overrideResponse: Partial< QueueStartupControllerDecide200 > = {}): QueueStartupControllerDecide200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getQueueStartupControllerPendingResponseMock = (overrideResponse: Partial< QueueStartupControllerPending200 > = {}): QueueStartupControllerPending200 => ({awaitingDecision: faker.datatype.boolean(), prompts: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({id: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), content: faker.string.alpha({length: {min: 10, max: 20}}), chatName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null])})), ...overrideResponse})
+
+export const getQueueStateControllerIncrementResponseMock = (overrideResponse: Partial< QueueState > = {}): QueueState => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), totalProcessed: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), failedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), rateLimitedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastProcessed: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getQueueStateControllerUpdateLastProcessedResponseMock = (overrideResponse: Partial< QueueState > = {}): QueueState => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), totalProcessed: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), failedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), rateLimitedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastProcessed: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getQueueStateControllerGetStateResponseMock = (overrideResponse: Partial< QueueState > = {}): QueueState => ({id: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), totalProcessed: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), failedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), rateLimitedCount: faker.helpers.arrayElement([faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), undefined]), lastProcessed: faker.helpers.arrayElement([`${faker.date.past().toISOString().split('.')[0]}Z`, undefined]), ...overrideResponse})
+
+export const getSetupControllerConfigureAuthResponseMock = (overrideResponse: Partial< SetupControllerConfigureAuth200 > = {}): SetupControllerConfigureAuth200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerConfigureClaudeResponseMock = (overrideResponse: Partial< SetupControllerConfigureClaude200 > = {}): SetupControllerConfigureClaude200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerCompleteResponseMock = (overrideResponse: Partial< SetupControllerComplete200 > = {}): SetupControllerComplete200 => ({completed: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerConfigResponseMock = (overrideResponse: Partial< SetupControllerConfig200 > = {}): SetupControllerConfig200 => ({claudeCommand: faker.string.alpha({length: {min: 10, max: 20}}), timeout: faker.number.float({min: undefined, max: undefined, fractionDigits: 2}), evolutionUrl: faker.string.alpha({length: {min: 10, max: 20}}), evolutionTokenConfigured: faker.datatype.boolean(), evolutionInstanceName: faker.string.alpha({length: {min: 10, max: 20}}), websocketAllowedOrigins: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ngrokEnabled: faker.datatype.boolean(), ngrokDomain: faker.string.alpha({length: {min: 10, max: 20}}), ngrokAuthTokenConfigured: faker.datatype.boolean(), authConfigured: faker.datatype.boolean(), allowedPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), notificationsEnabled: faker.datatype.boolean(), notificationPhones: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+export const getSetupControllerConfigureDatabaseResponseMock = (overrideResponse: Partial< SetupControllerConfigureDatabase200 > = {}): SetupControllerConfigureDatabase200 => ({success: faker.datatype.boolean(), migrated: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerEvolutionStatusResponseMock = (overrideResponse: Partial< SetupControllerEvolutionStatus200 > = {}): SetupControllerEvolutionStatus200 => ({state: faker.helpers.arrayElement(['open','close','connecting','notConfigured','error'] as const), error: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ...overrideResponse})
+
+export const getSetupControllerConfigureEvolutionResponseMock = (overrideResponse: Partial< SetupControllerConfigureEvolution200 > = {}): SetupControllerConfigureEvolution200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getNgrokControllerUrlResponseMock = (overrideResponse: Partial< NgrokControllerUrl200 > = {}): NgrokControllerUrl200 => ({url: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), ...overrideResponse})
+
+export const getNgrokControllerToggleResponseMock = (overrideResponse: Partial< NgrokControllerToggle200 > = {}): NgrokControllerToggle200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerTestNotificationResponseMock = (overrideResponse: Partial< SetupControllerTestNotification200 > = {}): SetupControllerTestNotification200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerConfigureNotificationsResponseMock = (overrideResponse: Partial< SetupControllerConfigureNotifications200 > = {}): SetupControllerConfigureNotifications200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerConfigurePhonesResponseMock = (overrideResponse: Partial< SetupControllerConfigurePhones200 > = {}): SetupControllerConfigurePhones200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerRestartResponseMock = (overrideResponse: Partial< SetupControllerRestart200 > = {}): SetupControllerRestart200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSetupControllerStatusResponseMock = (overrideResponse: Partial< SetupControllerStatus200 > = {}): SetupControllerStatus200 => ({databaseConfigured: faker.datatype.boolean(), claudeConfigured: faker.datatype.boolean(), evolutionConfigured: faker.datatype.boolean(), completed: faker.datatype.boolean(), databaseConnected: faker.datatype.boolean(), queueReady: faker.datatype.boolean(), ...overrideResponse})
+
+export const getNgrokControllerGenerateWebhookResponseMock = (overrideResponse: Partial< NgrokControllerGenerateWebhook200 > = {}): NgrokControllerGenerateWebhook200 => ({webhookUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getSetupControllerConfigureWebsocketResponseMock = (overrideResponse: Partial< SetupControllerConfigureWebsocket200 > = {}): SetupControllerConfigureWebsocket200 => ({success: faker.datatype.boolean(), ...overrideResponse})
+
+export const getTranscriptionsControllerTranscribeResponseMock = (overrideResponse: Partial< Transcription > = {}): Transcription => ({text: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getWebhookControllerReceiveResponseMock = (overrideResponse: Partial< WebhookControllerReceive200 > = {}): WebhookControllerReceive200 => ({ok: faker.helpers.arrayElement([faker.datatype.boolean(), undefined]), ...overrideResponse})
+
+
+export const getAuthControllerGetClaudeTokenMockHandler = (overrideResponse?: AuthControllerGetClaudeToken200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<AuthControllerGetClaudeToken200> | AuthControllerGetClaudeToken200), options?: RequestHandlerOptions) => {
+  return http.get('*/auth/claude-token', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getAuthControllerGetClaudeTokenResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerSearchMockHandler = (overrideResponse?: ChatSessionsControllerSearch200Item[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSessionsControllerSearch200Item[]> | ChatSessionsControllerSearch200Item[]), options?: RequestHandlerOptions) => {
+  return http.get('*/chat-sessions/search', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerSearchResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerVerifySessionMockHandler = (overrideResponse?: ChatSessionsControllerVerifySession200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSessionsControllerVerifySession200> | ChatSessionsControllerVerifySession200), options?: RequestHandlerOptions) => {
+  return http.get('*/chat-sessions/verify-session', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerVerifySessionResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerUpdateLastUsedMockHandler = (overrideResponse?: ChatSessionsControllerUpdateLastUsed200 | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ChatSessionsControllerUpdateLastUsed200> | ChatSessionsControllerUpdateLastUsed200), options?: RequestHandlerOptions) => {
+  return http.patch('*/chat-sessions/:chatName/last-used', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerUpdateLastUsedResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatRenameControllerRenameMockHandler = (overrideResponse?: ChatRenameControllerRename200 | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ChatRenameControllerRename200> | ChatRenameControllerRename200), options?: RequestHandlerOptions) => {
+  return http.patch('*/chat-sessions/:chatName/name', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatRenameControllerRenameResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerGetPromptsMockHandler = (overrideResponse?: ChatSessionsControllerGetPrompts200Item[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSessionsControllerGetPrompts200Item[]> | ChatSessionsControllerGetPrompts200Item[]), options?: RequestHandlerOptions) => {
+  return http.get('*/chat-sessions/:chatName/prompts', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerGetPromptsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerUpdateSessionIdMockHandler = (overrideResponse?: ChatSessionsControllerUpdateSessionId200 | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ChatSessionsControllerUpdateSessionId200> | ChatSessionsControllerUpdateSessionId200), options?: RequestHandlerOptions) => {
+  return http.patch('*/chat-sessions/:chatName/session-id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerUpdateSessionIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getTerminalSyncControllerSyncTerminalMockHandler = (overrideResponse?: TerminalSyncControllerSyncTerminal200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<TerminalSyncControllerSyncTerminal200> | TerminalSyncControllerSyncTerminal200), options?: RequestHandlerOptions) => {
+  return http.post('*/chat-sessions/:chatName/terminal-sync', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getTerminalSyncControllerSyncTerminalResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerFindByChatNameMockHandler = (overrideResponse?: ChatSessionsControllerFindByChatName200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSessionsControllerFindByChatName200> | ChatSessionsControllerFindByChatName200), options?: RequestHandlerOptions) => {
+  return http.get('*/chat-sessions/:chatName', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerFindByChatNameResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerDeleteByChatNameMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.delete('*/chat-sessions/:chatName', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerCreateMockHandler = (overrideResponse?: ChatSessionsControllerCreate201 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ChatSessionsControllerCreate201> | ChatSessionsControllerCreate201), options?: RequestHandlerOptions) => {
+  return http.post('*/chat-sessions', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerCreateResponseMock()),
+      { status: 201,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getChatSessionsControllerFindMockHandler = (overrideResponse?: ChatSessionsControllerFind200Item[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ChatSessionsControllerFind200Item[]> | ChatSessionsControllerFind200Item[]), options?: RequestHandlerOptions) => {
+  return http.get('*/chat-sessions', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getChatSessionsControllerFindResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCapabilitiesControllerCapabilitiesMockHandler = (overrideResponse?: ClaudeCapabilities | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCapabilities> | ClaudeCapabilities), options?: RequestHandlerOptions) => {
+  return http.get('*/claude/capabilities', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCapabilitiesControllerCapabilitiesResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerUpdateActiveLimitsMockHandler = (overrideResponse?: ClaudeCodeApiKey | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey), options?: RequestHandlerOptions) => {
+  return http.patch('*/claude-code-api-keys/active/limits', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerUpdateActiveLimitsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerSetFailoverMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerSetFailover200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerSetFailover200> | ClaudeCodeApiKeysControllerSetFailover200), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys/failover', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerSetFailoverResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerGetFailoverMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerGetFailover200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerGetFailover200> | ClaudeCodeApiKeysControllerGetFailover200), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-code-api-keys/failover', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerGetFailoverResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerRefreshAllLimitsMockHandler = (overrideResponse?: ClaudeCodeApiKey[] | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClaudeCodeApiKey[]> | ClaudeCodeApiKey[]), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys/refresh-limits', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerRefreshAllLimitsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerSetRotationMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerSetRotation200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerSetRotation200> | ClaudeCodeApiKeysControllerSetRotation200), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys/rotation', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerSetRotationResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerGetRotationMockHandler = (overrideResponse?: ClaudeCodeApiKeysControllerGetRotation200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCodeApiKeysControllerGetRotation200> | ClaudeCodeApiKeysControllerGetRotation200), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-code-api-keys/rotation', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerGetRotationResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerActivateMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys/:id/activate', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerUpdateByIdMockHandler = (overrideResponse?: ClaudeCodeApiKey | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey), options?: RequestHandlerOptions) => {
+  return http.patch('*/claude-code-api-keys/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerUpdateByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerFindByIdMockHandler = (overrideResponse?: ClaudeCodeApiKey | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-code-api-keys/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerFindByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerDeleteByIdMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.delete('*/claude-code-api-keys/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerCreateMockHandler = (overrideResponse?: ClaudeCodeApiKey | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ClaudeCodeApiKey> | ClaudeCodeApiKey), options?: RequestHandlerOptions) => {
+  return http.post('*/claude-code-api-keys', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerCreateResponseMock()),
+      { status: 201,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeCodeApiKeysControllerFindMockHandler = (overrideResponse?: ClaudeCodeApiKey[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeCodeApiKey[]> | ClaudeCodeApiKey[]), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-code-api-keys', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeCodeApiKeysControllerFindResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getClaudeModelsControllerListMockHandler = (overrideResponse?: ClaudeModel[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ClaudeModel[]> | ClaudeModel[]), options?: RequestHandlerOptions) => {
+  return http.get('*/claude-models', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getClaudeModelsControllerListResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectCategoriesControllerUpdateByIdMockHandler = (overrideResponse?: ProjectCategory | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<ProjectCategory> | ProjectCategory), options?: RequestHandlerOptions) => {
+  return http.patch('*/project-categories/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectCategoriesControllerUpdateByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectCategoriesControllerDeleteByIdMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.delete('*/project-categories/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getProjectCategoriesControllerCreateMockHandler = (overrideResponse?: ProjectCategory | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<ProjectCategory> | ProjectCategory), options?: RequestHandlerOptions) => {
+  return http.post('*/project-categories', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectCategoriesControllerCreateResponseMock()),
+      { status: 201,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectCategoriesControllerFindMockHandler = (overrideResponse?: ProjectCategory[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<ProjectCategory[]> | ProjectCategory[]), options?: RequestHandlerOptions) => {
+  return http.get('*/project-categories', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectCategoriesControllerFindResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectsControllerUpdateByIdMockHandler = (overrideResponse?: Project | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<Project> | Project), options?: RequestHandlerOptions) => {
+  return http.patch('*/projects/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectsControllerUpdateByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectsControllerFindByIdMockHandler = (overrideResponse?: Project | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Project> | Project), options?: RequestHandlerOptions) => {
+  return http.get('*/projects/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectsControllerFindByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectsControllerDeleteByIdMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.delete('*/projects/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getProjectsControllerCreateMockHandler = (overrideResponse?: Project | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Project> | Project), options?: RequestHandlerOptions) => {
+  return http.post('*/projects', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectsControllerCreateResponseMock()),
+      { status: 201,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getProjectsControllerFindMockHandler = (overrideResponse?: Project[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Project[]> | Project[]), options?: RequestHandlerOptions) => {
+  return http.get('*/projects', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getProjectsControllerFindResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPipelineEditControllerApplyMockHandler = (overrideResponse?: PipelineEditControllerApply200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PipelineEditControllerApply200> | PipelineEditControllerApply200), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/apply-edit', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPipelineEditControllerApplyResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerExecuteDraftsMockHandler = (overrideResponse?: PromptsControllerExecuteDrafts200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PromptsControllerExecuteDrafts200> | PromptsControllerExecuteDrafts200), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/execute-drafts', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerExecuteDraftsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPipelineControllerGenerateMockHandler = (overrideResponse?: PipelineControllerGenerate200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PipelineControllerGenerate200> | PipelineControllerGenerate200), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/generate-pipeline', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPipelineControllerGenerateResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerNextMockHandler = (overrideResponse?: PromptsControllerNext200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PromptsControllerNext200> | PromptsControllerNext200), options?: RequestHandlerOptions) => {
+  return http.get('*/prompts/next', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerNextResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPipelineEditControllerPlanMockHandler = (overrideResponse?: PipelineEditControllerPlan200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PipelineEditControllerPlan200> | PipelineEditControllerPlan200), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/plan-edit', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPipelineEditControllerPlanResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerRestorePromptMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts/:id/restore', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getPromptsControllerUpdateByIdMockHandler = (overrideResponse?: PromptsControllerUpdateById200 | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<PromptsControllerUpdateById200> | PromptsControllerUpdateById200), options?: RequestHandlerOptions) => {
+  return http.patch('*/prompts/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerUpdateByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerFindByIdMockHandler = (overrideResponse?: PromptsControllerFindById200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PromptsControllerFindById200> | PromptsControllerFindById200), options?: RequestHandlerOptions) => {
+  return http.get('*/prompts/:id', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerFindByIdResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerDeleteByIdMockHandler = (overrideResponse?: unknown | ((info: Parameters<Parameters<typeof http.delete>[1]>[0]) => Promise<unknown> | unknown), options?: RequestHandlerOptions) => {
+  return http.delete('*/prompts/:id', async (info) => {await delay(1000);
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+    return new HttpResponse(null,
+      { status: 204,
+        
+      })
+  }, options)
+}
+
+export const getPromptsControllerCreateMockHandler = (overrideResponse?: PromptsControllerCreate201 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<PromptsControllerCreate201> | PromptsControllerCreate201), options?: RequestHandlerOptions) => {
+  return http.post('*/prompts', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerCreateResponseMock()),
+      { status: 201,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getPromptsControllerFindMockHandler = (overrideResponse?: Prompt[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<Prompt[]> | Prompt[]), options?: RequestHandlerOptions) => {
+  return http.get('*/prompts', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPromptsControllerFindResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueQuestionsControllerAnswerMockHandler = (overrideResponse?: QuestionAnswerResult | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<QuestionAnswerResult> | QuestionAnswerResult), options?: RequestHandlerOptions) => {
+  return http.post('*/queue/questions/:promptId/answer', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueQuestionsControllerAnswerResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueQuestionsControllerListMockHandler = (overrideResponse?: PendingQuestion[] | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<PendingQuestion[]> | PendingQuestion[]), options?: RequestHandlerOptions) => {
+  return http.get('*/queue/questions', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueQuestionsControllerListResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStartupControllerDecideMockHandler = (overrideResponse?: QueueStartupControllerDecide200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<QueueStartupControllerDecide200> | QueueStartupControllerDecide200), options?: RequestHandlerOptions) => {
+  return http.post('*/queue/startup-decision', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStartupControllerDecideResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStartupControllerPendingMockHandler = (overrideResponse?: QueueStartupControllerPending200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<QueueStartupControllerPending200> | QueueStartupControllerPending200), options?: RequestHandlerOptions) => {
+  return http.get('*/queue/startup-pending', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStartupControllerPendingResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStateControllerIncrementMockHandler = (overrideResponse?: QueueState | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<QueueState> | QueueState), options?: RequestHandlerOptions) => {
+  return http.post('*/queue/state/increment', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStateControllerIncrementResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStateControllerUpdateLastProcessedMockHandler = (overrideResponse?: QueueState | ((info: Parameters<Parameters<typeof http.patch>[1]>[0]) => Promise<QueueState> | QueueState), options?: RequestHandlerOptions) => {
+  return http.patch('*/queue/state/last-processed', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStateControllerUpdateLastProcessedResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getQueueStateControllerGetStateMockHandler = (overrideResponse?: QueueState | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<QueueState> | QueueState), options?: RequestHandlerOptions) => {
+  return http.get('*/queue/state', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getQueueStateControllerGetStateResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureAuthMockHandler = (overrideResponse?: SetupControllerConfigureAuth200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureAuth200> | SetupControllerConfigureAuth200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/auth', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureAuthResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureClaudeMockHandler = (overrideResponse?: SetupControllerConfigureClaude200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureClaude200> | SetupControllerConfigureClaude200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/claude', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureClaudeResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerCompleteMockHandler = (overrideResponse?: SetupControllerComplete200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerComplete200> | SetupControllerComplete200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/complete', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerCompleteResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigMockHandler = (overrideResponse?: SetupControllerConfig200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<SetupControllerConfig200> | SetupControllerConfig200), options?: RequestHandlerOptions) => {
+  return http.get('*/setup/config', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureDatabaseMockHandler = (overrideResponse?: SetupControllerConfigureDatabase200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureDatabase200> | SetupControllerConfigureDatabase200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/database', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureDatabaseResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerEvolutionStatusMockHandler = (overrideResponse?: SetupControllerEvolutionStatus200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<SetupControllerEvolutionStatus200> | SetupControllerEvolutionStatus200), options?: RequestHandlerOptions) => {
+  return http.get('*/setup/evolution/status', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerEvolutionStatusResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureEvolutionMockHandler = (overrideResponse?: SetupControllerConfigureEvolution200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureEvolution200> | SetupControllerConfigureEvolution200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/evolution', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureEvolutionResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getNgrokControllerUrlMockHandler = (overrideResponse?: NgrokControllerUrl200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<NgrokControllerUrl200> | NgrokControllerUrl200), options?: RequestHandlerOptions) => {
+  return http.get('*/setup/ngrok/url', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getNgrokControllerUrlResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getNgrokControllerToggleMockHandler = (overrideResponse?: NgrokControllerToggle200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<NgrokControllerToggle200> | NgrokControllerToggle200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/ngrok', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getNgrokControllerToggleResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerTestNotificationMockHandler = (overrideResponse?: SetupControllerTestNotification200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerTestNotification200> | SetupControllerTestNotification200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/notifications/test', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerTestNotificationResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureNotificationsMockHandler = (overrideResponse?: SetupControllerConfigureNotifications200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureNotifications200> | SetupControllerConfigureNotifications200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/notifications', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureNotificationsResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigurePhonesMockHandler = (overrideResponse?: SetupControllerConfigurePhones200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigurePhones200> | SetupControllerConfigurePhones200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/phones', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigurePhonesResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerRestartMockHandler = (overrideResponse?: SetupControllerRestart200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerRestart200> | SetupControllerRestart200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/restart', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerRestartResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerStatusMockHandler = (overrideResponse?: SetupControllerStatus200 | ((info: Parameters<Parameters<typeof http.get>[1]>[0]) => Promise<SetupControllerStatus200> | SetupControllerStatus200), options?: RequestHandlerOptions) => {
+  return http.get('*/setup/status', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerStatusResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getNgrokControllerGenerateWebhookMockHandler = (overrideResponse?: NgrokControllerGenerateWebhook200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<NgrokControllerGenerateWebhook200> | NgrokControllerGenerateWebhook200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/webhook/ngrok', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getNgrokControllerGenerateWebhookResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getSetupControllerConfigureWebsocketMockHandler = (overrideResponse?: SetupControllerConfigureWebsocket200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<SetupControllerConfigureWebsocket200> | SetupControllerConfigureWebsocket200), options?: RequestHandlerOptions) => {
+  return http.post('*/setup/websocket', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSetupControllerConfigureWebsocketResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getTranscriptionsControllerTranscribeMockHandler = (overrideResponse?: Transcription | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<Transcription> | Transcription), options?: RequestHandlerOptions) => {
+  return http.post('*/transcriptions', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getTranscriptionsControllerTranscribeResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
+
+export const getWebhookControllerReceiveMockHandler = (overrideResponse?: WebhookControllerReceive200 | ((info: Parameters<Parameters<typeof http.post>[1]>[0]) => Promise<WebhookControllerReceive200> | WebhookControllerReceive200), options?: RequestHandlerOptions) => {
+  return http.post('*/webhook/evolution', async (info) => {await delay(1000);
+  
+    return new HttpResponse(JSON.stringify(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getWebhookControllerReceiveResponseMock()),
+      { status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      })
+  }, options)
+}
 export const getClaudeCodeApiMock = () => [
   getAuthControllerGetClaudeTokenMockHandler(),
   getChatSessionsControllerSearchMockHandler(),
   getChatSessionsControllerVerifySessionMockHandler(),
   getChatSessionsControllerUpdateLastUsedMockHandler(),
+  getChatRenameControllerRenameMockHandler(),
   getChatSessionsControllerGetPromptsMockHandler(),
   getChatSessionsControllerUpdateSessionIdMockHandler(),
   getTerminalSyncControllerSyncTerminalMockHandler(),
@@ -4548,5 +1111,5 @@ export const getClaudeCodeApiMock = () => [
   getNgrokControllerGenerateWebhookMockHandler(),
   getSetupControllerConfigureWebsocketMockHandler(),
   getTranscriptionsControllerTranscribeMockHandler(),
-  getWebhookControllerReceiveMockHandler(),
-];
+  getWebhookControllerReceiveMockHandler()
+]

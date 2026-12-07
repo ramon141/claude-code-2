@@ -15,6 +15,7 @@ export const SLASH_COMMANDS: SlashCommand[] = [
 ]
 
 export const SLASH_TRIGGER = '/'
+export const SKILLS_LOADING_LABEL = 'Carregando skills do projeto…'
 
 // Comandos fixos primeiro; skills/comandos do projeto entram depois, sem duplicar.
 export function filterSlashCommands(query: string, extra: SlashCommand[] = []): SlashCommand[] {

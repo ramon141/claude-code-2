@@ -6,11 +6,11 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type PromptsControllerCreateBodyStatus =
-  (typeof PromptsControllerCreateBodyStatus)[keyof typeof PromptsControllerCreateBodyStatus];
+export type PromptsControllerCreateBodyStatus = typeof PromptsControllerCreateBodyStatus[keyof typeof PromptsControllerCreateBodyStatus];
+
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const PromptsControllerCreateBodyStatus = {
-  draft: "draft",
-  queued: "queued",
+  draft: 'draft',
+  queued: 'queued',
 } as const;

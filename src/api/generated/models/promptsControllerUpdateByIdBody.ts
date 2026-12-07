@@ -5,7 +5,7 @@
  * MyProjects
  * OpenAPI spec version: 0.0.1
  */
-import type { PromptsControllerUpdateByIdBodyStatus } from "./promptsControllerUpdateByIdBodyStatus";
+import type { PromptsControllerUpdateByIdBodyStatus } from './promptsControllerUpdateByIdBodyStatus';
 
 export type PromptsControllerUpdateByIdBody = {
   status?: PromptsControllerUpdateByIdBodyStatus;

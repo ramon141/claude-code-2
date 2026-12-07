@@ -7,6 +7,6 @@
  */
 
 export type ChatSessionsControllerSearchParams = {
-  q?: string;
-  projectIds?: string;
+q?: string;
+projectIds?: string;
 };

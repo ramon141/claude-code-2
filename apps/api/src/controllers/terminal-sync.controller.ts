@@ -53,9 +53,11 @@ export class TerminalSyncController {
     const project = await this.projectRepo.findById(session.projectId).catch(() => {
       throw new HttpErrors.UnprocessableEntity(`Project ${session.projectId} not found`);
     });
+    // O chat pode ter sido renomeado enquanto a sessão era lida.
+    const {chatName} = await this.chatSessionRepo.findById(session.id);
     await this.promptRepo.create(new Prompt({
       content: turn.content, output: turn.output, status: turn.isCompleted ? 'completed' : 'cancelled',
-      chatName: session.chatName, sessionId: session.sessionId, workingDirectory: project.workDir,
+      chatName, sessionId: session.sessionId, workingDirectory: project.workDir,
       createdAt: turn.startedAt, lastExecuted: turn.finishedAt,
       inputTokens: turn.inputTokens, outputTokens: turn.outputTokens,
     }));

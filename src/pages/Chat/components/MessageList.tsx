@@ -1,8 +1,9 @@
-import { useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import type { ChatSessionsControllerGetPrompts200Item } from '../../../api/generated/models'
 import MessageItem from './MessageItem'
 import MessageListSkeleton from './MessageListSkeleton'
+import ScrollToBottomButton from './ScrollToBottomButton'
 import { useListReady, useScrollOnSend, useScrollToMatch } from '../hooks/useMessageListScroll'
 
 type Prompt = ChatSessionsControllerGetPrompts200Item
@@ -65,6 +66,10 @@ export default function MessageList(props: Props) {
   const { chatName, prompts, isLoading, currentMatchId, sendSignal } = props
   const listRef = useRef<VirtuosoHandle>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const [isAtBottom, setIsAtBottom] = useState(true)
+  const scrollToEnd = useCallback(() => {
+    listRef.current?.scrollToIndex({ ...LAST_ITEM_ALIGNMENT, behavior: FOLLOW_OUTPUT_BEHAVIOR })
+  }, [])
   const isReady = useListReady(chatName, !isLoading && prompts.length > 0, listRef, wrapperRef)
   useScrollOnSend(listRef, prompts[prompts.length - 1]?.id, sendSignal)
   useScrollToMatch(listRef, prompts.findIndex(p => p.id === currentMatchId), currentMatchId)
@@ -84,10 +89,12 @@ export default function MessageList(props: Props) {
         initialTopMostItemIndex={LAST_ITEM_ALIGNMENT}
         followOutput={(isAtBottom) => (isAtBottom ? FOLLOW_OUTPUT_BEHAVIOR : false)}
         totalListHeightChanged={() => listRef.current?.autoscrollToBottom()}
+        atBottomStateChange={setIsAtBottom}
         increaseViewportBy={VIEWPORT_BUFFER_PX}
         components={{ Header: ListEdge }}
         itemContent={(index, prompt) => <div className={LIST_PADDING_CLASS}><MessageRow index={index} prompt={prompt} {...props} /></div>}
       />
+      <ScrollToBottomButton visible={isReady && !isAtBottom} onClick={scrollToEnd} />
     </div>
   )
 }
